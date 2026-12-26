@@ -134,3 +134,18 @@ test('a phone keeps its layout when the page is zoomed out: each height rule als
   assert.ok(rules.length >= 10);
   for (const q of rules) for (const side of ['width', 'height']) assert.ok(q.includes(q.includes('max-height:560px') ? `(max-device-${side}:500px)` : `(min-device-${side}:501px)`), q);
 });
+
+test('on a phone held sideways a connection notice has its own room in the right column', async () => {
+  const css = await readFile(new URL('../src/games/dotw/0.1.0/style.css', import.meta.url), 'utf8'), app = await readFile(new URL('../src/hub/app.js', import.meta.url), 'utf8');
+  assert.match(app, /setProperty\('--gh-note', connection\.offsetHeight/);
+  assert.match(css, /--dotw-top:calc\(2\.3rem \+ var\(--gh-note,0px\)\)/);
+  assert.match(css, />\.connection\{position:absolute;[^}]*top:2\.3rem;[^}]*width:var\(--dotw-side\)/);
+  assert.match(css, /grid-template-rows:var\(--dotw-top\)/);
+});
+
+test('two quick taps do not zoom the page, and pinching stays allowed', async () => {
+  const css = await readFile(new URL('../src/assets/site.css', import.meta.url), 'utf8'), app = await readFile(new URL('../src/hub/app.js', import.meta.url), 'utf8'), page = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
+  assert.match(css, /html, body \{ touch-action:manipulation; \}/);
+  assert.match(app, /addEventListener\('dblclick', event => event\.preventDefault\(\)\)/);
+  assert.doesNotMatch(page, /user-scalable|maximum-scale/);
+});

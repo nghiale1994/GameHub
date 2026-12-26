@@ -469,3 +469,18 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - Bản cũ: GitHub Pages cho trình duyệt giữ tệp tới 10 phút. Nay mỗi bản dựng có một mã riêng gắn sau địa chỉ mọi tệp mã, kiểu dáng và dữ liệu, nên một trang không trộn hai bản. Khi mở trang mà đã có bản mới, trang tự tải lại một lần; đang trong phòng thì không tự tải lại giữa chừng.
 - Số phiên bản hiện thêm số lần phát trang của GitHub, ví dụ v0.1.0.8. Số này tự tăng sau mỗi lần đẩy; bản chạy trên máy không có số cuối. Phiên bản luật game vẫn là 0.1.0.
 - **Kiểm chứng:** 382/382 phép thử; ba bài thử trình duyệt; phát bản mới khi trình duyệt còn giữ bản cũ thì trang chuyển hẳn sang bản mới; chơi thử ở cỡ máy của user khi thu nhỏ 75%; 295 tệp phát hành.
+
+## 26/12/2026 — Thông báo kết nối nằm trong cột phải trên điện thoại ngang
+
+**User báo:** trên điện thoại ngang, thông báo mất kết nối bị đầu cột phải che. **IMPLEMENTED_CANDIDATE — chưa xem trên điện thoại thật.**
+- Nguyên nhân: thông báo nằm trên đầu trang theo cả bề ngang, còn đầu cột phải đặt đè lên góc đó; thông báo cũng đẩy bản đồ xuống khỏi màn hình.
+- Nay ở điện thoại ngang, thông báo và nút "Nhận quyền chủ phòng" nằm trong cột phải, giữa đầu trang và khung hướng dẫn. Bản đồ giữ nguyên chỗ và chiều cao; khung hướng dẫn và danh sách phe lùi xuống đúng bằng chiều cao thông báo. Điện thoại dọc, máy tính bảng và PC giữ thanh ngang như cũ, nhưng bản đồ tính lại chiều cao khi thanh hiện hoặc mất.
+- Câu báo đỏ "Chưa thực hiện được. Hãy thử lại." trước bị cắt giữa chừng, nay hiện đủ ở mọi cỡ.
+- **Kiểm chứng:** 383/383 phép thử; ba bài thử trình duyệt; đóng hẳn trang chủ phòng trong ván thật rồi đo ở 10 cỡ màn hình: thông báo không đè lên đầu trang, hướng dẫn, bản đồ hay danh sách; bấm được nút nhận quyền và thông báo biến mất sau đó.
+
+## 26/12/2026 — Chạm đúp không phóng to trang
+
+**User yêu cầu:** chạm đúp không được làm phóng to trang web. **IMPLEMENTED_CANDIDATE — chưa thử trên iPhone thật.**
+- Toàn trang, không chỉ bản đồ, nay tắt phóng to khi chạm đúp (`touch-action: manipulation`), và chặn thêm sự kiện nhấn đúp vì Safari có thể vẫn phóng to. Chụm hai ngón vẫn được phép phóng to; không khóa thu phóng trong thẻ viewport.
+- Chạm đúp trên ô vẫn ping như cũ.
+- **Kiểm chứng:** 384/384 phép thử; ba bài thử trình duyệt; chạm đúp giả lập trong ván thật: ping hiện ở cả hai người chơi, sự kiện nhấn đúp đã bị chặn ở ô bản đồ và khung hướng dẫn. Chrome trên máy tính không phóng to khi chạm đúp kể cả khi bỏ phần sửa, nên hành vi trên Safari: NOT_RUN.

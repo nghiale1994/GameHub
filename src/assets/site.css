@@ -1,4 +1,6 @@
 html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+/* Two quick taps never zoom the page (they show a place on the board); two fingers still do. */
+html, body { touch-action:manipulation; }
 :root {
   color-scheme: light;
   --ink: #152c26;

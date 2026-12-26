@@ -281,6 +281,10 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
 .dotw-release.gh-inline-guidance .gh-guide-commit button:disabled{background:#dfdfd4;color:#687368;border-color:#c9cabc}
 .dotw-release.gh-inline-guidance .gh-event:empty,.dotw-release.gh-inline-guidance .gh-feedback:empty{display:none}
 .dotw-release.gh-inline-guidance .gh-event,.dotw-release.gh-inline-guidance .gh-feedback{margin:0;font-size:min(var(--gh-text),.9rem);line-height:1.5rem;height:1.5rem;padding:0 .5rem;box-sizing:border-box;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* A refusal is never cut short: two small lines beside the phase name, or a line of its own on a narrow page. */
+.dotw-release.gh-inline-guidance .gh-feedback:not(:empty){height:auto;font-size:.78rem;line-height:.85rem;white-space:normal}
+@media(min-width:901px){.dotw-release.gh-inline-guidance .gh-game-head:not(:has(.gh-guide-choices)) .gh-guide-live:has(>.gh-feedback:not(:empty)){grid-column:4/6}}
+@media(max-width:900px){.dotw-release.gh-inline-guidance .gh-game-head .gh-guide-live:has(>.gh-feedback:not(:empty)){grid-area:4/1/5/-1;height:auto}.dotw-release.gh-inline-guidance .gh-game-head{grid-auto-rows:auto}}
 .dotw-release.gh-inline-guidance .gh-event .gh-event-art{width:1.2rem;height:1.2rem}
 .dotw-release .gh-faction-piles>.gh-pile-interactive{outline:1px solid #438c73;background:#e7f0e0}
 @media(max-width:1120px) and (min-width:901px) and (min-height:561px) and (orientation:portrait),(max-width:1120px) and (min-width:901px) and (min-height:561px) and (min-device-width:501px) and (min-device-height:501px){.dotw-release.gh-inline-guidance:not([data-phase=setup]).gh-game{height:var(--dotw-available,calc(100dvh - 110px))}.dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-board-layout{grid-template-areas:"map roster";grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr)}.dotw-release.gh-inline-guidance .gh-map.gh-map-axial{container-type:size;overflow:hidden}.dotw-release.gh-inline-guidance .gh-map-axial .gh-hex-stage{width:min(100cqw,calc(100cqh * var(--gh-ratio)))}}
@@ -546,6 +550,11 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
     --dotw-u is one counter pixel: it shrinks (to 80%) so that a corner list ends above the third row of tiles. --dotw-out-* is how far the counters still stand outside the board; --dotw-low is the extra needed when the smallest list reaches past that row. */
  body:has(.dotw-release:not([data-phase=setup])){--dotw-high:calc(max(100dvh,260px) - 15px);--dotw-u:clamp(.05rem,calc((var(--dotw-high) * .2727 - 2px) / 102),.0625rem);--dotw-low:clamp(0px,calc((var(--dotw-u) * 102 + 2px - var(--dotw-high) * .2727) * 1.732),calc(var(--dotw-high) * .0787));--dotw-out-left:max(2px,calc(var(--dotw-u) * 65 + 3px - var(--dotw-high) * .1575 + var(--dotw-low)));--dotw-out-right:max(2px,calc(var(--dotw-u) * 49 + 3px - var(--dotw-high) * .1575 + var(--dotw-low)));--dotw-side:max(12rem,min(480px,calc(100vw - var(--dotw-high) * 1.1022 - var(--dotw-out-left) - var(--dotw-out-right) - 22px)))}
  body:has(.layout>.dotw-release:not([data-phase=setup]))>.site-header{position:absolute;z-index:4;top:0;right:.25rem;width:var(--dotw-side);height:2.3rem;box-sizing:border-box;padding:.1rem .15rem;border:0;background:var(--page);flex-wrap:nowrap}
+ /* A connection notice stands in the right column, between the header and the guidance: it never covers or moves the board. */
+ body:has(.layout>.dotw-release:not([data-phase=setup])){--dotw-top:calc(2.3rem + var(--gh-note,0px))}
+ body:has(.layout>.dotw-release:not([data-phase=setup]))>.connection{position:absolute;z-index:4;top:2.3rem;right:.25rem;width:var(--dotw-side);box-sizing:border-box;padding:.25rem .4rem;border:1px solid #d9a441;font-size:.8rem;line-height:1.25;text-align:left}
+ body:has(.layout>.dotw-release:not([data-phase=setup]))>.connection[hidden]{display:none}
+ body:has(.layout>.dotw-release:not([data-phase=setup]))>.connection .button{display:block;width:100%;min-height:2.1rem;margin:.25rem 0 0;padding:.1rem .4rem;font-size:.8rem;text-align:center}
  body:has(.layout>.dotw-release:not([data-phase=setup]))>.site-header>.wordmark{display:none}
  body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header{flex-wrap:nowrap;gap:.4rem}
  body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header h1{font-size:.95rem}
@@ -555,12 +564,12 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
  body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header .room-game-version{font-size:.78rem}
  body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header:has(>.screen-button){gap:.25rem}
  main.layout:has(>.dotw-release:not([data-phase=setup])){width:100%;padding:0;gap:0}
- .dotw-release.gh-inline-guidance:not([data-phase=setup]).gh-game{display:grid;grid-template-areas:"map room" "map head" "map roster";grid-template-columns:minmax(0,1fr) var(--dotw-side);grid-template-rows:2.3rem max-content minmax(max-content,1fr);gap:0 .3rem;height:100dvh;min-height:260px;padding:0 .25rem;overflow:hidden auto;overscroll-behavior:contain}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]).gh-game{display:grid;grid-template-areas:"map room" "map head" "map roster";grid-template-columns:minmax(0,1fr) var(--dotw-side);grid-template-rows:var(--dotw-top) max-content minmax(max-content,1fr);gap:0 .3rem;height:100dvh;min-height:260px;padding:0 .25rem;overflow:hidden auto;overscroll-behavior:contain}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-board-layout{display:contents}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-map-shell{position:sticky;top:.2rem;align-self:start;height:calc(max(100dvh,260px) - .4rem);margin:.2rem 0;box-sizing:border-box;padding:.2rem}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-roster{margin:.15rem 0 .2rem;min-height:auto;padding:.15rem .35rem;overflow:visible}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-roster>h2{display:none}
- .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-roster>.gh-library-tabs{position:sticky;top:2.3rem;z-index:3;margin:-.15rem 0 .2rem;padding-top:.15rem;border-bottom-width:2px;background:var(--gh-panel)}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-roster>.gh-library-tabs{position:sticky;top:var(--dotw-top);z-index:3;margin:-.15rem 0 .2rem;padding-top:.15rem;border-bottom-width:2px;background:var(--gh-panel)}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-roster>.gh-library-tabs button{min-height:1.5rem;margin:0;padding:.1rem .4rem;font-size:.85rem}
  /* One strip per faction: name, items and cards above; progress and the Defender below. */
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-roster>.gh-library-tabs button::after{top:.06rem;height:2px}
@@ -607,6 +616,9 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
  /* One narrow column of buttons: a label may take two or three lines, so the text keeps the width. */
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-guide-commit{grid-area:2/5/4/6;flex-direction:column;justify-content:flex-end;gap:.15rem;height:auto;overflow:visible}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head:not(:has(.gh-guide-choices,.gh-guide-commit)) .gh-guide-live{grid-area:3/1/4/-1}
+ /* A refusal is read in full, on a line of its own. */
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head .gh-guide-live:has(>.gh-feedback:not(:empty)){grid-area:5/1/6/-1;flex-wrap:wrap;height:auto}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-guide-live>.gh-feedback:not(:empty){height:auto;padding:0;line-height:1.3;white-space:normal}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head:not(:has(.gh-guide-choices,.gh-guide-commit)) .gh-guide-text{grid-area:2/1/3/-1}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-guide-commit .gh-button{flex:none;width:100%;min-width:0;max-width:none;height:auto;min-height:2.1rem;padding:.15rem .3rem;white-space:normal;font-size:.78rem;line-height:1.1;text-align:center}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-map.gh-map-axial{container-type:size;overflow:hidden}

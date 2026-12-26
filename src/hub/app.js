@@ -88,6 +88,13 @@ const connectionText = {
   elsewhere: 'Phòng này đang mở ở nơi khác. Hãy dùng trang đó.',
   unsaved: 'Trình duyệt không cho lưu ván. Đừng tải lại hoặc đóng trang này.'
 };
+// Safari may zoom on two quick taps in spite of touch-action; this stops that and nothing else.
+document.addEventListener('dblclick', event => event.preventDefault());
+// A page that lays itself out by hand (a game on a phone) needs the height of this line.
+new ResizeObserver(() => {
+  document.body.style.setProperty('--gh-note', connection.offsetHeight + 'px');
+  dispatchEvent(new Event('resize'));
+}).observe(connection);
 function watchConnection(roomId, signal) {
   const take = button('Nhận quyền chủ phòng'); take.className = 'button secondary';
   take.addEventListener('click', async () => {
