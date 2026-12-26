@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {companyRosterData} from '../packages/games/dotw/company-roster.js';
 import {companyRing} from '../packages/games/dotw/company-board-setup.js';
 import {dotwHistory} from '../src/games/dotw/0.1.0/history.js';
+import {dotwRelease} from '../packages/games/dotw/company-release.node.js';
 import {scene} from './critter-moon-scene.mjs';
 
 const data=companyRosterData('critter-moon');
@@ -155,19 +156,33 @@ test('Ảnh phản chiếu lạ: a mandatory ability hurts the borrower too; thr
 // Critter tokens. Player a holds the card of the faction whose critter is being used.
 const token={coven:'mystic-mending',order:'solitude',council:'break-bread',sect:'fireworks-festival'};
 function critter(faction,arrange,opts){const s=scene(token[faction],x=>{x.set('a','critter',1);return arrange(x);},opts);if(s.offer('a','SKIP_REVEAL'))s.send('a','SKIP_REVEAL');return s;}
-test('Linh trùng: usable during the reveal, holds the phase open, and the first player starts the turns',()=>{
-  const s=critter('sect',({put,tiles})=>{put('mech',tiles[4],1);});assert.equal(s.state().world.phase.phaseId,'reveal');assert.ok(s.offer('a','USE_CRITTER'));assert.ok(!s.offer('b','USE_CRITTER'));assert.ok(!s.offer('b','START_ACTIONS'));
-  assert.equal(s.offer('a','START_ACTIONS').undo,'lock');s.send('a','START_ACTIONS');assert.equal(s.state().world.phase.phaseId,'act');assert.equal(s.own().critter,1);assert.equal(s.state().canUndo,false);assert.ok(s.offer('a','USE_CRITTER'));
+test('Linh trùng: usable during the reveal, holds the phase open until its owner passes, and then the turns begin by themselves',()=>{
+  const s=critter('sect',({put,tiles})=>{put('mech',tiles[4],1);});assert.equal(s.state().world.phase.phaseId,'reveal');assert.ok(s.offer('a','USE_CRITTER'));assert.ok(!s.offer('b','USE_CRITTER'));assert.ok(!s.offer('b','SKIP_REVEAL_ACTIONS'));assert.ok(!s.state().legalActions.some(x=>x.kind==='START_ACTIONS'));
+  assert.equal(s.offer('a','SKIP_REVEAL_ACTIONS').undo,'allow');s.send('a','SKIP_REVEAL_ACTIONS');assert.equal(s.state().world.phase.phaseId,'act');assert.equal(s.own().critter,1);assert.ok(s.offer('a','USE_CRITTER'));assert.ok(!s.offer('a','SKIP_REVEAL_ACTIONS'));
+  // The pass that begins the turns can still be taken back, by anyone at the table.
+  assert.equal(s.state('b').canUndo,true);s.send('b','UNDO');assert.equal(s.state().world.phase.phaseId,'reveal');assert.ok(s.offer('a','USE_CRITTER'));assert.ok(s.offer('a','SKIP_REVEAL_ACTIONS'));
   const none=scene('mystic-mending');assert.equal(none.own().critter,0);assert.equal(none.state().world.phase.phaseId,'act');assert.ok(!none.offer('a','USE_CRITTER'));
 });
 test('Linh trùng: a player who is not first may use it in the reveal but not in another turn',()=>{
   const s=scene('mystic-mending',({set,put,tiles})=>{set('b','critter',1);put('mech',tiles[4],1);put('pollution',tiles[4],1);set('b','item-maps',1);});
-  assert.equal(s.state().world.phase.phaseId,'reveal');assert.ok(s.offer('b','USE_CRITTER'));assert.ok(!s.offer('b','START_ACTIONS'));s.send('a','START_ACTIONS');assert.ok(!s.offer('b','USE_CRITTER'));
+  assert.equal(s.state().world.phase.phaseId,'reveal');assert.ok(s.offer('b','USE_CRITTER'));assert.ok(!s.offer('a','SKIP_REVEAL_ACTIONS'));s.send('b','SKIP_REVEAL_ACTIONS');assert.equal(s.state().world.phase.phaseId,'act');assert.ok(!s.offer('b','USE_CRITTER'));
+});
+test('Linh trùng: everyone decides alone and in any order; the turns wait for the last one, and a new round asks again',()=>{
+  const s=scene('mystic-mending',({set,put,tiles})=>{for(const a of ['a','b','c'])set(a,'critter',1);put('mech',tiles[4],1);put('pollution',tiles[4],1);set('b','item-maps',1);},{n:3}),phase=()=>s.state().world.phase,passed=()=>s.state('c').world.extra.dotwDigitalFlow.passed;
+  s.send('c','SKIP_REVEAL_ACTIONS');assert.equal(phase().phaseId,'reveal');assert.deepEqual(passed(),['c']);assert.ok(!s.offer('c','USE_CRITTER'));assert.ok(!s.offer('c','SKIP_REVEAL_ACTIONS'));
+  s.send('a','SKIP_REVEAL_ACTIONS');assert.equal(phase().phaseId,'reveal');s.send('b','UNDO');assert.deepEqual(passed(),['c']);s.send('a','SKIP_REVEAL_ACTIONS');s.send('b','SKIP_REVEAL_ACTIONS');assert.equal(phase().phaseId,'act');assert.equal(phase().active,'a');assert.deepEqual(passed(),[]);
+  for(let i=0;i<60&&phase().round===1&&!s.state().terminal;i++){const c=s.state().pendingChoice;if(c)s.answer(s.state(c.ownerId).pendingChoice.options[0].id);else s.send(phase().active,'END_ACTIONS');}
+  if(!s.state().terminal){assert.equal(phase().round,2);assert.deepEqual(passed(),[]);}
+});
+test('Linh trùng: a game saved before players could pass goes on',()=>{
+  const s=critter('sect',({put,tiles})=>{put('mech',tiles[4],1);}),saved=s.e.checkpoint();delete saved.state.world.extra.dotwDigitalFlow.passed;
+  const e=dotwRelease.createEngine({members:s.actors.map(id=>({id,displayName:id})),settings:{hardMachineCards:0},edition:'critter-moon',randomIndex:({upperBound})=>upperBound-1});e.restore(saved);assert.ok(e.view('a').state.legalActions.some(x=>x.kind==='USE_CRITTER'));
+  assert.equal(e.dispatch('a',{actorId:'a',commandId:'later',expectedRevision:e.view('a').revision,kind:'SKIP_REVEAL_ACTIONS',payload:{}}).status,'committed');assert.equal(e.view('a').state.world.phase.phaseId,'act');
 });
 test('Linh trùng: an ability without a target waits while a critter can still make one, and may be taken back by anyone',()=>{
   const s=scene('mystic-mending',({set,put,tiles})=>{set('b','critter',1);put('mech',tiles[4],1);put('pollution',tiles[4],1);set('b','item-maps',1);});assert.equal(s.skipped().length,0);
   s.send('b','USE_CRITTER');assert.equal(s.state('b').pendingChoice.ownerId,'b');assert.equal(s.own('b').critter,0);s.send('a','UNDO');assert.equal(s.own('b').critter,1);assert.equal(s.state().pendingChoice,null);
-  s.send('a','START_ACTIONS');assert.equal(s.skipped().length,1);
+  s.send('b','SKIP_REVEAL_ACTIONS');assert.equal(s.state().world.phase.phaseId,'act');assert.equal(s.skipped().length,1);
 });
 test('Bọ cánh cứng: moves one Mech to an adjacent tile, never into the Core, without support or a roll',()=>{
   const s=critter('sect',({put,tiles,near})=>{const t=tiles.find(t=>companyRing(t)===1);put('mech',t,2);return {t,near:near(t)};});s.send('a','USE_CRITTER');assert.deepEqual(s.ids(),[s.scenery.t]);s.answer(s.scenery.t);assert.deepEqual(s.ids().sort(),[...s.scenery.near].sort());

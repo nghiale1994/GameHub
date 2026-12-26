@@ -1,6 +1,9 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
 - **Unreleased UI-03 candidate:** Even white grooves between all hexes, terrain art fitted per master; metal walls without brick lines (art approved 2026-12-25); faction cards no longer repeat the ongoing skill text.
+- **Unreleased limits:** What the Machine has on the board is shown against an allowed limit, and a loss says which limit was passed (31/30). A counter turns white on red as soon as one more card can lose the game: pollution 25/30, mechs 19/20, walls 31/34, factories 3/3.
+- **Unreleased critter skip:** After the reveal each player uses the critter or skips it, which can be undone, and the first turn starts by itself once everyone has decided.
+- **Unreleased round tab:** The help has a third tab that tells a round in two phases with example pictures and linked rules. Faction choice names what each faction does best.
 - **Unreleased welcome:** The welcome opens with one line on who the players are and whom they fight.
 - **Unreleased items:** Faction cards show the four items in two rows with the critter as tall as both; a usable one has a thick rim in the faction colour. A phone held sideways keeps one row.
 - **Unreleased double tap:** Two quick taps no longer zoom the page; pinching still does.

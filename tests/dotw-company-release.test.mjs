@@ -12,7 +12,8 @@ import {createRoomClient} from '../src/hub/room-client.js';
 import {createDotwMultiplayerAuthority} from '../packages/games/dotw/multiplayer-authority.js';
 import {companyRosterData} from '../packages/games/dotw/company-roster.js';
 import {describeDotw} from '../src/games/dotw/0.1.0/entry.js';
-import {createDotwViewBindings} from '../src/games/dotw/0.1.0/view-bindings.js';
+import {createDotwViewBindings,dotwLossText} from '../src/games/dotw/0.1.0/view-bindings.js';
+import {dotwHistory} from '../src/games/dotw/0.1.0/history.js';
 
 const seed=s=>createReferenceRandomIndex(s.repeat(64).slice(0,64)),leaderIds=['burren','guszper','neztor','zyrinn'];
 const sum=(xs)=>xs.reduce((n,x)=>n+x,0);
@@ -65,6 +66,10 @@ for(const [n,hard,s] of [[2,7,'1'],[3,3,'3'],[4,0,'5']])test('production DOTW '+
   prepare(e,actors,send);for(let i=0;i<150&&!e.view('a').state.terminal;i++){step(e,actors,send);verifyWorld(e,actors);}
   assert.equal(e.view('a').state.terminal,true);assert.equal(world(e).phase.outcome,'supply-shortage');
   const h=e.history('a');assert.ok(h.some(x=>x.kind==='DECK_CARD_REVEALED'&&x.payload.sequenceId==='factory'));assert.ok(h.some(x=>x.kind==='DOTW_ENGINE_BEAT'));assert.ok(h.some(x=>x.kind==='DOTW_MACHINE_LOSS'));
+  // The group is told which limit was passed and by how much: in the notice, in the ending and in the log.
+  const {resource,required,available}=h.find(x=>x.kind==='DOTW_MACHINE_LOSS').payload,[word,max]={mech:['cơ giáp',20],pollution:['ô nhiễm',30],wall:['tường',34],factory:['nhà máy',3]}[resource],said='Đã vượt quá giới hạn '+word+' cho phép: '+(max-available+required)+'/'+max+'.';
+  assert.ok(required>available);assert.deepEqual(world(e).extra.machineLoss,{resource,required,available});assert.equal(dotwLossText('supply-shortage',{resource,required,available}),said);
+  assert.ok(JSON.stringify(describeDotw(e.view('a').state,'a')).includes(said));assert.ok(dotwHistory(h,e.view('a').state).entries.some(x=>[x.text,...x.details].join(' ').includes(said)));
   if(hard===7)assert.ok(h.some(x=>x.kind==='DECK_CARD_REVEALED'&&x.payload.sequenceId==='machine-child'));
   if(n===4)assert.ok(h.some(x=>x.kind==='DOTW_SURVEILLANCE_EXHAUSTED'));
   assert.equal(world(e).board.pieces.filter(p=>p.definitionId==='furnace').length,1);

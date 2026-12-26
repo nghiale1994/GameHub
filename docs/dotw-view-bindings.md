@@ -142,3 +142,10 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **Còn thiếu:** trong màn chọn phe, Tra luật chưa có mục Linh trùng; mục này hiện từ khi ván bắt đầu.
 - **4173:** user tự chạy lại. Critter Moon vẫn khóa nên phòng tiêu chuẩn chưa thấy hình này.
 - **GitHub Pages:** user hỏi đã đủ để đưa lên chưa, và nhắc hướng: chủ phòng chạy luật, người khác gửi và nhận qua chủ phòng (khớp D05). Chưa đủ. Thiết kế: `docs/design/D08_GITHUB_PAGES_DEPLOY_PLAN_20261226.md`, chờ user chọn điểm trung gian. Chưa sửa cấu trúc, chưa đưa gì lên mạng.
+
+## 27/12/2026 — Giới hạn cho phép, bỏ qua Linh trùng, tab Ván đấu, điểm mạnh phe
+
+- `help.game` (entry.js `gameFlow`) là nội dung tab Ván đấu; `game-view` vẽ, `withFlowArt` bỏ hình lá khi không có bộ hình lá.
+- `extra.machineLoss {resource,required,available}` (tùy chọn) và `dotwLossText(outcome,detail)` tạo câu thua có số.
+- `dangerAt` là mốc báo đỏ, `dangerLabel` là câu cảnh báo; `nextAdds` trong entry.js là số mỗi loại lá thêm vào.
+- `SKIP_REVEAL_ACTIONS` thay `START_ACTIONS`; `instantOffers` là hành động làm ngay sau một lần bấm.

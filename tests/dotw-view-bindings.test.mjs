@@ -145,7 +145,7 @@ test('DOTW hand fallback uses the approved deck/hand presentation assets',()=>{
 });
 
 import {dotwRelease} from '../packages/games/dotw/company-release.node.js';
-import {describeDotw,ruleGroups,critterMoonRules} from '../src/games/dotw/0.1.0/entry.js';
+import {describeDotw,ruleGroups,critterMoonRules,flowExample} from '../src/games/dotw/0.1.0/entry.js';
 import {dotwHistory} from '../src/games/dotw/0.1.0/history.js';
 import {mountDotwView as mountRelease,createRuleConcepts,createDotwViewBindings as createReleaseBindings} from '../src/games/dotw/0.1.0/view-bindings.js';
 test('DOTW UI-02/03 setup: faction claim, simultaneous camp drafts, public confirmation and first-player consensus',async t=>{
@@ -349,6 +349,21 @@ test('UI-03 release DOM: 37 equal cells, six shared-edge directions, dense slots
     all(root,n=>n.dataset.action==='hud-info-'+zone)[0].listeners.get('click')();const rows=all(root,n=>hasClass(n,'gh-hud-info-row'));assert.deepEqual(rows.map(r=>all(r,n=>n.tag==='strong')[0].textContent),names);
     assert.ok(rows.every(r=>all(r,n=>hasClass(n,'gh-hud-info-art')).length===1&&all(r,n=>hasClass(n,'gh-hud-info-value')).length===1));
   }
+  // One pollution card adds 6, so the counter turns white on red at 25/30, on the board and in its explanation.
+  for(const total of [24,25]){
+    const other=b.tiles.reduce((n,t)=>n+(t.counters.pollution??0),0)+w.extra.dotwCompanyBoard.toxicTrack;w.extra.dotwCompanyBoard.reservedPollution=total-other;rev++;await view.refresh();
+    const shown=all(one(root,'gh-perimeter-hud'),n=>n.dataset.resource==='pollution')[0];assert.equal(shown.textContent,total+'/30');assert.equal(hasClass(shown,'gh-metric-danger'),total===25);
+    all(root,n=>n.dataset.action==='hud-info-inventory')[0].listeners.get('click')();const row=all(root,n=>hasClass(n,'gh-hud-info-row')&&n.dataset.resource==='pollution')[0];
+    assert.match(row.textContent,/thêm 6 dấu/);assert.equal(all(row,n=>hasClass(n,'gh-hud-info-value'))[0].dataset.danger,total===25?'true':undefined);assert.equal(/thêm một lá phát tán ô nhiễm là 31\/30/.test(row.textContent),total===25);
+  }
+  w.extra.dotwCompanyBoard.reservedPollution=0;rev++;await view.refresh();
+  // The same for the others: a mech card adds 2, a construction card 4 walls, and any factory past the third loses.
+  const at=(mech,wall,factory)=>{const st=structuredClone(state),sw=st.world;sw.extra.dotwCompanyBoard.coreRestored=false;for(const t of sw.board.tiles)t.counters.mech=0;sw.board.tiles[0].counters.mech=mech;
+    const markers=sw.board.edgeMarkers.filter(m=>m.definitionId!=='wall'),model=sw.board.edgeMarkers.find(m=>m.definitionId==='wall');sw.board.edgeMarkers=[...markers,...Array.from({length:wall},(_,i)=>({...model,id:'limit-wall-'+i}))];
+    sw.board.pieces=[...sw.board.pieces.filter(p=>p.definitionId!=='factory'),...Array.from({length:factory},(_,i)=>({id:'limit-factory-'+i,definitionId:'factory',tileId:sw.board.tiles[i].id,ownerId:null}))];
+    return Object.fromEntries(describeDotw(st,'a').perimeterHud.inventory.map(m=>[m.id,[m.value>=m.dangerAt,m.dangerLabel]]));};
+  const calm=at(18,30,2),red=at(19,31,3);
+  for(const [id,text] of [['mech','21/20'],['wall','35/34'],['factory','4/3']]){assert.deepEqual(calm[id],[false,undefined],id);assert.equal(red[id][0],true,id);assert.ok(red[id][1].includes(text),id);}
   // A faction card explains its own figures and items the same way, for every player.
   const cards=all(root,n=>hasClass(n,'gh-faction-horizontal')).map(n=>n.dataset.actor);assert.equal(cards.length,4);
   for(const id of cards)for(const [part,names] of [['metrics',['Sinh lực','Ủng hộ cho trại kế tiếp','Trại','Đục lỗ tường']],['items',['Bản đồ','Tên lửa','Bánh mì','Thuốc']]]){
@@ -692,4 +707,33 @@ test('reveal abilities on screen: own decision, whose ability is still open, and
   // The history names who pressed and whose step it was, and stays in the organize phase.
   send('viewer','UNDO');const h=dotwHistory(e.history('viewer'),e.view('viewer').state,{roster:seen('viewer').roster}).entries;
   assert.equal(h.at(-1).text,'An quay lại bước của Bình');assert.equal(h.at(-1).group,'Vòng 1 · Chọn và lật Thủ vệ');assert.equal(h.at(-2).tone,'undone');assert.equal(h.at(-2).text,'Bình bỏ qua kỹ năng '+skill('b'));
+});
+
+test('the "Ván đấu" tab tells a round in two phases, links every rule it names and comes back from one',async t=>{
+  const releaseBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),read=async f=>JSON.parse(await readFile(new URL(f,releaseBase),'utf8')),ruleConcepts=await read('rule-concepts.json'),pack=await read('asset-pack.json'),cardArtPack=await read('card-art-pack.json'),known=new Set(ruleConcepts.concepts.map(c=>c.id));
+  for(const [edition,critters] of [['standard',false],['critter-moon',true]]){
+    const e=dotwRelease.createEngine({members:['viewer','b'].map(id=>({id,displayName:id})),settings:{hardMachineCards:2},edition,randomIndex:({upperBound})=>upperBound-1});
+    for(const art of critters?[cardArtPack]:[cardArtPack,null])await t.test(edition+(art?'':' without card art'),async t=>{
+      const m=testMount(t,e.view('viewer').state,describeDotw,mountRelease,{pack,cardArtPack:art,ruleConcepts,setupLayout:true,base:releaseBase});await m.view.refresh();
+      const dialog=all(m.root,n=>n.tag==='dialog')[0],find=id=>all(dialog,n=>n.dataset.action===id)[0],press=b=>b.listeners.get('click')();
+      assert.equal(all(dialog,n=>hasClass(n,'gh-flow-phase')).length,0);await press(find('help-game'));assert.equal(find('help-game').attributes['aria-selected'],'true');
+      const phases=all(dialog,n=>hasClass(n,'gh-flow-phase'));assert.equal(phases.length,2);assert.match(phases[0].textContent,/Lật Thủ vệ/);assert.match(phases[0].textContent,/Bước này rất quan trọng/);assert.match(phases[1].textContent,/Từng phe một/);
+      const links=all(dialog,n=>hasClass(n,'gh-rule-link')).map(n=>n.dataset.action.slice(5));assert.ok(links.length>=20);assert.deepEqual(links.filter(id=>!known.has(id)),[]);assert.equal(links.includes('LINH_TRUNG'),critters);
+      assert.equal(all(dialog,n=>hasClass(n,'gh-flow-scene')).length,4);assert.equal(all(dialog,n=>hasClass(n,'gh-flow-badge')).length,4);assert.equal(imageIds(dialog).filter(x=>x.startsWith('card-art-')).length,art?4:0);
+      await press(all(phases[0],n=>n.dataset.action==='rule-HANH_LANG')[0]);assert.equal(dialog.dataset.kind,'concept');await press(find('rule-back'));assert.equal(all(dialog,n=>hasClass(n,'gh-flow-phase')).length,2);
+      assert.deepEqual(m.errors,[]);assert.deepEqual(m.commands,[]);
+    });
+  }
+  // The example shows four real cards, one per faction.
+  const catalog=JSON.parse(await readFile(new URL('../packages/games/dotw/content/defender-catalog-v1.json',import.meta.url),'utf8')),terrain={R:'forest-maple-r6',DB:'plains-rice-r6',DL:'wetland',N:'mountain'};
+  for(const [faction,id,habitat,ap,label] of flowExample){const c=catalog.cards.find(c=>c.id===id);assert.deepEqual([c.factionId,'habitat-'+terrain[c.habitat],c.ap,c.abilityLabel],[faction,habitat,ap,label]);}
+});
+
+test('faction choice names the strength of each faction, and nothing shown to players says "kho Máy"',async t=>{
+  const releaseBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),read=async f=>JSON.parse(await readFile(new URL(f,releaseBase),'utf8')),packs={pack:await read('asset-pack.json'),ruleConcepts:await read('rule-concepts.json'),setupLayout:true,base:releaseBase};
+  const e=dotwRelease.createEngine({members:['viewer','b'].map(id=>({id,displayName:id})),settings:{hardMachineCards:0},randomIndex:({upperBound})=>upperBound-1}),m=testMount(t,e.view('viewer').state,describeDotw,mountRelease,packs);await m.view.refresh();
+  assert.deepEqual(all(m.root,n=>hasClass(n,'dotw-setup-faction-name')).map(n=>n.textContent),['The OrderĐiểm mạnh: Đi xa, gom ủng hộ nhanh','The SectĐiểm mạnh: Diệt cơ giáp, phá tường','The CouncilĐiểm mạnh: Thêm hành động, nhiều vật phẩm','The CovenĐiểm mạnh: Hồi phục, dọn ô nhiễm']);
+  const old=/kho máy|từ kho|về kho|kho không đủ|thiếu thành phần|thiếu kho/i;assert.doesNotMatch(JSON.stringify(packs.ruleConcepts),old);
+  for(const f of ['entry.js','history.js','view-bindings.js'])assert.doesNotMatch(await readFile(new URL(f,releaseBase),'utf8'),old,f);
+  assert.equal(packs.ruleConcepts.concepts.find(c=>c.id==='THIEU_KHO').title,'Vượt giới hạn cho phép');
 });

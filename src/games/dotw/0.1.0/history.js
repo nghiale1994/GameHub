@@ -1,4 +1,4 @@
-import {dotwEventLabel,dotwEventAsset,dotwLosses} from './view-bindings.js';
+import {dotwEventLabel,dotwEventAsset,dotwLossText} from './view-bindings.js';
 
 // Turns the played events into short lines a player can read, filter and place on
 // the board. It words what the events say and never works out a rule or an outcome.
@@ -14,7 +14,7 @@ export function dotwHistory(events,state,{roster=[]}={}){
   const w=state?.world??{},tiles=new Map(arr(w.board?.tiles).map(t=>[t.id,t])),pieces=new Map(arr(w.board?.pieces).map(p=>[p.id,p]));
   const people=new Map(roster.map(r=>[r.id,r])),name=id=>people.get(id)?.name??'Người chơi',where=id=>tiles.has(id)?'ô '+(terrain[tiles.get(id).terrainId]??'bàn cờ'):'một ô';
   const faction=id=>arr(w.publicSelection?.participants).find(p=>p.actorId===id)?.group,campAsset=id=>people.get(id)?.metrics?.find(m=>String(m.id)==='camp')?.assetId??camps[faction(id)]??null;
-  const entries=[],rounds=[];let round=0,phase='setup',active=null,effect=null,open=new Map(),number=0,acted=false;
+  const entries=[],rounds=[];let loss=null,round=0,phase='setup',active=null,effect=null,open=new Map(),number=0,acted=false;
   const group=()=>!round?'Thiết lập ván':'Vòng '+round+' · '+(phase==='act'?'Lượt của '+name(active):phase==='auto'?'Phe người máy phản công':'Chọn và lật Thủ vệ');
   function add(e,text,{asset=null,actor=null,side=null,details=[],at=[],tone=null,rank=0,key=null}={}){
     const machine=(side??(phase==='auto'?'machine':'defenders'))==='machine';
@@ -46,6 +46,7 @@ export function dotwHistory(events,state,{roster=[]}={}){
       if(phase==='act'&&active&&!acted)add(e,name(active)+' kết thúc lượt, không hành động',{actor:active});acted=false;
       phase=p.phaseId;active=p.actorId??active;open=new Map();effect=null;if(Number.isSafeInteger(p.round)&&p.round!==round){round=p.round;if(!rounds.includes(round))rounds.push(round);}continue;}
     if(e.kind==='EFFECT_STARTED')effect=arr(p.actorStatuses).find(x=>x.status==='processing')?.actorId??effect;
+    if(e.kind==='DOTW_MACHINE_LOSS')loss=p;
     if(silent.has(e.kind))continue;
     switch(e.kind){
       case 'PUBLIC_SELECTION_FINALIZED':for(const x of arr(p.participants))add(e,name(x.actorId)+' chơi '+x.label,{actor:x.actorId,asset:people.get(x.actorId)?.flagAssetId??null});break;
@@ -56,6 +57,7 @@ export function dotwHistory(events,state,{roster=[]}={}){
       case 'DOTW_REVEAL_SKIPPED':add(e,name(p.actorId)+' bỏ qua kỹ năng '+p.label,{actor:p.actorId,asset:'ability-reveal',details:['Lý do: '+p.reason]});break;
       case 'DIGITAL_REVEAL_USED':step(e,p.actorId,'dùng kỹ năng '+p.label,{rank:10,asset:'ability-reveal'});break;
       case 'DIGITAL_REVEAL_DECLINED':add(e,name(p.actorId)+' bỏ qua kỹ năng '+p.label,{actor:p.actorId,asset:'ability-reveal',details:['Người chơi chọn không dùng kỹ năng này trong vòng.']});break;
+      case 'DIGITAL_REVEAL_ACTIONS_DECLINED':add(e,name(p.actorId)+' bỏ qua Linh trùng',{actor:p.actorId,asset:critterAssets[faction(p.actorId)]??null,details:['Vẫn dùng được trong lượt của mình.']});break;
       case 'DOTW_CRITTER_USED':step(e,p.actorId,'dùng '+p.label,{rank:10,asset:critterAssets[p.critter]??null});break;
       case 'DOTW_ABILITY_BORROWED':step(e,p.actorId,'mượn kỹ năng '+p.label+' của '+name(p.fromActorId),{rank:11,asset:'ability-reveal'});break;
       case 'MACHINE_CARD_PEEKED':step(e,who,'xem lá Máy kế tiếp: '+(p.card?.label??''),{rank:3,asset:'pile-deck',details:p.card?.description?[p.card.description]:[]});break;
@@ -107,7 +109,7 @@ export function dotwHistory(events,state,{roster=[]}={}){
       case 'CARD_MOVED':if(p.displayDestination==='fallen')step(e,p.actorId,'mất Thủ vệ '+(p.label??''),{rank:9,asset:'pile-fallen',tone:'danger',details:terrain[p.habitat]?['Địa hình của Thủ vệ: '+terrain[p.habitat]]:[]});break;
       case 'ACTOR_RETIRED':step(e,p.actorId,'đã vào Lõi',{rank:9,asset:'status-goal'});break;
       case 'DOTW_CORE_RESTORED':add(e,'Lõi đã được phục hồi',{side:'defenders',asset:'core-restored',at:['core']});break;
-      case 'GAME_ENDED':add(e,p.outcome==='all-in-core'?'Chiến thắng: mọi phe đã vào Lõi':'Cả nhóm thua. '+(dotwLosses[p.outcome]??''),{side:p.outcome==='all-in-core'?'defenders':'machine',asset:p.outcome==='all-in-core'?'status-goal':'hud-toxic',tone:p.outcome==='all-in-core'?'good':'danger'});break;
+      case 'GAME_ENDED':add(e,p.outcome==='all-in-core'?'Chiến thắng: mọi phe đã vào Lõi':'Cả nhóm thua. '+(dotwLossText(p.outcome,loss)??''),{side:p.outcome==='all-in-core'?'defenders':'machine',asset:p.outcome==='all-in-core'?'status-goal':'hud-toxic',tone:p.outcome==='all-in-core'?'good':'danger'});break;
       case 'UNDONE':{const undone=entries.filter(x=>x.revision===p.revision),of=undone.find(x=>x.actor)?.actor??active,actor=p.actorId??of;for(const x of undone)x.tone='undone';const back=before.get(p.revision);if(back)({phase,active,effect,acted}=back);open=new Map();add(e,name(actor)+' quay lại bước '+(actor===of?'trước':'của '+name(of)),{actor});break;}
       default:{const text=dotwEventLabel(e);if(text&&text!==e.kind)add(e,text,{asset:dotwEventAsset(e)});}
     }

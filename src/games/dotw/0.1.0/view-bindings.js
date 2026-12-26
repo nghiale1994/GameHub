@@ -36,10 +36,11 @@ function machineLabel({kind,payload:p={}}){
   }
   if(kind==='RESOURCE_CHANGED'&&p.resourceId==='critter')return p.after>p.before?'Linh trùng dùng được':'Dùng Linh trùng';
   switch(kind){
+    case 'DIGITAL_REVEAL_ACTIONS_DECLINED':return 'Bỏ qua Linh trùng';
     case 'DOTW_CRITTER_USED':return 'Dùng '+p.label;
     case 'DOTW_ABILITY_BORROWED':return 'Mượn kỹ năng '+p.label;
     case 'EDGE_MARKER_CHANGED':return p.repaired?'Gỡ dấu đục lỗ khỏi tường':null;
-    case 'DOTW_POLLUTION_RESERVED':return 'Máy lấy '+p.count+' ô nhiễm từ kho';
+    case 'DOTW_POLLUTION_RESERVED':return 'Máy thêm '+p.count+' ô nhiễm';
     case 'DOTW_TOXIC_CHANGED':return 'Thang độc tố: '+p.before+' → '+p.after;
     case 'DOTW_DIRECTION_CHANGED':return 'Máy đổi hướng: '+(p.direction==='RIGHT'?'Phải':'Trái');
     case 'DOTW_ENCLOSURES_FROZEN':return p.tiles?.length?p.tiles.length+' ô bị bao kín, sẽ có nhà máy':'Chưa có ô nào bị bao kín';
@@ -50,13 +51,19 @@ function machineLabel({kind,payload:p={}}){
     default:return null;
   }
 }
-export const dotwLosses={'supply-shortage':'Kho Máy không đủ thành phần cần thiết.','engine-reroute-impossible':'Động cơ không thể đổi đường.','toxic-no-progress':'Thảm họa độc tố không còn ô hợp lệ để phát tán.','two-fallen-same-habitat':'Hai Thủ vệ cùng địa hình đã ngã xuống.'};
+const limits={mech:['cơ giáp',20],pollution:['ô nhiễm',30],wall:['tường',34],factory:['nhà máy',3]};
+// Which limit was passed and by how much, when the authority said so.
+export function dotwLossText(outcome,detail){
+  const limit=outcome==='supply-shortage'?limits[detail?.resource]:null;
+  return limit?'Đã vượt quá giới hạn '+limit[0]+' cho phép: '+(limit[1]-detail.available+detail.required)+'/'+limit[1]+'.':dotwLosses[outcome];
+}
+const dotwLosses={'supply-shortage':'Một thành phần của Máy đã vượt quá giới hạn cho phép.','engine-reroute-impossible':'Động cơ không thể đổi đường.','toxic-no-progress':'Thảm họa độc tố không còn ô hợp lệ để phát tán.','two-fallen-same-habitat':'Hai Thủ vệ cùng địa hình đã ngã xuống.'};
 /** A card or a short announcement over the board before the pieces move. */
 export function dotwEventNotice({kind,payload:p={}}){
   if(kind==='DECK_CARD_REVEALED'&&['machine','machine-child','factory'].includes(p.sequenceId))return {card:p.sequenceId,text:{machine:'Lá bài Máy','machine-child':'Lá bài Máy rút thêm',factory:'Lá bài Nhà máy'}[p.sequenceId]};
   if(kind==='DECK_DRAW_STARTED'&&p.sequenceId==='machine')return {assetId:'pile-deck',text:'Phe người máy phản công',detail:'Rút một lá bài Máy'};
   if(kind==='DOTW_TOXIC_TRIGGERED')return {assetId:'hud-toxic',tone:'danger',text:'Thảm họa độc tố',detail:'6 ô nhiễm phát tán từ lò nung'};
-  if(kind==='DOTW_MACHINE_LOSS')return {assetId:'hud-toxic',tone:'danger',text:'Cả nhóm thua',detail:dotwLosses[p.outcome]??''};
+  if(kind==='DOTW_MACHINE_LOSS')return {assetId:'hud-toxic',tone:'danger',text:'Cả nhóm thua',detail:dotwLossText(p.outcome,p)??''};
   return null;
 }
 // Time to read a card, then a steady beat for each token.
@@ -239,9 +246,11 @@ export function createDotwViewBindings(pack,base,describe,cardArtPack=null,ruleC
   const withLibrary=library=>library?{...library,...(library.skills?{skills:library.skills.cards.length&&library.skills.cards.every(c=>c.cardFace)?{...library.skills,cards:library.skills.cards.map(withCardArt)}:undefined}:{}),tabs:library.tabs.map(tab=>({...tab,pileAssetId:resolver.ids.includes(tab.pileAssetId)?tab.pileAssetId:undefined,cards:(tab.cards??[]).map(withCardArt)}))}:library;
   for(const id of new Set([...helpAssets,...Object.values(terrainAssets),...Object.values(resourceAssets),...Object.values(faceAssets),...componentAssets]))resolver.resolve(id);
   const checkArt=object=>{for(const key of ['assetId','flagAssetId','habitatAssetId','goalAssetId','firstPlayerAssetId'])if(object?.[key]!=null)resolver.resolve(object[key]);};
+  // The example cards of the "Ván đấu" tab have their portraits in the optional art pack.
+  const withFlowArt=help=>!help?.game||art?help:{...help,game:{...help.game,phases:help.game.phases.map(p=>({...p,steps:p.steps.map(s=>s.scene?{...s,scene:{...s.scene,cells:s.scene.cells.map(c=>c.card?.assetId?{...c,card:{...c.card,assetId:undefined}}:c)}}:s)}))}};
   const project=(state,id)=>{
     const original=bindDotwDigitalFlowView(state,describe(state,id));
-    const view={...original,choiceNote:original.choiceNote?linked(original.choiceNote):original.choiceNote,nextMachineCard:withMachineArt(original.nextMachineCard),resolvingCards:original.resolvingCards?.map(r=>({...r,card:withMachineArt(r.card)})),machineLibrary:original.machineLibrary?{...original.machineLibrary,tabs:original.machineLibrary.tabs.map(t=>({...t,cards:(t.cards??[]).map(withMachineArt)}))}:original.machineLibrary,publicSelection:original.publicSelection?{...original.publicSelection,options:(original.publicSelection.options??[]).map(o=>({...o,previewCards:(o.previewCards??[]).map(withCardArt)}))}:original.publicSelection,hand:original.hand?{...original.hand,cards:(original.hand.cards??[]).map(withCardArt)}:original.hand,roster:(original.roster??[]).map(r=>({...r,revealedCard:withShortLine(withCardArt(r.revealedCard),state.world?.extra?.publicResources?.[r.id]?.ap),library:withLibrary(r.library)}))};
+    const view={...original,help:withFlowArt(original.help),choiceNote:original.choiceNote?linked(original.choiceNote):original.choiceNote,nextMachineCard:withMachineArt(original.nextMachineCard),resolvingCards:original.resolvingCards?.map(r=>({...r,card:withMachineArt(r.card)})),machineLibrary:original.machineLibrary?{...original.machineLibrary,tabs:original.machineLibrary.tabs.map(t=>({...t,cards:(t.cards??[]).map(withMachineArt)}))}:original.machineLibrary,publicSelection:original.publicSelection?{...original.publicSelection,options:(original.publicSelection.options??[]).map(o=>({...o,previewCards:(o.previewCards??[]).map(withCardArt)}))}:original.publicSelection,hand:original.hand?{...original.hand,cards:(original.hand.cards??[]).map(withCardArt)}:original.hand,roster:(original.roster??[]).map(r=>({...r,revealedCard:withShortLine(withCardArt(r.revealedCard),state.world?.extra?.publicResources?.[r.id]?.ap),library:withLibrary(r.library)}))};
     const board=bindDotwBoard(view.board,{coreRestored:state.world?.extra?.dotwCompanyBoard?.coreRestored===true});
     for(const item of [...(board?.tiles??[]),...(board?.pieces??[]),...(board?.edgeMarkers??[]),...(view.hudCounters??[]),...(view.perimeterHud?.burial??[]),...(view.perimeterHud?.rewild?[view.perimeterHud.rewild]:[]),...(view.perimeterHud?.direction?[view.perimeterHud.direction]:[]),...(view.hand?.cards??[]),...(view.publicSelection?.options??[])])checkArt(item);
     for(const o of view.publicSelection?.options??[])for(const c of o.previewCards??[])checkArt(c);
@@ -261,6 +270,8 @@ export function createDotwViewBindings(pack,base,describe,cardArtPack=null,ruleC
   };
   return {describe:project,assetResolver:resolver,resourceAsset:dotwResourceAsset,resourceLabel:dotwResourceLabel,eventAsset:dotwEventAsset,eventLabel:dotwEventLabel,eventRoll:dotwEventRoll,rollFaces:dieFaces,eventNotice:dotwEventNotice,changedAsset:dotwChangedAsset,sessionOptions:{reducePresentation,durationFor:dotwEventDuration}};
 }
+// What each faction does best, from its item and the abilities of all its leaders.
+const factionStrengths={order:'Đi xa, gom ủng hộ nhanh',sect:'Diệt cơ giáp, phá tường',council:'Thêm hành động, nhiều vật phẩm',coven:'Hồi phục, dọn ô nhiễm'};
 // UI-02: a local draft never reserves a faction or submits a game command.
 // The authority remains the sole source for claims, legal choices and consensus.
 export function createDotwSetupRenderer(){
@@ -282,7 +293,7 @@ export function createDotwSetupRenderer(){
       for(const [factionId,leaders] of groups){
         const box=el('section','','dotw-setup-faction');box.dataset.faction=factionId;
         const first=leaders[0],owner=leaders.find(o=>o.selectedBy)?.selectedBy,ownGroup=leaders.some(o=>o.id===mine),head=el('div','','dotw-setup-faction-head');
-        addImage(head,first.flagAssetId,'dotw-setup-flag');const title=el('div');title.append(el('h3',first.factionLabel??first.label),el('span',owner?`${name(rows,owner)} đã chọn`:ownGroup?'Phe của bạn':'Còn trống'));head.append(title);box.append(head);
+        addImage(head,first.flagAssetId,'dotw-setup-flag');const title=el('div');const heading=el('div','','dotw-setup-faction-name');heading.append(el('h3',first.factionLabel??first.label));if(factionStrengths[factionId])heading.append(el('p','Điểm mạnh: '+factionStrengths[factionId],'dotw-setup-strength'));title.append(heading,el('span',owner?`${name(rows,owner)} đã chọn`:ownGroup?'Phe của bạn':'Còn trống'));head.append(title);box.append(head);
         const pair=el('div','','dotw-setup-leaders');
         for(const o of leaders){const choice=el('div','','dotw-setup-leader'),selected=o.id===(draft??mine),b=button('',`faction-${o.id}`,()=>{draft=o.id;editing=true;refresh();},!can||!offer?.enabled||!legal.has(o.id)||!o.available);b.classList.add('dotw-setup-leader-button');b.dataset.option=o.id;b.setAttribute('aria-pressed',String(selected));b.setAttribute('aria-label',`${o.factionLabel} · ${o.leaderLabel}`);addImage(b,o.assetId,'dotw-setup-portrait');b.append(el('strong',o.leaderLabel??o.label));if(o.editionLabel)b.append(el('span',o.editionLabel,'dotw-setup-edition'));if(o.id===mine)b.append(el('span','Đã chốt','dotw-setup-chip'));else if(o.id===draft)b.append(el('span','Đang chọn','dotw-setup-chip'));choice.append(b);
           if(Array.isArray(o.previewCards)){const preview=button(`Bộ bài (${o.deckCount})`,`leader-info-${o.id}`,()=>openPreview(o),snap.busy);preview.classList.add('dotw-setup-preview-link');choice.append(preview);}pair.append(choice);}

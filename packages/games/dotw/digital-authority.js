@@ -38,9 +38,10 @@ export function createDotwDigitalAuthority({definition,policy,flow}){
   // Open reveal: every player may resolve or decline their own optional reveal
   // ability in any order; the phase closes itself once nothing is left to decide.
   const openReveal=Object.hasOwn(f,'openReveal')?f.openReveal:null;
-  need(openReveal===null||object(openReveal)&&Object.keys(openReveal).sort().join(',')==='skip,use'&&[openReveal.use,openReveal.skip].every(l=>unique(l)&&l.length>0&&l.every(p=>id(p)&&Object.hasOwn(source,p)))&&typeof policy?.digitalRevealAbility==='function'&&d.actions.every(a=>!['USE_REVEAL','SKIP_REVEAL','START_ACTIONS'].includes(a.kind)),'INVALID_DIGITAL_OPEN_REVEAL');
-  // Actions of the turn that a player may also take while the table organizes. As long as one
-  // of them is possible the phase stays open, until the first player starts the turns.
+  need(openReveal===null||object(openReveal)&&Object.keys(openReveal).sort().join(',')==='skip,use'&&[openReveal.use,openReveal.skip].every(l=>unique(l)&&l.length>0&&l.every(p=>id(p)&&Object.hasOwn(source,p)))&&typeof policy?.digitalRevealAbility==='function'&&d.actions.every(a=>!['USE_REVEAL','SKIP_REVEAL','SKIP_REVEAL_ACTIONS'].includes(a.kind)),'INVALID_DIGITAL_OPEN_REVEAL');
+  // Actions of the turn that a player may also take while the table organizes. The phase stays
+  // open for a player who can still take one, until that player takes it or passes; the turns
+  // then begin by themselves.
   const revealKinds=Object.hasOwn(f,'revealActions')?f.revealActions:[];
   need(!revealKinds.length&&!Object.hasOwn(f,'revealActions')||openReveal!==null&&unique(revealKinds)&&revealKinds.every(k=>d.actions.some(a=>a.kind===k)),'INVALID_DIGITAL_REVEAL_ACTIONS');
   const passives=Object.hasOwn(f,'passiveBindings')?compileDotwPassiveSources({definition:d,bindings:f.passiveBindings,flowKey:key,baseQueries:policy.ruleQueries,borrowedCard:policy.digitalBorrowedCard??null}):null;
@@ -74,11 +75,11 @@ export function createDotwDigitalAuthority({definition,policy,flow}){
     const a=d.actions.find(x=>x.kind===kind),wrapper=name('reveal-action-'+i);
     flowPrograms[wrapper]=[call(a.program),branch(name('in-reveal'),name('settle-reveal'))];a.program=wrapper;return a.offer;
   });
-  if(revealKinds.length)flowPrograms[name('start-actions')]=[call(name('close-reveal'))];
+  if(revealKinds.length)flowPrograms[name('pass-reveal')]=[apply(name('take-pass')),call(name('settle-reveal'))];
   d.programs.programs={...source,...flowPrograms};d.afterSetupProgram=start;
   d.actions.push(action('SELECT_CARD','Chọn Thủ vệ','Chọn kín từ Tay bài; chốt để gửi cho phòng.','id',select),action('END_ACTIONS','Kết thúc hành động','Không thể quay lại sau khi kết thúc.','none',finish));
   if(openReveal)d.actions.push({...action('USE_REVEAL','Dùng kỹ năng','Xử lý kỹ năng khi lật của Thủ vệ đang hoạt động.','none',name('use-reveal')),undo:'allow'},{...action('SKIP_REVEAL','Bỏ qua kỹ năng','Không dùng kỹ năng khi lật trong vòng này.','none',name('skip-reveal')),undo:'allow'});
-  if(revealKinds.length)d.actions.push(action('START_ACTIONS','Bắt đầu lượt','Kết thúc pha lật Thủ vệ. Không thể quay lại sau khi chốt.','none',name('start-actions')));
+  if(revealKinds.length)d.actions.push({...action('SKIP_REVEAL_ACTIONS','Bỏ qua','Không dùng trong pha lật Thủ vệ. Vẫn dùng được trong lượt của mình.','none',name('pass-reveal')),undo:'allow'});
 
   const read=s=>s.extra[key];
   const activePhase=(s,p)=>s.phase?.phaseId===p;
@@ -88,6 +89,9 @@ export function createDotwDigitalAuthority({definition,policy,flow}){
   const publicCardValid=(card,cardId)=>object(card)&&card.id===cardId&&typeof card.label==='string'&&card.label.length>0&&card.label.length<=200&&Object.keys(card).every(k=>['id','label','description','assetId','flagAssetId','habitatAssetId'].includes(k))&&(!Object.hasOwn(card,'description')||typeof card.description==='string'&&card.description.length<=1600)&&['assetId','flagAssetId','habitatAssetId'].every(k=>!Object.hasOwn(card,k)||id(card[k])&&d.assetIds.includes(card[k]));
   const revealAbility=(s,actorId)=>policy.digitalRevealAbility({state:copyJson(s),actorId,cardId:read(s).selection.participants.find(p=>p.actorId===actorId).selected});
   const pendingValid=(s,x)=>!openReveal?!Object.hasOwn(x,'pending'):unique(x.pending)&&x.pending.every(a=>x.selection.participants.some(p=>p.actorId===a))&&(x.selection.phase!=='collecting'||x.pending.length===0)&&(x.pending.length===0||activePhase(s,f.revealPhase)||s.phase?.kind==='ended');
+  // Older saved games have no list of players who passed.
+  const passed=s=>read(s).passed??[];
+  const passedValid=(s,x)=>!Object.hasOwn(x,'passed')||revealKinds.length>0&&unique(x.passed)&&x.passed.every(a=>x.selection.participants.some(p=>p.actorId===a))&&(x.passed.length===0||activePhase(s,f.revealPhase)||s.phase?.kind==='ended');
   const baseState=s=>{const {[key]:_,...extra}=s.extra;return {...s,extra};};
   function validFlow(s,actors){
     const x=read(s);
@@ -95,7 +99,7 @@ export function createDotwDigitalAuthority({definition,policy,flow}){
     const ended=s.phase?.kind==='ended';
     // A domain program may end setup or a new round before opening selection.
     if(x===null)return ended||s.phase?.round===1&&activePhase(s,f.collectPhase)&&s.phase.kind==='round';
-    if(!object(x)||Object.keys(x).filter(k=>k!=='pending').sort().join(',')!=='jobs,revealedCards,round,selection'||!(x.round===s.phase.round||ended&&x.round===s.phase.round-1)||!validateSelection(x.selection)||x.selection.allowRevisions!==false||!Array.isArray(x.jobs)||!pendingValid(s,x))return false;
+    if(!object(x)||Object.keys(x).filter(k=>!['pending','passed'].includes(k)).sort().join(',')!=='jobs,revealedCards,round,selection'||!(x.round===s.phase.round||ended&&x.round===s.phase.round-1)||!validateSelection(x.selection)||x.selection.allowRevisions!==false||!Array.isArray(x.jobs)||!pendingValid(s,x)||!passedValid(s,x))return false;
     const selectedActors=x.selection.participants.map(p=>p.actorId),remaining=participating(s);
     if(!selectedActors.every(a=>actors.includes(a))||!remaining.every(a=>selectedActors.includes(a)))return false;
     if(x.selection.phase==='collecting')return (ended||activePhase(s,f.collectPhase)&&sameActors(selectedActors,remaining))&&x.jobs.length===0&&Array.isArray(x.revealedCards)&&x.revealedCards.length===0;
@@ -127,7 +131,7 @@ export function createDotwDigitalAuthority({definition,policy,flow}){
       // Ongoing abilities are read from the flow, so a projection asks its rule questions about the whole state.
       const extra=copyJson(policy.projectExtra({...ctx,state:baseState(ctx.state),...(ctx.resolveRuleQuery?{resolveRuleQuery:request=>ctx.resolveRuleQuery({...request,state:ctx.state})}:{})}));need(object(extra)&&!Object.hasOwn(extra,key),'DIGITAL_FLOW_EXTRA_COLLISION');
       const x=read(ctx.state);
-      return {...extra,[key]:x===null?null:{round:x.round,selection:selectionView(x.selection,ctx.viewerId),phase:ctx.state.phase.phaseId,revealedCards:copyJson(x.revealedCards),...(openReveal?{pending:[...x.pending]}:{}),...(passives?{passives:passives.project(ctx.state)}:{})}};
+      return {...extra,[key]:x===null?null:{round:x.round,selection:selectionView(x.selection,ctx.viewerId),phase:ctx.state.phase.phaseId,revealedCards:copyJson(x.revealedCards),...(openReveal?{pending:[...x.pending]}:{}),...(revealKinds.length?{passed:[...passed(ctx.state)]}:{}),...(passives?{passives:passives.project(ctx.state)}:{})}};
     },
     authorizeAction(ctx){
       const {state,actorId,kind}=ctx;
@@ -135,8 +139,8 @@ export function createDotwDigitalAuthority({definition,policy,flow}){
       if(kind==='SELECT_CARD')return activePhase(state,f.collectPhase)&&read(state)?.selection.phase==='collecting'&&read(state).selection.participants.some(p=>p.actorId===actorId&&p.selected===null);
       if(kind==='END_ACTIONS')return activePhase(state,f.actionPhase)&&state.phase.active===actorId&&(retired(state,actorId)||policy.digitalCanEndActions(ctx)===true);
       if(openReveal&&['USE_REVEAL','SKIP_REVEAL'].includes(kind))return activePhase(state,f.revealPhase)&&read(state)?.pending.includes(actorId)===true;
-      if(kind==='START_ACTIONS')return activePhase(state,f.revealPhase)&&participating(state)[0]===actorId;
-      if(revealKinds.includes(kind)&&activePhase(state,f.revealPhase))return participating(state).includes(actorId);
+      if((kind==='SKIP_REVEAL_ACTIONS'||revealKinds.includes(kind))&&activePhase(state,f.revealPhase))return participating(state).includes(actorId)&&!passed(state).includes(actorId);
+      if(kind==='SKIP_REVEAL_ACTIONS')return false;
       return activePhase(state,f.actionPhase)&&state.phase.active===actorId&&!retired(state,actorId)&&policy.authorizeAction(ctx)===true;
     },
     allowUndo(ctx){
@@ -154,7 +158,7 @@ export function createDotwDigitalAuthority({definition,policy,flow}){
       // Whether an ability has something to act on is asked of the board as it is now,
       // so one player's step may open or close another player's ability.
       const canReveal=(state,actorId)=>{const a=revealAbility(state,actorId);return original.predicates[a.predicate]({state:copyJson(state),binding:{actorId,input:{}},args:copyJson(a.args)})===true;};
-      const decided=state=>read(state).pending.every(a=>!canReveal(state,a)),waiting=state=>participating(state).some(actorId=>revealOffers.some(o=>original.offers[o]({state:copyJson(state),actorId}).enabled));
+      const decided=state=>read(state).pending.every(a=>!canReveal(state,a)),canAct=(state,actorId)=>revealOffers.some(o=>original.offers[o]({state:copyJson(state),actorId}).enabled),waiting=state=>participating(state).some(actorId=>!passed(state).includes(actorId)&&canAct(state,actorId));
       const revealJob=(state,actorId,which)=>({key:which+':'+actorId,actorId,program:revealAbility(state,actorId)[which]});
       return {...original,
         effects:{...original.effects,
@@ -171,7 +175,7 @@ export function createDotwDigitalAuthority({definition,policy,flow}){
               return {actorId,options};
             });
             const selection=createSealedSelection({selectionId:'round-'+state.phase.round,participants,allowRevisions:false});
-            state.extra[key]={round:state.phase.round,selection,jobs:[],revealedCards:[],...(openReveal?{pending:[]}:{})};
+            state.extra[key]={round:state.phase.round,selection,jobs:[],revealedCards:[],...(openReveal?{pending:[]}:{}),...(revealKinds.length?{passed:[]}:{})};
             event(emit,'DIGITAL_SELECTION_OPENED',{selectionId:selection.selectionId,round:state.phase.round,participants:participants.map(p=>({actorId:p.actorId,status:'waiting'}))});
           },
           [name('submit')]:({state,binding,emit})=>{
@@ -189,8 +193,12 @@ export function createDotwDigitalAuthority({definition,policy,flow}){
               const x=read(state),actorId=binding.actorId;need(activePhase(state,f.revealPhase)&&x.pending.includes(actorId),'REVEAL_ALREADY_RESOLVED');
               x.pending=x.pending.filter(a=>a!==actorId);event(emit,used?'DIGITAL_REVEAL_USED':'DIGITAL_REVEAL_DECLINED',{actorId,label:revealAbility(state,actorId).label});
             },
-            [name('clear-reveal')]:({state})=>{read(state).pending=[];}
+            [name('clear-reveal')]:({state})=>{const x=read(state);x.pending=[];if(revealKinds.length)x.passed=[];}
           }:{}),
+          ...(revealKinds.length?{[name('take-pass')]:({state,binding,emit})=>{
+            const x=read(state),actorId=binding.actorId;need(activePhase(state,f.revealPhase)&&!passed(state).includes(actorId),'REVEAL_ALREADY_RESOLVED');
+            x.passed=[...passed(state),actorId];event(emit,'DIGITAL_REVEAL_ACTIONS_DECLINED',{actorId});
+          }}:{}),
           [name('reveal-selection')]:({state,emit,lock})=>{
             const x=read(state);need(activePhase(state,f.collectPhase)&&selectionReady(x.selection),'SELECTION_INCOMPLETE');
             x.selection=revealSealedSelection(x.selection);
@@ -219,7 +227,7 @@ export function createDotwDigitalAuthority({definition,policy,flow}){
             [name('use-reveal')]:({state,actorId})=>({enabled:canReveal(state,actorId),costs:[],targets:[],randomness:'none',undo:revealAbility(state,actorId).lock?'lock':'allow'}),
             [name('skip-reveal')]:({state,actorId})=>({enabled:canReveal(state,actorId),costs:[],targets:[],randomness:'none'})
           }:{}),
-          ...(revealKinds.length?{[name('start-actions')]:({state})=>({enabled:decided(state)&&waiting(state),costs:[],targets:[],randomness:'none'})}:{}),
+          ...(revealKinds.length?{[name('pass-reveal')]:({state,actorId})=>({enabled:canAct(state,actorId),costs:[],targets:[],randomness:'none'})}:{}),
           [finish]:()=>({enabled:true,costs:[],targets:[],randomness:'none'})
         }
       };
