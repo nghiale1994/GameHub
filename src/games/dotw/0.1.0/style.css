@@ -472,6 +472,7 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
 .dotw-release .gh-dialog[data-kind=help]{width:96vw;max-width:none}
 .dotw-release .gh-dialog[data-kind=help] .gh-dialog-body{padding:.8rem clamp(.8rem,2.5vw,2.2rem) 1.1rem;font-size:max(var(--gh-text),min(1.25vw,1.25rem));line-height:1.75}
 .dotw-release .gh-dialog[data-kind=help] p{margin:0;font-size:inherit;line-height:inherit;color:inherit}
+.dotw-release .gh-dialog[data-kind=help] p.gh-help-intro{margin-bottom:.45rem;color:#23635d;font-weight:700}
 .dotw-release .gh-help-steps{list-style:none;counter-reset:help;margin:.55rem 0;padding:0;display:grid;gap:.45rem}
 .dotw-release .gh-help-steps>li{counter-increment:help;position:relative;padding-left:2.3rem}
 .dotw-release .gh-help-steps>li::before{content:counter(help);position:absolute;left:0;top:.1em;width:1.65rem;height:1.65rem;display:grid;place-items:center;border-radius:50%;background:#23635d;color:#fff;font-size:1rem;font-weight:750;line-height:1}

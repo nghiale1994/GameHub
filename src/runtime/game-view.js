@@ -267,7 +267,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     const steps=el('ol','','gh-help-steps');for(const step of array(help.steps))steps.append(appendRuns(el('li'),step));
     const start=button(help.action??'Đóng','help-start',()=>modal.close());start.classList.add('gh-help-start');
     const tip=el('section','','gh-help-tip'),tipLines=el('ul');for(const line of array(help.tip?.lines))tipLines.append(appendRuns(el('li'),line));tip.append(el('h3',help.tip?.title??''),tipLines);
-    modalBody.replaceChildren(...(tabs?[tabs]:[]),appendRuns(el('p','','gh-help-lead'),help.lead),steps,appendRuns(el('p','','gh-help-note'),help.note),...(help.tip&&context.ping?[tip]:[]),start);
+    modalBody.replaceChildren(...(tabs?[tabs]:[]),...(help.intro?[el('p',help.intro,'gh-help-intro')]:[]),appendRuns(el('p','','gh-help-lead'),help.lead),steps,appendRuns(el('p','','gh-help-note'),help.note),...(help.tip&&context.ping?[tip]:[]),start);
     modalBody.scrollTop=0;if(!modal.open)modal.showModal();
   }
   // Every rule by group, with a search over names and full wording, accents optional.

@@ -552,7 +552,7 @@ test('welcome dialog opens once at faction selection, comes back from the ? butt
   let n=0;const send=(a,kind,payload={})=>assert.equal(e.dispatch(a,{actorId:a,kind,payload,expectedRevision:e.view(a).revision,commandId:'help-'+(++n)}).status,'committed');
   const mounted=testMount(t,e.view('viewer').state,describeDotw,mountRelease,{pack,cardArtPack,ruleConcepts,setupLayout:true,base:releaseBase}),{root,view,errors,commands}=mounted;await view.refresh();
   const dialog=all(root,n=>n.tag==='dialog')[0],find=id=>all(root,n=>n.dataset.action===id),press=async b=>{assert.ok(b);await b.listeners.get('click')();};
-  assert.equal(dialog.open,true);assert.equal(dialog.dataset.kind,'help');assert.match(dialog.textContent,/Chào mừng/);assert.match(dialog.textContent,/Ván 3 người: mỗi phe cần đủ 5 trại/);assert.match(dialog.textContent,/sau mỗi lượt, phe người máy phản công/);
+  assert.equal(dialog.open,true);assert.equal(dialog.dataset.kind,'help');assert.match(dialog.textContent,/Chào mừng/);assert.match(all(dialog,n=>hasClass(n,'gh-help-intro'))[0].textContent,/Thủ vệ của rừng xanh.*đánh đuổi quân đoàn người máy/);assert.match(dialog.textContent,/Ván 3 người: mỗi phe cần đủ 5 trại/);assert.match(dialog.textContent,/sau mỗi lượt, phe người máy phản công/);
   assert.equal(all(dialog,n=>n.tag==='li').length,3);for(const id of ['hud-support','mech','wall','pollution','factory','core-active','core-gate','pile-deck','camp-orange','camp-blue'])assert.ok(imageIds(dialog).includes(id),id);
   // Another player's choice redraws the screen behind it; a rule link returns to it.
   send('b','SELECT_FACTION',{targetId:'guszper'});await mounted.change(e.view('viewer').state);assert.equal(dialog.open,true);

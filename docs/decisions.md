@@ -493,3 +493,9 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - Điện thoại ngang giữ một hàng như cũ, có thêm viền màu phe mảnh hơn (2px so với 3px).
 - Trên thẻ hẹp có linh trùng, hàng chỉ số có thể xuống dòng (điện thoại dưới 390px, hoặc khi chỉ số được tô nền cảnh báo), thẻ cao thêm khoảng 15px.
 - **Kiểm chứng:** 385/385 phép thử; ba bài thử trình duyệt; đo thẻ 4 người ở nhiều cỡ PC, máy tính bảng, điện thoại; chơi thử hai ván 2 người: không chồng, không tràn. Ảnh minh họa có bật thử một số vật phẩm để xem viền.
+
+## 26/12/2026 — Câu giới thiệu trong hộp chào mừng
+
+**User yêu cầu:** phần chào mừng có câu giới thiệu người chơi là các thủ vệ của rừng xanh, đánh đuổi quân đoàn robot xâm lược. **USER_APPROVED (user: "đẩy", 26/12/2026).**
+- Câu đầu hộp chào mừng: "Trong trò chơi này, chúng ta là những Thủ vệ của rừng xanh, cùng nhau đánh đuổi quân đoàn người máy xâm lược." Dùng "người máy" thay "robot" cho khớp các câu còn lại trong hộp. Chữ đậm, màu xanh; các câu cũ giữ nguyên.
+- **Kiểm chứng:** 385/385 phép thử; ba bài thử trình duyệt; đo hộp ở 6 cỡ màn hình (1440x900, 1024x768, 390x740, 375x667, 814x360, 667x335): không tràn ngang; màn hình thấp cuộn dọc như trước. Điện thoại thật: NOT_RUN.

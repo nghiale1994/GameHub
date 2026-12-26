@@ -42,7 +42,7 @@ const richAll=map=>Object.fromEntries(Object.entries(map).map(([id,text])=>[id,r
 const iconText=text=>text.split(/(\{[a-z0-9-]+\})/).filter(Boolean).flatMap(part=>/^\{/.test(part)?[{assetId:part.slice(1,-1)}]:rich(part));
 function welcome(players,camp){
   const target=8-players,campIcon=camp?'{'+camp+'}':'{camp-orange}{camp-purple}{camp-gold}{camp-blue}';
-  return {title:'Chào mừng đến với Defenders of the Wild',action:'Bắt đầu',
+  return {title:'Chào mừng đến với Defenders of the Wild',action:'Bắt đầu',intro:'Trong trò chơi này, chúng ta là những Thủ vệ của rừng xanh, cùng nhau đánh đuổi quân đoàn người máy xâm lược.',
     lead:iconText('Các phe Thủ vệ là một đội. Cả nhóm cùng thắng khi mọi phe vào được {core-active}[Lõi|LOI_VA_CONG], theo ba bước:'),
     steps:[
       iconText('Thu thập {hud-support}[ủng hộ|UNG_HO] bằng nhiều cách: [tiêu diệt|TIEU_DIET_CO_GIAP] {mech}cơ giáp, [đục lỗ|DUC_LO_TUONG] {wall}tường, [dọn|DON_O_NHIEM] {pollution}ô nhiễm hoặc [phục hồi|PHUC_HOI_NHA_MAY] {factory}nhà máy.'),
