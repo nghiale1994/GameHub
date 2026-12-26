@@ -54,7 +54,7 @@ async function connect(target) {
 try {
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const home = 'http://127.0.0.1:'+server.address().port+'/';
-  browser = spawn(browserPath,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{windowsHide:true,stdio:'ignore'});
+  browser = spawn(browserPath,['--headless=new','--disable-gpu','--disable-extensions','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{windowsHide:true,stdio:'ignore'});
   let port;
   for(let i=0;i<100&&!port;i++){try{port=(await readFile(join(profile,'DevToolsActivePort'),'utf8')).split(/\r?\n/)[0];}catch{await sleep(100);}}
   assert.ok(port);
@@ -98,7 +98,7 @@ try {
   assert.equal(await g.evalJs('document.querySelector("[data-action=pulse]").disabled'),true);
   await enabled(h,'[data-action="setup-list"]');
   await click(h,'[data-action="setup-list"]');
-  await h.wait('document.querySelector("dialog").open');
+  await h.wait('document.querySelector(".game-runtime dialog").open');
   await click(h,'[data-action="setup-option-7"]');
   await Promise.all([revision(h,1),revision(g,1)]);
   assert.equal(await h.evalJs('document.querySelectorAll("[data-cell]")[7].classList.contains("selected")'),true);

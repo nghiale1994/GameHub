@@ -96,3 +96,20 @@ button.secondary { background: var(--surface); color: var(--accent); border-colo
 @media(max-width:480px){.site-header:has(.room-header:not([hidden]))>.wordmark{display:none}}
 @media(max-width:480px){.room-header:not([hidden]){flex-wrap:nowrap;gap:.35rem}.room-header h1{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.room-header .room-players{margin-left:auto}}
 .players-dialog > .secondary { float:right; margin:0; }
+.site-header>nav { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:.2rem .9rem; }
+.screen-button { display:inline-flex; align-items:center; gap:.4rem; min-height:40px; padding:.3rem .7rem; border:1px solid var(--line); border-radius:.4rem; background:var(--surface); color:var(--accent); font:inherit; font-size:.9rem; font-weight:650; cursor:pointer; }
+.screen-button svg { width:1.05rem; height:1.05rem; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.room-header .screen-button { justify-content:center; width:34px; min-width:34px; margin:0; padding:0; }
+.screen-dialog ol { margin:.6rem 0; padding-left:1.3rem; display:grid; gap:.4rem; }
+.invite-form h2 { font-size:1.2rem; }
+.invite-row { display:flex; gap:.5rem; }
+.invite-row input { flex:1; }
+.invite-row .button { margin:0; flex:none; }
+.invite-form .feedback:empty { margin:0; }
+@media(max-width:480px){#nav-home[aria-current]{display:none}#nav-home:not([aria-current])~.screen-button>span{display:none}.room-header:has(>.screen-button){gap:.25rem}.room-header .screen-button{width:30px;min-width:30px}.room-header:has(>.screen-button) .room-players{padding:.2rem .35rem;font-size:.78rem}}
+.screen-dialog { width:min(36rem, calc(100vw - 2rem)); max-height:calc(100dvh - 1rem); }
+.screen-dialog:focus { outline:0; }
+
+.invite-form~.game-list { margin-top:1.5rem; }
+.layout>h1+.invite-form { margin-top:0; }
+@media(max-width:480px){.invite-row{flex-wrap:wrap}.invite-row input{flex:1 0 100%}.invite-row .button{flex:1}}

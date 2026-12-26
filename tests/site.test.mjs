@@ -5,7 +5,8 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { dist, outputs } from '../scripts/build.mjs';
 import { createPreviewServer } from '../scripts/serve.mjs';
-import { parseRoute, validateCatalog, validateReleaseManifest } from '../src/hub/contracts.js';
+import { findInvitation, parseRoute, validateCatalog, validateReleaseManifest } from '../src/hub/contracts.js';
+import { screenMode } from '../src/hub/full-screen.js';
 
 async function list(dir = dist, prefix = '') {
   const results = [];
@@ -67,5 +68,33 @@ test('hub shell, metadata and generic JS work under project path; old review rou
   assert.equal((await fetch(new URL('#/game/dotw', home))).status, 200);
   for (const path of ['dotw/', 'docs/', 'source/ui/game-shell/index.html', 'packages/engine/reference-rng.node.js', 'packages/games/dotw/company-release.node.js', 'server/room-service.mjs', 'relay/src/index.js', '.git/config', 'assets/review.png', '../../AGENTS.md']) {
     assert.equal((await fetch(new URL(path, home))).status, 404, path);
+  }
+});
+
+test('an invitation is found in a link or in the message around it, and nothing else is', () => {
+  const path = '/room/' + 'a'.repeat(22) + '.' + 'B_-9'.repeat(5) + 'zz';
+  for (const text of ['https://example.test/GameHub/#' + path, 'Vào chơi nhé: http://x.test/#' + path + ' tối nay', '#' + path + '\n']) assert.equal(findInvitation(text), path);
+  assert.equal(parseRoute('#' + findInvitation('x#' + path)).kind, 'room');
+  for (const text of ['', null, undefined, 'https://example.test/', '#/game/dotw', '#/room/short.short', '#' + path + 'z', 'javascript:alert(1)']) assert.equal(findInvitation(text), null);
+});
+
+test('the full screen button is offered only where it can do something', () => {
+  const at = (navigator, document, shown = []) => screenMode({ navigator, document, matchMedia: q => ({ matches: shown.some(m => q.includes(m)) }) });
+  assert.equal(at({}, { fullscreenEnabled: true }), 'toggle');
+  assert.equal(at({ standalone: false }, { fullscreenEnabled: true }), 'toggle', 'iPad');
+  assert.equal(at({ standalone: false }, {}), 'icon', 'iPhone in Safari');
+  assert.equal(at({ standalone: true }, {}), 'installed', 'iPhone from the icon');
+  assert.equal(at({}, { fullscreenEnabled: true }, ['fullscreen']), 'installed', 'Android from the icon');
+  assert.equal(at({}, { fullscreenEnabled: true, fullscreenElement: {} }, ['fullscreen']), 'toggle');
+  assert.equal(at({}, {}), 'none');
+});
+
+test('the Home Screen description names files that are published', async () => {
+  const app = JSON.parse(await readFile(join(dist, 'app.webmanifest'), 'utf8'));
+  assert.equal(app.start_url, './'); assert.equal(app.scope, './'); assert.equal(app.display, 'standalone');
+  for (const icon of app.icons) {
+    assert.ok(outputs.includes(icon.src), icon.src);
+    const png = await readFile(join(dist, icon.src));
+    assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), icon.sizes);
   }
 });

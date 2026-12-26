@@ -62,7 +62,7 @@ async function connect(target) {
 try {
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const home = 'http://127.0.0.1:'+server.address().port+'/';
-  browser = spawn(browserPath,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{windowsHide:true,stdio:'ignore'});
+  browser = spawn(browserPath,['--headless=new','--disable-gpu','--disable-extensions','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{windowsHide:true,stdio:'ignore'});
   let port;
   for(let i=0;i<100&&!port;i++){try{port=(await readFile(join(profile,'DevToolsActivePort'),'utf8')).split(/\r?\n/)[0];}catch{await sleep(100);}}
   assert.ok(port);
@@ -105,12 +105,12 @@ try {
   const noOverflow=p=>p.evalJs('document.documentElement.scrollWidth <= document.documentElement.clientWidth');
   assert.equal(await noOverflow(h),true);assert.equal(await noOverflow(g),true);
   await enabled(h,'[data-action="choose-role"]');await click(h,'[data-action="choose-role"]');
-  await h.wait('document.querySelector("dialog").open');await click(h,'[data-action="role-engineer"]');
+  await h.wait('document.querySelector(".game-runtime dialog").open');await click(h,'[data-action="role-engineer"]');
   await Promise.all([revision(h,1),revision(g,1)]);
   assert.equal(await g.evalJs('document.querySelectorAll(".wl-person")[0].textContent.includes("Đã chọn kín")'),true);
   assert.equal(await g.evalJs('document.querySelectorAll(".wl-person")[0].textContent.includes("Kỹ thuật")'),false);
   await enabled(g,'[data-action="choose-role"]');await click(g,'[data-action="choose-role"]');
-  await g.wait('document.querySelector("dialog").open');await click(g,'[data-action="role-engineer"]');
+  await g.wait('document.querySelector(".game-runtime dialog").open');await click(g,'[data-action="role-engineer"]');
   await Promise.all([revision(h,2),revision(g,2)]);
   assert.equal(await h.evalJs('document.querySelector(".game-runtime").dataset.phase'),'action');
   let rev=2;

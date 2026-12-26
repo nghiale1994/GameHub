@@ -1,4 +1,5 @@
-import { parseRoute, validateCatalog } from './contracts.js';
+import { findInvitation, parseRoute, validateCatalog } from './contracts.js';
+import { openedFromIcon, screenButton } from './full-screen.js';
 import { createPlayers } from './room-players.js';
 import { createRoomClient, getSeat, saveSeat, clearSeat as clearTabSeat, invitationUrl, prepareRoomRuntime } from './room-client.js';
 
@@ -28,6 +29,32 @@ function replace(title, items, detail = false) {
 }
 const backLink = () => link('← Danh sách game', '#/', 'back');
 
+/** The app opened from an icon never receives a tapped link, so an invitation can be pasted here. */
+function inviteForm() {
+  const form = element('form', '', 'mode-panel invite-form'), input = element('input'), go = button('Vào phòng', 'submit'), message = feedback(), row = element('div', '', 'invite-row');
+  input.name = 'invite'; input.autocomplete = 'off'; input.inputMode = 'url'; input.placeholder = 'https://…'; input.setAttribute('aria-label', 'Link mời');
+  const open = text => { const path = findInvitation(text); if (path) location.hash = path; return !!path; };
+  input.addEventListener('paste', event => { if (open(event.clipboardData?.getData('text'))) event.preventDefault(); });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!open(input.value)) { message.textContent = input.value.trim() ? errors.INVALID_INVITE : 'Hãy dán link mời.'; input.focus(); }
+  });
+  row.append(input);
+  if (navigator.clipboard?.readText) {
+    const paste = button('Dán'); paste.className = 'button secondary';
+    paste.addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (!open(text)) message.textContent = 'Nội dung vừa sao chép không có link mời.';
+      } catch { message.textContent = 'Hãy giữ ngón tay trong ô rồi chọn Dán.'; input.focus(); }
+    });
+    row.append(paste);
+  }
+  row.append(go);
+  form.append(element('h2', 'Vào phòng bằng link mời'), row, message);
+  return form;
+}
+
 function renderCatalog(catalog) {
   homeNav.setAttribute('aria-current', 'page');
   const list = element('section', '', 'game-list');
@@ -40,7 +67,7 @@ function renderCatalog(catalog) {
     card.append(content); list.append(card);
   }
   if (!catalog.games.length) list.append(element('p', 'Chưa có game nào.'));
-  replace('Danh sách game', [element('h1', 'Danh sách game'), list]);
+  replace('Danh sách game', [element('h1', 'Danh sách game'), ...(openedFromIcon() ? [inviteForm(), list] : [list, inviteForm()])]);
 }
 
 // The published site names a relay and has no server; the local server says there is none.
@@ -320,7 +347,8 @@ function showLobby(catalog, route, result, signal) {
     const people = button('Người chơi'); people.className = 'button secondary room-players';
     people.addEventListener('click', () => { dialogText.textContent = ''; dialogList.replaceChildren(...rows(dialogText)); dialog.showModal(); });
     const back = link('← Game', '#/', 'back'); back.setAttribute('aria-label', 'Danh sách game');
-    const controls = [back, element('h1', game?.title ?? latest.gameId), headerSlot, version, people, dialog];
+    const full = screenButton({ short: true, signal });
+    const controls = [back, element('h1', game?.title ?? latest.gameId), headerSlot, version, people, ...(full ? [full] : []), dialog];
     {
       const close = button('Đóng phòng');
       let awake = null, wasHost = isHost();
@@ -529,6 +557,7 @@ function render(catalog) {
   replace('Không tìm thấy', [backLink(), element('h1', 'Không tìm thấy game hoặc trang này.')], true);
 }
 
+const fullScreen = screenButton(); if (fullScreen) homeNav.after(fullScreen);
 try {
   const response = await fetch(catalogUrl);
   if (!response.ok) throw new Error('Catalog request failed');

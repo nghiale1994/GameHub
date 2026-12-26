@@ -1,6 +1,8 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
 - **Unreleased UI-03 candidate:** Even white grooves between all hexes, terrain art fitted per master; metal walls without brick lines (art approved 2026-12-25); faction cards no longer repeat the ongoing skill text.
+- **Unreleased full screen:** A full screen button on the first page and in a running game where the browser allows it, and Home Screen steps on an iPhone. GameHub can be installed and opens without browser bars. An invitation can be pasted on the first page.
+- **Unreleased whole-game acceptance:** Full games with 2, 3 and 4 seats were played to a win or a loss through the real pages by a program. The ending keeps its buttons in view, a phone held sideways no longer cuts the starting-camp label, and the engine copies state about 4.5 times faster. The three opt-in browser tests run again and never reach the public relay.
 - **Unreleased repository clean-up:** Development evidence, test logs and a local-only generator are no longer tracked; the superseded DOTW 0.1.0-dev.1 folder, whose images duplicated 0.1.0, is gone and its tests now check the published release. The README describes the current product.
 - **Unreleased solid die and card notes:** The damage die is a solid cube that tumbles over the board and rests flat on the face already drawn by the authority. Figures and items on every faction card open an explanation like the board counters.
 - **Unreleased figure alerts:** Faction card figures turn white on orange for bad news (health 2 or less, no breaches left) and white on green when enough to build a camp or enter the Core.

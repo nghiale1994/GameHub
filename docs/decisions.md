@@ -428,3 +428,26 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - README viết lại theo sản phẩm hiện tại.
 - Giữ: Mạch Nước, kịch bản thử Signal Grid, bộ máy luật dùng chung và tài liệu kỹ thuật.
 - **Kiểm chứng:** 375/375 phép thử đạt trên bản xuất sạch từ git; 288 tệp phát hành như trước.
+
+## 26/12/2026 — UI-08: chơi trọn ván qua giao diện thật
+
+**User: "làm tiếp phần còn lại của UI-08".** **IMPLEMENTED_CANDIDATE / MACHINE_PLAYED — chưa có người thật nghiệm thu.**
+- Một chương trình chơi tám ván trọn từ phòng tới kết thúc bằng chuột trên trang thật, mỗi ghế một trình duyệt và một cỡ màn hình. Thắng: 2, 3, 4 người bản thường và 2 người Trăng Linh Trùng (0 lá Máy khó). Thua: 3 người (4 lá khó), 4 người (7 lá khó), cả hai bản. Không ván nào kẹt, tràn trang, lộ tay bài hay báo lỗi.
+- Trong ván có quay lại, tải lại trang của khách và của chủ phòng. Ván mới sau khi kết thúc được thử ở ba ván: cả bàn cùng sang, chỉ chủ phòng thấy nút.
+- Sửa: nhãn "Đang chọn trại khởi đầu" bị cắt ở điện thoại ngang; nút ở màn kết thúc phải cuộn mới thấy, nay luôn nằm dưới; bộ đếm ở màn kết thúc bị tô nền khó đọc, nay chữ thường.
+- Bộ máy luật chép trạng thái nhanh hơn khoảng 4,5 lần (1,9 ms xuống 0,4 ms), kết quả giống hệt; nhẹ hơn cho máy chủ phòng.
+- Ba bài thử trình duyệt cũ (Mạch Nước, Signal Grid, sảnh) đã lỗi thời, nay chạy đạt: chọn đúng hộp thoại, tắt tiện ích của trình duyệt, không nối ra máy chuyển tiếp thật.
+- **Kiểm chứng:** 376/376 phép thử; ba bài thử trình duyệt đạt; 288 tệp phát hành.
+- **Giới hạn:** hoạt ảnh và thời gian chờ được tăng tốc; ván thắng dùng hạt giống chọn sẵn; chưa có ván thắng 3–4 người Trăng Linh Trùng; chưa thử iPhone thật.
+
+## 26/12/2026 — Chơi toàn màn hình và dán link mời
+
+**User: "làm toàn màn hình trước rồi đẩy lên github".** **IMPLEMENTED_CANDIDATE — chưa thử trên điện thoại thật.**
+- Trình duyệt không cho trang tự ẩn thanh địa chỉ khi vừa mở link; phải có một lần bấm, hoặc mở từ biểu tượng.
+- Android và máy tính: nút Toàn màn hình ở đầu trang và trong ván (cạnh Người chơi), bấm lại để thoát.
+- iPhone chưa cho trang bật toàn màn hình: nút ở ngoài ván mở hướng dẫn Thêm vào MH chính; trong ván không hiện nút.
+- GameHub có thể cài lên màn hình chính, mở ra không có thanh trình duyệt. Biểu tượng bảy ô lục giác là ứng viên, chờ user duyệt.
+- Trang đầu có ô "Vào phòng bằng link mời", nhận cả đoạn tin nhắn có chứa link; mở từ biểu tượng thì ô này nằm trên cùng.
+- Điện thoại ngang hẹp tới 760 px có nút mới thì đầu trang trong ván bỏ số phiên bản; số này vẫn có ở trang game và phòng chờ.
+- **Kiểm chứng:** 379/379 phép thử; trình duyệt giả lập 10 cỡ từ 360 đến 1280 px, bật/tắt toàn màn hình, mở modal khi đang toàn màn hình, dán link vào phòng; 293 tệp phát hành.
+- **Giới hạn:** chỗ ngồi trong Safari không chuyển sang biểu tượng, nên cần cài trước khi vào phòng.

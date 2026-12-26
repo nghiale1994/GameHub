@@ -37,6 +37,12 @@ export function validateReleaseManifest(input) {
   return input;
 }
 
+/** The room address inside whatever was pasted: a link, or a message around one. Null when there is none. */
+export function findInvitation(text) {
+  const found = /#(\/room\/[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22})(?![A-Za-z0-9_-])/.exec(String(text ?? ''));
+  return found ? found[1] : null;
+}
+
 export function parseRoute(hash) {
   const path = hash.replace(/^#/, '');
   if (!path || path === '/') return { kind: 'catalog' };

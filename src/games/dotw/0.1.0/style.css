@@ -520,7 +520,7 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
 .dotw-release .gh-end-portrait{width:2.6rem;height:2.6rem;border-radius:50%;object-fit:cover}
 .dotw-release .gh-end-row>div{display:grid;flex:1;min-width:8rem}.dotw-release .gh-end-row small{color:#596655}
 .dotw-release .gh-end-facts{display:flex;gap:.7rem}.dotw-release .gh-end-status{padding:.1rem .5rem;border-radius:.3rem;background:#e4e2d6;font-size:var(--gh-text);font-weight:700}.dotw-release .gh-end-status[data-tone=done]{background:#cfe6c9;color:#155e4b}
-.dotw-release .gh-end-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;margin-top:.7rem}.dotw-release .gh-end-actions button{margin:0}
+.dotw-release .gh-end-actions{position:sticky;bottom:-.6rem;z-index:3;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;margin:.7rem -1rem -.6rem;padding:.55rem 1rem;background:#fffdf6;border-top:1px solid #cfc4a8}.dotw-release .gh-end-actions button{margin:0}
 /* Rule index. */
 .dotw-release .gh-dialog[data-kind=help] .gh-dialog-body{padding-top:0}
 .dotw-release .gh-dialog[data-kind=help] .gh-concept-tabs{margin-bottom:.7rem}
@@ -553,6 +553,7 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
  body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header button{min-height:30px;padding:.15rem .5rem;font-size:.78rem;flex:none}
  body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header .room-game-tools button{width:30px;min-width:30px;height:30px;padding:0;font-size:1rem}
  body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header .room-game-version{font-size:.78rem}
+ body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header:has(>.screen-button){gap:.25rem}
  main.layout:has(>.dotw-release:not([data-phase=setup])){width:100%;padding:0;gap:0}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]).gh-game{display:grid;grid-template-areas:"map room" "map head" "map roster";grid-template-columns:minmax(0,1fr) var(--dotw-side);grid-template-rows:2.3rem max-content minmax(max-content,1fr);gap:0 .3rem;height:100dvh;min-height:260px;padding:0 .25rem;overflow:hidden auto;overscroll-behavior:contain}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-board-layout{display:contents}
@@ -584,7 +585,7 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-metric .gh-metric-art{width:.95rem;height:.95rem}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal [data-resource=hp] .gh-metric-max{display:none}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-ability{order:5;flex:1 1 3.4rem;min-width:0}
- .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-ability>[data-tone]{padding:0 .35rem;line-height:1;border-radius:.4rem}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-ability>[data-tone]{display:block;max-width:100%;padding:.12rem .3rem;overflow:hidden;font-size:.66rem;line-height:1.15;text-overflow:ellipsis;white-space:nowrap;border-radius:.4rem}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-revealed-card.gh-defender-lines{display:flex;flex-wrap:nowrap;justify-content:space-between;position:relative;gap:.12rem;min-height:1.2rem;padding:0 .2rem;line-height:1}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-revealed-card .gh-defender-name{display:block;min-width:0;line-height:1.25;font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-revealed-card :is(.gh-defender-name,.gh-defender-facts)>.gh-icon{display:none}
@@ -624,10 +625,12 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
  .dotw-release .gh-dialog .gh-choice-foot button{min-height:2rem;padding:.15rem .7rem;margin:0}
 }
 /* The smallest phones have tiles too small to tuck the counters so far in. */
+@media(orientation:landscape) and (min-width:560px) and (max-width:760px) and (max-height:560px){body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header:has(>.screen-button)>.room-game-version{display:none}}
+@media(orientation:landscape) and (min-width:560px) and (max-width:600px) and (max-height:560px){body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header:has(>.screen-button)>.room-players{padding:.15rem .2rem}}
 @media(orientation:landscape) and (min-width:560px) and (max-width:640px) and (max-height:560px){.dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-map-axial .gh-hex-stage:has(>.gh-perimeter-hud){width:min(calc(100cqw - 6.2rem),calc(100cqh * var(--gh-ratio)))}.dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-hex-stage>.gh-perimeter-hud{inset:calc((100% - 100cqh) / 2) -2.7rem calc((100% - 100cqh) / 2) -3.5rem}body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header .room-game-version{display:none}}
 /* A short screen scrolls the menu; it never squeezes a row. */
 .dotw-release .gh-menu-list{grid-auto-rows:max-content}
 .dotw-release .gh-history-main small{font-size:var(--gh-text)}
-@media(orientation:landscape) and (max-height:560px){.dotw-release .gh-dialog[data-kind=library] .gh-dialog-body{padding-top:0}.dotw-release .gh-dialog[data-kind=library] .gh-dialog-body>.gh-library-tabs{padding-top:.35rem}}
+@media(orientation:landscape) and (max-height:560px){.dotw-release .gh-end-rows{grid-template-columns:repeat(2,minmax(0,1fr))}.dotw-release .gh-end-reason{padding:.35rem .7rem}.dotw-release .gh-end-actions{padding:.3rem .8rem}.dotw-release .gh-dialog[data-kind=library] .gh-dialog-body{padding-top:0}.dotw-release .gh-dialog[data-kind=library] .gh-dialog-body>.gh-library-tabs{padding-top:.35rem}}
 /* Wide screens have room for the longer step-back label beside the main button. */
 @media(min-width:1500px){.dotw-release.gh-inline-guidance .gh-game-head{grid-template-columns:auto auto auto minmax(0,1fr) minmax(0,50%) 15rem auto}}

@@ -28,6 +28,11 @@ const originalHandler = server.listeners('request')[0];
 server.removeListener('request', originalHandler);
 server.on('request', async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
+  // Rooms here are this test's own: never the relay the built site points at.
+  if (path === '/product-smoke/hub/connection.json') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ relay: null }));
+  }
   if (testRooms && await handleRoomApi(req, res, path.slice('/product-smoke'.length), roomService)) return;
   if (testFixtures) {
     if (path === '/product-smoke/catalog/games.json') {
@@ -53,7 +58,7 @@ let browser, ws;
 try {
   await new Promise((resolve, reject) => server.listen(0, '127.0.0.1', resolve).once('error', reject));
   const home = `http://127.0.0.1:${server.address().port}/product-smoke/`;
-  browser = spawn(browserPath, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { windowsHide: true, stdio: 'ignore' });
+  browser = spawn(browserPath, ['--headless=new', '--disable-gpu', '--disable-extensions', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { windowsHide: true, stdio: 'ignore' });
   let port;
   for (let i = 0; i < 100 && !port; i++) {
     try { port = (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split(/\r?\n/)[0]; } catch { await sleep(100); }

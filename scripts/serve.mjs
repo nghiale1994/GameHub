@@ -6,7 +6,7 @@ import { connectionFile, dist, outputs } from './build.mjs';
 import { createProductRoomService } from '../server/game-releases.mjs';
 import { handleRoomApi } from '../server/room-api.mjs';
 
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const routes = new Map([['/', 'index.html'], ...outputs.filter(file => file !== '.nojekyll').map(file => [`/${file}`, file])]);
 
 export function createPreviewServer({ base = '', roomService = null } = {}) {

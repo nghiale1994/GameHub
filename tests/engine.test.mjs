@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createEngine } from '../packages/engine/index.js';
-import { canonicalJson } from '../packages/engine/codec.js';
+import { canonicalJson, copyJson } from '../packages/engine/codec.js';
 import { createReferenceSeed, createReferenceRandomIndex } from '../packages/engine/reference-rng.node.js';
 
 // Synthetic resource/choice fixture, intentionally not a released game.
@@ -227,4 +227,15 @@ test('invalid RNG and invalid event cause complete rejection before any commit',
   const original = emitBad.checkpoint();
   expectCode(emitBad.dispatch(a, command('event', 0, 'RANDOM')), 'INVALID_EVENT_AUDIENCE');
   assert.deepEqual(emitBad.checkpoint(), original);
+});
+
+test('a copy is what writing the canonical text and reading it back gives, with the same refusals', () => {
+  const slow = value => JSON.parse(canonicalJson(value)), shared = { q: 1 }, cycle = {}, extra = [1], hidden = {}, getter = {}, getterItem = [1], hiddenItem = [1];
+  cycle.self = cycle; extra.k = 2;
+  Object.defineProperty(hidden, 'x', { value: 1 }); Object.defineProperty(getter, 'x', { get: () => 1, enumerable: true });
+  Object.defineProperty(getterItem, 0, { get: () => 1, enumerable: true }); Object.defineProperty(hiddenItem, 0, { value: 1, enumerable: false });
+  const outcome = (copy, value) => { try { const made = copy(value); return JSON.stringify(made) + Object.is(made, 0) + (made && typeof made === 'object' ? Object.getPrototypeOf(made) === (Array.isArray(made) ? Array : Object).prototype : ''); } catch (error) { return error.constructor.name; } };
+  for (const value of [{ b: [1, { z: 1, a: null }], a: 'x', 10: 1, 2: true }, Object.assign(Object.create(null), { b: 1, a: -0 }), { a: shared, b: shared }, [], {}, null, 'x', -0, [[-0]],
+    cycle, extra, hidden, getter, getterItem, hiddenItem, [, 1], [undefined], { a: undefined }, 1.5, NaN, 1n, new Date(), new Map(), () => 1, { [Symbol('a')]: 1 }, JSON.parse('{"__proto__":1}'), { constructor: 1 }]) assert.equal(outcome(copyJson, value), outcome(slow, value));
+  const source = { list: [{ n: 1 }] }, copy = copyJson(source); copy.list[0].n = 2; assert.equal(source.list[0].n, 1);
 });
