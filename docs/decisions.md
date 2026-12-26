@@ -484,3 +484,12 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - Toàn trang, không chỉ bản đồ, nay tắt phóng to khi chạm đúp (`touch-action: manipulation`), và chặn thêm sự kiện nhấn đúp vì Safari có thể vẫn phóng to. Chụm hai ngón vẫn được phép phóng to; không khóa thu phóng trong thẻ viewport.
 - Chạm đúp trên ô vẫn ping như cũ.
 - **Kiểm chứng:** 384/384 phép thử; ba bài thử trình duyệt; chạm đúp giả lập trong ván thật: ping hiện ở cả hai người chơi, sự kiện nhấn đúp đã bị chặn ở ô bản đồ và khung hướng dẫn. Chrome trên máy tính không phóng to khi chạm đúp kể cả khi bỏ phần sửa, nên hành vi trên Safari: NOT_RUN.
+
+## 26/12/2026 — Vật phẩm 2 hàng, linh trùng to, viền màu phe
+
+**User yêu cầu:** ở máy tính bảng, PC và điện thoại dọc, vật phẩm hiện 2 hàng (4 vật phẩm cơ bản là 4 hình vuông), linh trùng to bằng 2 hàng; vật phẩm dùng được, kể cả linh trùng, có viền khá dày màu phe. **USER_APPROVED (user: "duyệt và đẩy", 26/12/2026).**
+- Cụm vật phẩm nằm bên phải thẻ phe, cao bằng hàng chỉ số cộng hàng Thủ vệ. Linh trùng là hình vuông lớn cạnh 4 vật phẩm; chế độ không có linh trùng chỉ có 4 ô.
+- Viền dùng màu phe của thẻ (người đang có vật phẩm), không phải màu phe gốc của vật phẩm. Vật phẩm chưa có vẫn xám, không viền. "Dùng được" theo dữ liệu hiện có: phe đang có vật phẩm đó.
+- Điện thoại ngang giữ một hàng như cũ, có thêm viền màu phe mảnh hơn (2px so với 3px).
+- Trên thẻ hẹp có linh trùng, hàng chỉ số có thể xuống dòng (điện thoại dưới 390px, hoặc khi chỉ số được tô nền cảnh báo), thẻ cao thêm khoảng 15px.
+- **Kiểm chứng:** 385/385 phép thử; ba bài thử trình duyệt; đo thẻ 4 người ở nhiều cỡ PC, máy tính bảng, điện thoại; chơi thử hai ván 2 người: không chồng, không tràn. Ảnh minh họa có bật thử một số vật phẩm để xem viền.

@@ -1,6 +1,7 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
 - **Unreleased UI-03 candidate:** Even white grooves between all hexes, terrain art fitted per master; metal walls without brick lines (art approved 2026-12-25); faction cards no longer repeat the ongoing skill text.
+- **Unreleased items:** Faction cards show the four items in two rows with the critter as tall as both; a usable one has a thick rim in the faction colour. A phone held sideways keeps one row.
 - **Unreleased double tap:** Two quick taps no longer zoom the page; pinching still does.
 - **Unreleased connection notice:** On a phone held sideways the notice and its button stand in the right column and no longer cover or move the board. A refused action is shown in full.
 - **Unreleased build number:** The page shows the number of the published build after the game version and loads itself again when a newer one is out. A phone keeps its own layout when the page is zoomed out.

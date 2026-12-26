@@ -186,7 +186,7 @@
 .dotw-release .gh-faction-body{display:flex;flex-direction:column;min-width:0;gap:.16rem;justify-content:center}
 .dotw-release .gh-faction-heading{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.36rem;row-gap:.12rem;font-size:.78rem;line-height:1.2;overflow-wrap:anywhere}
 .dotw-release .gh-faction-heading>strong{font-size:.86rem}.dotw-release .gh-faction-heading>.gh-assignment{font-size:.78rem;font-weight:600;color:#5e6557}
-.dotw-release .gh-faction-horizontal .gh-metrics{gap:.12rem .4rem;flex-wrap:wrap;align-items:center;padding-bottom:.12rem;border-bottom:1px solid #dcd1b8}
+.dotw-release .gh-faction-horizontal .gh-metrics{gap:.12rem .3rem;flex-wrap:wrap;align-items:center;padding-bottom:.12rem;border-bottom:1px solid #dcd1b8}
 .dotw-release .gh-faction-horizontal .gh-metric{font-size:.78rem;gap:.16rem}.dotw-release .gh-faction-horizontal .gh-metric-art{width:1.05rem;height:1.05rem}
 .dotw-release .gh-faction-activity{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.24rem;min-height:1.5rem}
 .dotw-release .gh-faction-ability{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem}.dotw-release .gh-faction-horizontal .gh-revealed-card{gap:.2rem;flex-wrap:wrap;font-size:.78rem;overflow-wrap:anywhere}.dotw-release .gh-faction-horizontal .gh-revealed-card .gh-roster-art{width:1.8rem;height:1.8rem}.dotw-release .gh-faction-horizontal .gh-revealed-card .gh-icon{width:.9rem;height:.9rem}
@@ -199,14 +199,27 @@
 .dotw-release .gh-roster [data-tone=done]{background:#23704f;color:#fff}
 .dotw-release .gh-faction-ability-type{display:inline-flex;align-items:center;gap:.15rem;font-size:.78rem;white-space:nowrap}
 
-.dotw-release .gh-faction-horizontal .gh-items{display:grid;grid-auto-flow:column;grid-auto-columns:1.5rem;gap:.15rem;justify-content:end}
-.dotw-release .gh-faction-horizontal .gh-item{width:1.5rem;height:1.5rem;display:grid;place-items:center;background:#eee5cd;border-radius:.25rem}.dotw-release .gh-faction-horizontal .gh-item .gh-metric-art{width:1.25rem;height:1.25rem}
+/* Four squares in two rows beside the figures and the Defender; the critter is as tall as both rows. */
+.dotw-release .gh-faction-horizontal{--gh-item:1.6rem}
+@media(min-width:901px) and (max-width:1179px){.dotw-release .gh-roster-row.gh-faction-horizontal{--gh-flag-width:1.45rem;--gh-portrait-width:3.2rem}}
+@media(max-width:1200px){.dotw-release .gh-faction-horizontal{--gh-item:1.45rem}.dotw-release .gh-faction-horizontal .gh-faction-body{column-gap:.2rem}.dotw-release .gh-faction-horizontal .gh-metrics{column-gap:.2rem}.dotw-release .gh-faction-horizontal .gh-metric{gap:.1rem}}
+.dotw-release .gh-faction-horizontal .gh-faction-body{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:.16rem .4rem}
+.dotw-release .gh-faction-horizontal .gh-faction-heading{grid-column:1/-1}
+.dotw-release .gh-faction-horizontal .gh-faction-activity{display:contents}
+.dotw-release .gh-faction-horizontal :is(.gh-metrics,.gh-faction-ability){grid-column:1}
+.dotw-release .gh-faction-horizontal .gh-items{grid-column:2;grid-row:2/4;display:grid;grid-template:repeat(2,var(--gh-item))/repeat(2,var(--gh-item));gap:.15rem}
+.dotw-release .gh-faction-horizontal .gh-item[data-item=critter]{grid-column:3;grid-row:1/3;width:calc(var(--gh-item) * 2 + .15rem);height:auto}
+.dotw-release .gh-faction-horizontal .gh-item[data-item=critter] .gh-metric-art{width:calc(100% - .2rem);height:calc(100% - .2rem)}
+.dotw-release .gh-faction-horizontal .gh-item{box-sizing:border-box;width:var(--gh-item);height:var(--gh-item);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;border:3px solid transparent;background:#eee5cd;border-radius:.3rem}.dotw-release .gh-faction-horizontal .gh-item .gh-metric-art{width:100%;height:100%;object-fit:contain}
+/* A thick rim in the colour of the card's faction: this one can be used. */
+.dotw-release .gh-faction-horizontal .gh-item[data-available=true]{border-color:var(--faction-strong,#6d6a5c);background:#fffdf5}
+.dotw-release .gh-faction-horizontal[data-faction-color=orange]{--faction-strong:#d9660f}.dotw-release .gh-faction-horizontal[data-faction-color=purple]{--faction-strong:#7d45a8}.dotw-release .gh-faction-horizontal[data-faction-color=gold]{--faction-strong:#d3a200}.dotw-release .gh-faction-horizontal[data-faction-color=blue]{--faction-strong:#0f8ba6}
 .dotw-release .gh-faction-horizontal .gh-item[data-available=false]{background:#e2e0d9}
 .dotw-release .gh-faction-piles{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.12rem;border-top:1px solid #dcd1b8;padding-top:.14rem}
 .dotw-release .gh-faction-piles>.gh-button{display:flex;align-items:center;justify-content:center;gap:.24rem;text-align:center;min-width:0;width:100%;margin:0;padding:.18rem .12rem;min-height:30px;border:0;background:transparent;border-radius:.2rem;font-size:.78rem;white-space:nowrap;border-right:1px solid #dcd1b8}
 .dotw-release .gh-faction-piles>.gh-button:last-child{border-right:0}.dotw-release .gh-faction-piles>.gh-button:hover:not(:disabled){background:#ece3cc}.dotw-release .gh-faction-piles>.gh-button:focus-visible{outline:2px solid #23635d}
 .dotw-release .gh-faction-public-active{font-size:.78rem;white-space:normal;line-height:1.05}
-@media(max-width:480px){.dotw-release .gh-roster-row.gh-faction-horizontal{--gh-flag-width:1.45rem;--gh-portrait-width:3.2rem;gap:.18rem .3rem}.dotw-release .gh-faction-horizontal .gh-items{grid-auto-columns:1.3rem}.dotw-release .gh-faction-horizontal .gh-item{width:1.3rem;height:1.3rem}.dotw-release .gh-faction-horizontal .gh-item .gh-metric-art{width:1.15rem;height:1.15rem}}
+@media(max-width:480px){.dotw-release .gh-roster-row.gh-faction-horizontal{--gh-flag-width:1.45rem;--gh-portrait-width:3.2rem;gap:.18rem .3rem}}
 
 /* The Hub's catalogue container is capped at 1080px. Only while the DOTW
    runtime is mounted, use available screen width and compact existing controls. */
@@ -583,9 +596,11 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-heading>strong{overflow:hidden;text-overflow:ellipsis}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-heading>.gh-assignment{display:none}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-heading>[data-tone]{overflow:hidden;text-overflow:ellipsis;min-width:0}
- .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-items{order:2;grid-auto-columns:1.15rem}
- .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-item{width:1.15rem;height:1.15rem}
- .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-item .gh-metric-art{width:1rem;height:1rem}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal{--gh-item:1.15rem}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-items{order:2;grid-template:var(--gh-item)/none;grid-auto-flow:column;grid-auto-columns:var(--gh-item);gap:.15rem}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-item{border-width:2px}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-item[data-item=critter]{grid-area:auto;width:var(--gh-item);height:var(--gh-item)}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-item .gh-metric-art{width:100%;height:100%}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-piles{order:3;display:block;width:2.5rem;border:0;padding:0}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-piles>.gh-button:not(.gh-pile-main){display:none}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-piles>.gh-button{position:relative;min-height:1.2rem;padding:0 .1rem;line-height:1;border:1px solid #c5baa2;border-radius:.3rem;background:#fffdf5}

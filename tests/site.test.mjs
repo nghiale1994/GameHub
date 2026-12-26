@@ -149,3 +149,13 @@ test('two quick taps do not zoom the page, and pinching stays allowed', async ()
   assert.match(app, /addEventListener\('dblclick', event => event\.preventDefault\(\)\)/);
   assert.doesNotMatch(page, /user-scalable|maximum-scale/);
 });
+
+test('items stand in two rows with a critter as tall as both, one row on a phone held sideways, and a usable one wears the faction colour', async () => {
+  const css = await readFile(new URL('../src/games/dotw/0.1.0/style.css', import.meta.url), 'utf8'), view = await readFile(new URL('../src/runtime/game-view.js', import.meta.url), 'utf8');
+  assert.match(view, /node\.dataset\.item=i\.id/);
+  assert.match(css, /\.gh-items\{grid-column:2;grid-row:2\/4;display:grid;grid-template:repeat\(2,var\(--gh-item\)\)\/repeat\(2,var\(--gh-item\)\)/);
+  assert.match(css, /\.gh-item\[data-item=critter\]\{grid-column:3;grid-row:1\/3/);
+  assert.match(css, /\.gh-items\{order:2;grid-template:var\(--gh-item\)\/none/);
+  assert.match(css, /\.gh-item\[data-available=true\]\{border-color:var\(--faction-strong/);
+  for (const color of ['orange', 'purple', 'gold', 'blue']) assert.match(css, new RegExp('data-faction-color=' + color + '\\]\\{--faction-strong:#'));
+});
