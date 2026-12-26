@@ -446,7 +446,7 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - Trình duyệt không cho trang tự ẩn thanh địa chỉ khi vừa mở link; phải có một lần bấm, hoặc mở từ biểu tượng.
 - Android và máy tính: nút Toàn màn hình ở đầu trang và trong ván (cạnh Người chơi), bấm lại để thoát.
 - iPhone chưa cho trang bật toàn màn hình: nút ở ngoài ván mở hướng dẫn Thêm vào MH chính; trong ván không hiện nút.
-- GameHub có thể cài lên màn hình chính, mở ra không có thanh trình duyệt. Biểu tượng bảy ô lục giác là ứng viên, chờ user duyệt.
+- GameHub có thể cài lên màn hình chính, mở ra không có thanh trình duyệt. Biểu tượng bảy ô lục giác đã được user duyệt ("duyệt biểu tượng này").
 - Trang đầu có ô "Vào phòng bằng link mời", nhận cả đoạn tin nhắn có chứa link; mở từ biểu tượng thì ô này nằm trên cùng.
 - Điện thoại ngang hẹp tới 760 px có nút mới thì đầu trang trong ván bỏ số phiên bản; số này vẫn có ở trang game và phòng chờ.
 - **Kiểm chứng:** 379/379 phép thử; trình duyệt giả lập 10 cỡ từ 360 đến 1280 px, bật/tắt toàn màn hình, mở modal khi đang toàn màn hình, dán link vào phòng; 293 tệp phát hành.
