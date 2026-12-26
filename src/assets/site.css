@@ -20,6 +20,7 @@ nav a { font-size: .95rem; font-weight: 650; }
 .site-header:has(.room-header:not([hidden])) { justify-content:flex-start; gap:.65rem; padding:.3rem .75rem; flex-wrap:wrap; }
 .room-header:not([hidden]) { flex:1; min-width:0; display:flex; align-items:center; gap:.75rem; }
 .site-header:has(.room-header:not([hidden]))>nav { display:none; }
+.room-header :is(.back,.room-players) { gap:.25em; }
 .room-header .back { min-height:32px; margin:0; font-size:.85rem; white-space:nowrap; }
 .room-header h1 { font-size:1.1rem; line-height:1.15; margin:0; letter-spacing:normal; }
 .room-header .room-game-tools { display:inline-flex; }

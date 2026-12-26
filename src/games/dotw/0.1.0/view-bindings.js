@@ -136,7 +136,7 @@ export function bindDotwDigitalFlowView(state,view){
   const flow=state?.world?.extra?.[digitalFlowKey],placement=state?.world?.extra?.dotwSetupPlacement;
   if(placement&&!flow){
     if(placement.stage){
-      const roster=(view.roster??[]).map(row=>{const p=placement.participants.find(x=>x.actorId===row.id);return p?{...row,firstPlayerAssetId:undefined,detail:p.remaining?'Đang chọn trại khởi đầu':'Đã chốt trại khởi đầu',detailTone:p.remaining?'pending':'done'}:row;});
+      const roster=(view.roster??[]).map(row=>{const p=placement.participants.find(x=>x.actorId===row.id);return p?{...row,firstPlayerAssetId:undefined,detail:p.remaining?'Đang chọn trại':'Đã chốt trại',detailTone:p.remaining?'pending':'done'}:row;});
       return {...view,setupPlacement:true,parallelPlacement:placement,phase:placement.stage==='camp'?'Đặt trại khởi đầu':'Chọn người đi đầu',roster,instructions:'',hand:view.hand?{...view.hand,viewOnlyAllowed:true}:null};
     }
     const roster=(view.roster??[]).map(row=>{const p=placement.participants.find(x=>x.actorId===row.id);return p?{...row,detail:[row.detail,`Đặt quân: ${p.total-p.remaining}/${p.total}`].filter(Boolean).join(' | '),detailTone:p.remaining?'pending':'done'}:row;});

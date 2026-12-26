@@ -538,13 +538,12 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
 .dotw-release .gh-borrowed-badge{justify-self:start;align-self:flex-start;width:max-content;padding:.1rem .5rem;border-radius:.6rem;background:#23635d;color:#fff;font-size:.78rem;font-weight:650}
 .dotw-release .gh-borrowed-from{margin:0;font-size:var(--gh-text);font-weight:650;color:#23635d}
 .dotw-release .gh-borrowed-own{border-top:1px dashed #b9ab8c;padding-top:.3rem;color:#6b6656;font-size:.78rem;line-height:1.3}.dotw-release .gh-hand-card .gh-borrowed-own p{margin:0;font-size:inherit;line-height:inherit;color:inherit}
-/* Too narrow for the faction beside the phase: its card already carries the turn badge. */
-@media(orientation:landscape) and (min-width:560px) and (max-width:820px) and (max-height:560px){.dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head>strong~span~span{display:none}}
 /* A phone held sideways: the board keeps the whole height on the left; the room
    header, guide and players share the right column, which scrolls as one piece. Counters stand beside the board. */
 @media(orientation:landscape) and (min-width:560px) and (max-height:560px){
- /* The board is as wide as its height allows (ratio 1.1022) plus 5rem for the counters tucked into its corners; the right column takes the rest. */
- body:has(.dotw-release:not([data-phase=setup])){--dotw-side:max(280px,45vw,min(480px,calc(100vw - (max(100dvh,260px) - 14px) * 1.1022 - 5rem - 22px)))}
+ /* Order of space: 1. the board always fills the frame's height (ratio 1.1022); 2. the counters sit in the empty corners of the hexagon; 3. the right column takes the rest.
+    --dotw-u is one counter pixel: it shrinks (to 80%) so that a corner list ends above the third row of tiles. --dotw-out-* is how far the counters still stand outside the board; --dotw-low is the extra needed when the smallest list reaches past that row. */
+ body:has(.dotw-release:not([data-phase=setup])){--dotw-high:calc(max(100dvh,260px) - 15px);--dotw-u:clamp(.05rem,calc((var(--dotw-high) * .2727 - 2px) / 102),.0625rem);--dotw-low:clamp(0px,calc((var(--dotw-u) * 102 + 2px - var(--dotw-high) * .2727) * 1.732),calc(var(--dotw-high) * .0787));--dotw-out-left:max(2px,calc(var(--dotw-u) * 65 + 3px - var(--dotw-high) * .1575 + var(--dotw-low)));--dotw-out-right:max(2px,calc(var(--dotw-u) * 49 + 3px - var(--dotw-high) * .1575 + var(--dotw-low)));--dotw-side:max(12rem,min(480px,calc(100vw - var(--dotw-high) * 1.1022 - var(--dotw-out-left) - var(--dotw-out-right) - 22px)))}
  body:has(.layout>.dotw-release:not([data-phase=setup]))>.site-header{position:absolute;z-index:4;top:0;right:.25rem;width:var(--dotw-side);height:2.3rem;box-sizing:border-box;padding:.1rem .15rem;border:0;background:var(--page);flex-wrap:nowrap}
  body:has(.layout>.dotw-release:not([data-phase=setup]))>.site-header>.wordmark{display:none}
  body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header{flex-wrap:nowrap;gap:.4rem}
@@ -585,7 +584,9 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-metric .gh-metric-art{width:.95rem;height:.95rem}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal [data-resource=hp] .gh-metric-max{display:none}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-ability{order:5;flex:1 1 3.4rem;min-width:0}
- .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-ability>[data-tone]{display:block;max-width:100%;padding:.12rem .3rem;overflow:hidden;font-size:.66rem;line-height:1.15;text-overflow:ellipsis;white-space:nowrap;border-radius:.4rem}
+ /* A status that does not fit beside the progress takes its own line instead of being cut. */
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-ability:has(>[data-tone]){flex:1 1 auto;max-width:100%}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-ability>[data-tone]{display:block;width:max-content;max-width:100%;box-sizing:border-box;padding:.12rem .3rem;overflow:hidden;font-size:.66rem;line-height:1.15;text-overflow:ellipsis;white-space:nowrap;border-radius:.4rem}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-revealed-card.gh-defender-lines{display:flex;flex-wrap:nowrap;justify-content:space-between;position:relative;gap:.12rem;min-height:1.2rem;padding:0 .2rem;line-height:1}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-revealed-card .gh-defender-name{display:block;min-width:0;line-height:1.25;font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-revealed-card :is(.gh-defender-name,.gh-defender-facts)>.gh-icon{display:none}
@@ -594,7 +595,7 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
  /* The buttons are low, so they answer a touch a little outside their edge. */
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal :is(.gh-pile-main,.gh-revealed-open)::after{content:"";position:absolute;inset:-.25rem -.15rem}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal.gh-finished :is(.gh-faction-heading,.gh-metrics,.gh-faction-ability,.gh-items){opacity:.45}
- .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head{grid-area:head;grid-template-columns:minmax(0,max-content) auto minmax(0,max-content) minmax(0,1fr) 6rem;grid-template-rows:1.75rem minmax(2.95rem,auto) minmax(2.1rem,auto);overflow:visible;gap:.1rem .35rem;padding:.2rem .4rem}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head{grid-area:head;grid-template-columns:minmax(0,max-content) auto minmax(0,max-content) minmax(0,1fr) clamp(3.9rem,calc(var(--dotw-side) - 12.2rem),6rem);grid-template-rows:1.75rem minmax(2.95rem,auto) minmax(2.1rem,auto);overflow:visible;gap:.1rem .35rem;padding:.2rem .4rem}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head>strong{font-size:.9rem;white-space:normal;line-height:1.05}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head>button{grid-area:1/5;width:100%;text-align:center;height:1.75rem}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-guide-text{grid-area:2/1/3/5}
@@ -608,12 +609,14 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head:not(:has(.gh-guide-choices,.gh-guide-commit)) .gh-guide-text{grid-area:2/1/3/-1}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-guide-commit .gh-button{flex:none;width:100%;min-width:0;max-width:none;height:auto;min-height:2.1rem;padding:.15rem .3rem;white-space:normal;font-size:.78rem;line-height:1.1;text-align:center}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-map.gh-map-axial{container-type:size;overflow:hidden}
- .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-map-axial .gh-hex-stage:has(>.gh-perimeter-hud){width:min(calc(100cqw - 5rem),calc(100cqh * var(--gh-ratio)));margin:auto;left:.4rem}
- .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-hex-stage>.gh-perimeter-hud{inset:calc((100% - 100cqh) / 2) -2.1rem calc((100% - 100cqh) / 2) -2.9rem;display:block}
- .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-perimeter-hud>div{position:absolute;grid-template-columns:auto;gap:.2rem;padding:.15rem .2rem}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-map-axial .gh-hex-stage:has(>.gh-perimeter-hud){width:min(calc(100cqw - var(--dotw-out-left) - var(--dotw-out-right)),calc(100cqh * var(--gh-ratio)));margin:auto;left:calc((var(--dotw-out-left) - var(--dotw-out-right)) / 2)}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-hex-stage>.gh-perimeter-hud{inset:calc((100% - 100cqh) / 2) calc(0px - var(--dotw-out-right)) calc((100% - 100cqh) / 2) calc(0px - var(--dotw-out-left));display:block}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-perimeter-hud>div{position:absolute;grid-template-columns:auto;gap:calc(var(--dotw-u) * 1.6);padding:calc(var(--dotw-u) * 1.6) calc(var(--dotw-u) * 3.2)}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-perimeter-hud>.gh-map-inventory{top:0;left:0}
  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-perimeter-hud>.gh-map-status{top:0;right:0}
- .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-perimeter-hud .gh-metric{font-size:.78rem}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-perimeter-hud .gh-metric{font-size:calc(var(--dotw-u) * 12.5);gap:calc(var(--dotw-u) * 3.8)}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-perimeter-hud :is(.gh-metric-art,.gh-burial-heading){width:calc(var(--dotw-u) * 18.4);height:calc(var(--dotw-u) * 18.4)}
+ .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-perimeter-hud :is([data-resource=pollution],[data-resource=factory],[data-resource=rewild],[data-resource=machine-direction]) .gh-metric-art{width:calc(var(--dotw-u) * 20.8)}
  .dotw-release .gh-dialog{--gh-dialog-top:4px}
  .dotw-release .gh-dialog>.gh-dialog-header{padding:.2rem .7rem;min-height:0}
  .dotw-release .gh-dialog>.gh-dialog-header h2{font-size:1rem}
@@ -624,10 +627,39 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
  .dotw-release .gh-choice-foot .gh-choice-commit{flex:none}
  .dotw-release .gh-dialog .gh-choice-foot button{min-height:2rem;padding:.15rem .7rem;margin:0}
 }
-/* The smallest phones have tiles too small to tuck the counters so far in. */
-@media(orientation:landscape) and (min-width:560px) and (max-width:760px) and (max-height:560px){body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header:has(>.screen-button)>.room-game-version{display:none}}
-@media(orientation:landscape) and (min-width:560px) and (max-width:600px) and (max-height:560px){body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header:has(>.screen-button)>.room-players{padding:.15rem .2rem}}
-@media(orientation:landscape) and (min-width:560px) and (max-width:640px) and (max-height:560px){.dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-map-axial .gh-hex-stage:has(>.gh-perimeter-hud){width:min(calc(100cqw - 6.2rem),calc(100cqh * var(--gh-ratio)))}.dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-hex-stage>.gh-perimeter-hud{inset:calc((100% - 100cqh) / 2) -2.7rem calc((100% - 100cqh) / 2) -3.5rem}body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header .room-game-version{display:none}}
+/* The right column answers to its own width, whatever the phone. */
+@media(orientation:landscape) and (min-width:560px) and (max-height:560px){
+ body:has(.layout>.dotw-release:not([data-phase=setup]))>.site-header,.dotw-release.gh-inline-guidance:not([data-phase=setup]) :is(.gh-game-head,.gh-roster){container-type:inline-size}
+ @container(max-width:370px){.dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head>strong~span~span{display:none}}
+ /* No room for a notice beside the phase name: it takes a line of its own below. */
+ @container(max-width:340px){body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header:has(>.screen-button)>.room-game-version{display:none}.dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head .gh-guide-live{grid-area:5/1/6/-1;height:auto}}
+ @container(max-width:300px){
+  body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header>.room-game-version,body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header .back-name{display:none}
+  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-roster>.gh-library-tabs button{padding:.1rem;font-size:.78rem}
+  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-ability:has(>.gh-revealed-card){flex-basis:5.4rem}
+ }
+ @container(max-width:255px){
+  body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header .people-word{display:none}
+  body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header .room-players::before{content:"";display:inline-block;width:.85rem;height:.85rem;margin-right:.2rem;vertical-align:-.12rem;background:currentColor;clip-path:path("M6.8 6.6a3.1 3.1 0 1 0 0-6.2 3.1 3.1 0 0 0 0 6.2zM.6 13.4c0-3.6 2.6-5.6 6.2-5.6s6.2 2 6.2 5.6z")}
+  /* Phase name with the round under it; text over the whole width, then the buttons. */
+  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head>strong{grid-area:1/1/2/5;align-self:start;overflow:hidden;font-size:.82rem;line-height:1.15;text-overflow:ellipsis;white-space:nowrap}
+  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head>strong+span{grid-area:1/1/2/5;align-self:end;font-size:.72rem;line-height:1.1}
+  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head .gh-guide-text,.dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head .gh-guide-text:not(:has(+.gh-guide-choices)){grid-area:2/1/3/-1}
+  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head .gh-guide-choices{grid-area:3/1/4/-1}
+  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head .gh-guide-commit{grid-area:4/1/5/-1;flex-direction:row;flex-wrap:wrap}
+  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head:not(:has(.gh-guide-choices)) .gh-guide-commit{grid-row:3/4}
+  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-game-head .gh-guide-commit .gh-button{flex:1 1 5rem;width:auto}
+  /* Name and cards, progress, items, status: one line each. */
+  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-heading{flex-basis:calc(100% - 3rem)}
+  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-items{order:5}
+  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-faction-ability{order:6}
+ }
+ @container(max-width:215px){
+  body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header .room-players{padding:.15rem .3rem}
+  body:has(.layout>.dotw-release:not([data-phase=setup])) .room-header .room-players::before{display:none}
+  .dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-faction-horizontal .gh-metrics{gap:.1rem}
+ }
+}
 /* A short screen scrolls the menu; it never squeezes a row. */
 .dotw-release .gh-menu-list{grid-auto-rows:max-content}
 .dotw-release .gh-history-main small{font-size:var(--gh-text)}

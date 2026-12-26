@@ -451,3 +451,13 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - Điện thoại ngang hẹp tới 760 px có nút mới thì đầu trang trong ván bỏ số phiên bản; số này vẫn có ở trang game và phòng chờ.
 - **Kiểm chứng:** 379/379 phép thử; trình duyệt giả lập 10 cỡ từ 360 đến 1280 px, bật/tắt toàn màn hình, mở modal khi đang toàn màn hình, dán link vào phòng; 293 tệp phát hành.
 - **Giới hạn:** chỗ ngồi trong Safari không chuyển sang biểu tượng, nên cần cài trước khi vào phòng.
+
+## 26/12/2026 — Điện thoại ngang: bản đồ luôn cao hết khung
+
+**USER_DECISION:** "khi app layout ngang ở kích thước điện thoại, luôn ưu tiên bản đồ chiếm hết chiều dọc khung, rồi mới tới 4 counter 4 góc và cột phải"; tablet và máy tính giữ rộng rãi như cũ. **IMPLEMENTED_CANDIDATE — chưa xem trên điện thoại thật.**
+- Bản đồ luôn cao hết khung ở mọi cỡ điện thoại ngang. Trước đây 80 px bề ngang chừa cho bộ đếm và cột phải tối thiểu 45% màn hình làm bản đồ thấp đi.
+- Bốn bộ đếm nằm trong góc trống của lưới lục giác, tự thu nhỏ tối đa 20% trên máy thấp và không đè lên ô nào.
+- Cột phải dùng phần còn lại (tối thiểu 12rem) và tự xếp theo bề rộng của chính nó, không theo từng cỡ máy: đầu trang rút gọn, nút chốt xuống dưới hướng dẫn, thẻ phe thêm hàng, dòng thông báo có hàng riêng.
+- Nhãn trên thẻ phe rút thành "Đang chọn trại" / "Đã chốt trại" ở mọi cỡ màn hình.
+- **Kiểm chứng:** 379/379 phép thử; đo 16 cỡ điện thoại ngang từ 568x260 đến 932x430 cùng điện thoại dọc, tablet và máy tính: không tràn ngang, bộ đếm không đè ô; chơi thử 2 và 4 người qua trang thật.
+- **Giới hạn:** cửa sổ gần vuông mà thấp (như 800x560, không phải điện thoại) thì bản đồ vẫn phải nhỏ lại để cột phải đủ chỗ.

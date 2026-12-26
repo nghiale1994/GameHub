@@ -346,7 +346,7 @@ function showLobby(catalog, route, result, signal) {
     dialog.append(element('h2', 'Người chơi'), dialogList, dialogText, element('p', 'Chủ phòng chuyển quyền thì ván, bài và chỗ ngồi giữ nguyên.', 'players-note'), shut);
     const people = button('Người chơi'); people.className = 'button secondary room-players';
     people.addEventListener('click', () => { dialogText.textContent = ''; dialogList.replaceChildren(...rows(dialogText)); dialog.showModal(); });
-    const back = link('← Game', '#/', 'back'); back.setAttribute('aria-label', 'Danh sách game');
+    const back = link('←', '#/', 'back'); back.append(element('span', ' Game', 'back-name')); back.setAttribute('aria-label', 'Danh sách game');
     const full = screenButton({ short: true, signal });
     const controls = [back, element('h1', game?.title ?? latest.gameId), headerSlot, version, people, ...(full ? [full] : []), dialog];
     {
@@ -354,7 +354,7 @@ function showLobby(catalog, route, result, signal) {
       let awake = null, wasHost = isHost();
       signal.addEventListener('abort', players.watch(list => {
         const online = list.filter(p => p.status === 'online').length, host = isHost();
-        people.textContent = 'Người chơi ' + online + '/' + list.length; people.dataset.status = online < list.length ? 'offline' : 'online';
+        people.replaceChildren(element('span', 'Người chơi ', 'people-word'), online + '/' + list.length); people.setAttribute('aria-label', people.textContent); people.dataset.status = online < list.length ? 'offline' : 'online';
         close.hidden = !host;
         if (host !== wasHost) { wasHost = host; dialogText.textContent = ''; }
         if (host && rooms.hosted && !awake) { awake = new AbortController(); keepAwake(AbortSignal.any([signal, awake.signal])); }
