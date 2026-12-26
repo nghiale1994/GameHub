@@ -461,3 +461,11 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - Nhãn trên thẻ phe rút thành "Đang chọn trại" / "Đã chốt trại" ở mọi cỡ màn hình.
 - **Kiểm chứng:** 379/379 phép thử; đo 16 cỡ điện thoại ngang từ 568x260 đến 932x430 cùng điện thoại dọc, tablet và máy tính: không tràn ngang, bộ đếm không đè ô; chơi thử 2 và 4 người qua trang thật.
 - **Giới hạn:** cửa sổ gần vuông mà thấp (như 800x560, không phải điện thoại) thì bản đồ vẫn phải nhỏ lại để cột phải đủ chỗ.
+
+## 26/12/2026 — Điện thoại không còn nhận layout PC; tự nhận bản mới và hiện số bản
+
+**User báo:** mở lại trên điện thoại thì ra layout PC, và số phiên bản vẫn 0.1.0. **IMPLEMENTED_CANDIDATE — chưa xem trên điện thoại thật.**
+- Layout PC: trang bị thu nhỏ còn 75% nên trình duyệt báo 1085x573 thay vì 814x430, trong khi giao diện nhận điện thoại theo chiều cao tối đa 560. Nay còn nhận theo cỡ thật của màn hình (cạnh ngắn tới 500), nên thu phóng không làm mất bố cục điện thoại. Chưa rõ vì sao trang bị thu nhỏ.
+- Bản cũ: GitHub Pages cho trình duyệt giữ tệp tới 10 phút. Nay mỗi bản dựng có một mã riêng gắn sau địa chỉ mọi tệp mã, kiểu dáng và dữ liệu, nên một trang không trộn hai bản. Khi mở trang mà đã có bản mới, trang tự tải lại một lần; đang trong phòng thì không tự tải lại giữa chừng.
+- Số phiên bản hiện thêm số lần phát trang của GitHub, ví dụ v0.1.0.8. Số này tự tăng sau mỗi lần đẩy; bản chạy trên máy không có số cuối. Phiên bản luật game vẫn là 0.1.0.
+- **Kiểm chứng:** 382/382 phép thử; ba bài thử trình duyệt; phát bản mới khi trình duyệt còn giữ bản cũ thì trang chuyển hẳn sang bản mới; chơi thử ở cỡ máy của user khi thu nhỏ 75%; 295 tệp phát hành.

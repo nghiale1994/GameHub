@@ -1,6 +1,7 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
 - **Unreleased UI-03 candidate:** Even white grooves between all hexes, terrain art fitted per master; metal walls without brick lines (art approved 2026-12-25); faction cards no longer repeat the ongoing skill text.
+- **Unreleased build number:** The page shows the number of the published build after the game version and loads itself again when a newer one is out. A phone keeps its own layout when the page is zoomed out.
 - **Unreleased phone board:** On a phone held sideways the board always fills the height of its frame. The corner counters shrink into the empty corners and the right column rearranges itself to the width that is left. Tablets and computers are unchanged.
 - **Unreleased full screen:** A full screen button on the first page and in a running game where the browser allows it, and Home Screen steps on an iPhone. GameHub can be installed and opens without browser bars. An invitation can be pasted on the first page.
 - **Unreleased whole-game acceptance:** Full games with 2, 3 and 4 seats were played to a win or a loss through the real pages by a program. The ending keeps its buttons in view, a phone held sideways no longer cuts the starting-camp label, and the engine copies state about 4.5 times faster. The three opt-in browser tests run again and never reach the public relay.

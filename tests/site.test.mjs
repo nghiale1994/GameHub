@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { dist, outputs } from '../scripts/build.mjs';
+import { dist, outputs, stamp } from '../scripts/build.mjs';
+import { keepFresh, readBuild, versionLabel } from '../src/hub/build-info.js';
 import { createPreviewServer } from '../scripts/serve.mjs';
 import { findInvitation, parseRoute, validateCatalog, validateReleaseManifest } from '../src/hub/contracts.js';
 import { screenMode } from '../src/hub/full-screen.js';
@@ -34,7 +35,7 @@ test('the published site carries everything the host browser loads, and no file 
   for (const name of outputs.filter(x => /^(?:hub|packages)\/.*\.js$/.test(x))) {
     const code = await readFile(join(dist, name), 'utf8');
     assert.doesNotMatch(code, /from\s*'node:|\bBuffer\b|\bprocess\./, name);
-    for (const [, path] of code.matchAll(/(?:from\s*|import\(|new URL\()'(\.[^']+)'/g)) if (/\.(?:js|json)$/.test(path)) assert.ok(files.has(new URL(path, 'http://x/' + name).pathname.slice(1)), name + ' -> ' + path);
+    for (const [, path] of code.matchAll(/(?:from\s*|import\(|new URL\()'(\.[^']+)'/g)) if (/\.(?:js|json)(?:\?|$)/.test(path)) assert.ok(files.has(new URL(path, 'http://x/' + name).pathname.slice(1)), name + ' -> ' + path);
   }
   assert.ok(files.has('hub/host-worker.js') && files.has('hub/connection.json'));
 });
@@ -97,4 +98,39 @@ test('the Home Screen description names files that are published', async () => {
     const png = await readFile(join(dist, icon.src));
     assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), icon.sizes);
   }
+});
+
+test('every script, style and data address carries the build id, so one page never mixes two builds', async () => {
+  const { id, number } = JSON.parse(await readFile(join(dist, 'build.json'), 'utf8')), page = await readFile(join(dist, 'index.html'), 'utf8');
+  assert.match(id, /^[0-9a-f]{10}$/);
+  assert.equal(/<meta name="build" content="([^"]*)">/.exec(page)[1], [id, number].filter(Boolean).join(' '));
+  for (const [, url] of page.matchAll(/(?:href|src)="(\.\/[^"]+\.(?:js|css)[^"]*)"/g)) assert.ok(url.endsWith('?v=' + id), url);
+  for (const name of outputs.filter(x => x.endsWith('.js'))) {
+    const code = await readFile(join(dist, name), 'utf8');
+    for (const [, url] of code.matchAll(/\b(?:from|import)\s*\(?\s*'(\.[^']+)'/g)) assert.ok(url.endsWith('?v=' + id), name + ' ' + url);
+    for (const [, url] of code.matchAll(/new URL\('([^']+\.(?:js|css|json)[^']*)',\s*import\.meta\.url\)/g)) assert.ok(url.endsWith('?v=' + id) || url === '../build.json', name + ' ' + url);
+  }
+  assert.equal(stamp('a.js', "import x from './b.js';new URL('./w.js', import.meta.url);'./text.js'", { id: 'q' }), "import x from './b.js?v=q';new URL('./w.js?v=q', import.meta.url);'./text.js'");
+});
+
+test('the page shows the number of the published build and loads itself again once when a newer one is out', async () => {
+  const page = content => ({ querySelector: () => ({ content }), listeners: [], visibilityState: 'visible', addEventListener(_, f) { this.listeners.push(f); } });
+  assert.equal(versionLabel('0.1.0', readBuild(page('abc 8'))), '0.1.0.8');
+  assert.equal(versionLabel('0.1.0', readBuild(page('abc'))), '0.1.0');
+  let live = 'abc', reloads = 0, room = false;const kept = new Map(), document = page('abc 8'), storage = { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
+  const options = { build: readBuild(document), document, storage, inRoom: () => room, reload: () => { reloads++; }, get: async () => ({ ok: true, json: async () => ({ id: live, number: '9' }) }) };
+  assert.equal(await keepFresh(options), false);
+  live = 'def';
+  room = true; document.listeners[0](); await new Promise(r => setImmediate(r)); assert.equal(reloads, 0, 'not while in a room');
+  room = false; document.listeners[0](); await new Promise(r => setImmediate(r)); assert.equal(reloads, 1);
+  assert.equal(await keepFresh(options), false, 'once for each build'); assert.equal(reloads, 1);
+  assert.equal(await keepFresh({ ...options, get: async () => { throw Error('offline'); } }), false);
+  assert.equal(await keepFresh({ ...options, build: { id: null, number: null }, get: () => assert.fail('the source tree has no build') }), false);
+});
+
+test('a phone keeps its layout when the page is zoomed out: each height rule also asks the screen', async () => {
+  const css = await readFile(new URL('../src/games/dotw/0.1.0/style.css', import.meta.url), 'utf8');
+  const rules = [...css.matchAll(/@media([^{]*)\{/g)].map(m => m[1]).filter(q => /height:56[01]px/.test(q));
+  assert.ok(rules.length >= 10);
+  for (const q of rules) for (const side of ['width', 'height']) assert.ok(q.includes(q.includes('max-height:560px') ? `(max-device-${side}:500px)` : `(min-device-${side}:501px)`), q);
 });

@@ -116,7 +116,7 @@ try {
     await waitFor(new URL('#/game/unknown-game', home).href, 'Không tìm thấy game hoặc trang này.');
     console.log(`PASS Chromium ${viewport.width}×${viewport.height}: browse, metadata detail, back, unavailable room, unknown game, no horizontal overflow`);
   }
-  assert.ok(requests.some(url => url.endsWith('/catalog/games.json')), 'catalog fetched');
+  assert.ok(requests.some(url => new URL(url).pathname.endsWith('/catalog/games.json')), 'catalog fetched');
   assert.ok(!requests.some(url => /\/runtime\/releases\.json|\/games\/|\/hub\/room-runtime\.js/.test(new URL(url).pathname)), 'no game runtime or release request before a successful room join');
   console.log('PASS network trace: metadata browsing and unsuccessful room route load no game/release module');
   testRooms = true;
@@ -166,8 +166,8 @@ try {
     const { runtime } = await window.__testPending;
     const instance = runtime.mount(); instance.dispose(); return instance.marker;
   })()`, true), 'test-only');
-  assert.ok(requests.some(url => url.endsWith(`/${fixtureEntry}`)), 'selected game entry requested');
-  assert.ok(!requests.some(url => url.endsWith(`/${otherEntry}`)), 'unselected game never requested');
+  assert.ok(requests.some(url => new URL(url).pathname.endsWith(`/${fixtureEntry}`)), 'selected game entry requested');
+  assert.ok(!requests.some(url => new URL(url).pathname.endsWith(`/${otherEntry}`)), 'unselected game never requested');
   console.log('PASS fixture-only integration: second game renders from metadata; native dynamic import requests only selected release after simulated join confirmation');
   await send('Browser.close').catch(() => {});
 } finally {

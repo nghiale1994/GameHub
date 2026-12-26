@@ -1,6 +1,8 @@
 import { GAME_ID, RELEASE_VERSION, validateReleaseManifest } from './contracts.js';
 
 const defaultBase = new URL('../', import.meta.url);
+// The build id behind this file's own address; empty in the source tree.
+const stamp = new URL(import.meta.url).search;
 const roomIdPattern = /^[A-Za-z0-9_-]{1,128}$/;
 
 function joinedReceipt(receipt, requestedRoomId) {
@@ -31,11 +33,11 @@ export function createRoomRuntimeLoader({
     signal?.throwIfAborted();
     const receipt = joinedReceipt(await joinRoom(invitation, { signal }), invitation.roomId);
     signal?.throwIfAborted();
-    const manifest = validateReleaseManifest(await fetchManifest(new URL('runtime/releases.json', base)));
+    const manifest = validateReleaseManifest(await fetchManifest(new URL('runtime/releases.json' + stamp, base)));
     signal?.throwIfAborted();
     const release = manifest.releases.find(item => item.gameId === receipt.gameId && item.version === receipt.gameVersion);
     if (!release) throw new Error('Room game version is unavailable');
-    const runtime = await importModule(new URL(release.entry, base));
+    const runtime = await importModule(new URL(release.entry + stamp, base));
     signal?.throwIfAborted();
     if (typeof runtime.mount !== 'function') throw new Error('Invalid game runtime: mount missing');
     return { receipt, runtime };

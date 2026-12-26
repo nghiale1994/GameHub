@@ -10,7 +10,7 @@ import { createRoomHost } from './room-host.js';
 import { createRoomStore } from './room-store.js';
 
 const read = async path => {
-  const response = await fetch(new URL('../' + path, import.meta.url));
+  const response = await fetch(new URL('../' + path + new URL(import.meta.url).search, import.meta.url));
   if (!response.ok) throw new Error('Missing ' + path);
   return response.json();
 };

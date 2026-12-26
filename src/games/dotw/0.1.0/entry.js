@@ -248,9 +248,9 @@ export function mount(root,context){
   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('style.css',import.meta.url).href;document.head.append(css);root.classList.add('dotw-release');
   let view=null,disposed=false;
   const fit=()=>{if(typeof window!=='undefined'&&root.getBoundingClientRect){root.style.setProperty('--dotw-available',Math.max(240,window.innerHeight-root.getBoundingClientRect().top-6)+'px');}};
-  fit();css.addEventListener('load',fit,{once:true});if(typeof window!=='undefined')window.addEventListener('resize',fit);
-  const getPack=name=>fetch(new URL(name,import.meta.url),{signal:context.signal}).then(r=>{if(!r.ok)throw Error('Không tải được tài nguyên DOTW');return r.json();});
+  fit();css.addEventListener('load',fit,{once:true});if(typeof window!=='undefined'){window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);}
+  const getPack=name=>fetch(new URL(name+new URL(import.meta.url).search,import.meta.url),{signal:context.signal}).then(r=>{if(!r.ok)throw Error('Không tải được tài nguyên DOTW');return r.json();});
   const ready=Promise.all([getPack('asset-pack.json'),getPack('card-art-pack.json'),getPack('rule-concepts.json').catch(()=>null),getPack('concept-overview-pack.json').catch(()=>null)]).then(([pack,cardArtPack,ruleConcepts,overviewPack])=>{if(!disposed){view=mountDotwView(root,context,{pack,cardArtPack,ruleConcepts,overviewPack,base:new URL('./',import.meta.url),describe:describeDotw,setupLayout:true,history:dotwHistory,setupActions:{select:'SELECT_FACTION',clear:'CLEAR_FACTION',finalize:'START_SETUP'}});}}).catch(e=>{if(!disposed)root.textContent=e.message;});
-  function dispose(){disposed=true;css.removeEventListener('load',fit);if(typeof window!=='undefined')window.removeEventListener('resize',fit);view?.dispose();css.remove();root.classList.remove('dotw-release');context.signal?.removeEventListener('abort',dispose);}
+  function dispose(){disposed=true;css.removeEventListener('load',fit);if(typeof window!=='undefined'){window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);}view?.dispose();css.remove();root.classList.remove('dotw-release');context.signal?.removeEventListener('abort',dispose);}
   context.signal?.addEventListener('abort',dispose,{once:true});return {dispose,ready};
 }

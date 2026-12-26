@@ -1,4 +1,5 @@
 import { findInvitation, parseRoute, validateCatalog } from './contracts.js';
+import { keepFresh, versionLabel } from './build-info.js';
 import { openedFromIcon, screenButton } from './full-screen.js';
 import { createPlayers } from './room-players.js';
 import { createRoomClient, getSeat, saveSeat, clearSeat as clearTabSeat, invitationUrl, prepareRoomRuntime } from './room-client.js';
@@ -251,7 +252,7 @@ async function renderGame(game, signal) {
     for (const mode of game.modes) {
       const policy = capabilities.modes.find(p => p.gameId === game.id && p.modeId === mode.id);
       if (!policy || mode.availability === 'planned') continue;
-      if (policy.gameVersion) { version.textContent = 'Phiên bản game ' + policy.gameVersion; version.hidden = false; }
+      if (policy.gameVersion) { version.textContent = 'Phiên bản game ' + versionLabel(policy.gameVersion); version.hidden = false; }
       const { panel, note } = panels.get(mode.id);
       note.textContent = policy.playable ? rooms.hosted ? 'Ván chạy trên trình duyệt của người tạo phòng. Chủ phòng giữ trang mở tới khi chơi xong.' : 'Có bản chơi thử cục bộ.' : 'Phòng chờ thử nghiệm cục bộ. Chưa có bản chơi.';
       panel.append(createRoomForm(game, mode, policy, signal));
@@ -324,7 +325,7 @@ function showLobby(catalog, route, result, signal) {
     const { edition, gameVersion } = result.snapshot, rows = [];
     if (edition) rows.push(['Phiên bản chơi', policy?.editions?.find(e => e.id === edition)?.label ?? edition]);
     for (const [key, value] of Object.entries(configured)) rows.push([policy?.settings.find(s => s.id === key)?.label ?? key, String(value)]);
-    if (gameVersion) rows.push(['Phiên bản game', gameVersion]);
+    if (gameVersion) rows.push(['Phiên bản game', versionLabel(gameVersion)]);
     fieldList.replaceChildren(...rows.flatMap(([label, value]) => [element('dt', label), element('dd', value)]));
   }).catch(() => {});
   settings.append(element('h2', 'Thiết lập'), fieldList);
@@ -338,8 +339,8 @@ function showLobby(catalog, route, result, signal) {
     const runtimeRoot = element('section', '', 'game-runtime');
     // The running game puts its own help button here, beside its name.
     const headerSlot = element('span', '', 'room-game-tools');
-    const version = element('span', 'v' + latest.gameVersion, 'room-game-version');
-    version.title = 'Phiên bản game ' + latest.gameVersion;
+    const version = element('span', 'v' + versionLabel(latest.gameVersion), 'room-game-version');
+    version.title = 'Phiên bản game ' + versionLabel(latest.gameVersion);
     // The room's own window: the same for every game.
     const dialog = element('dialog', '', 'players-dialog'), dialogList = element('ol', '', 'members'), dialogText = feedback(), shut = button('Đóng');
     dialog.setAttribute('aria-label', 'Người chơi trong phòng'); shut.addEventListener('click', () => dialog.close());
@@ -557,6 +558,7 @@ function render(catalog) {
   replace('Không tìm thấy', [backLink(), element('h1', 'Không tìm thấy game hoặc trang này.')], true);
 }
 
+keepFresh({ inRoom: () => parseRoute(location.hash).kind === 'room' });
 const fullScreen = screenButton(); if (fullScreen) homeNav.after(fullScreen);
 try {
   const response = await fetch(catalogUrl);

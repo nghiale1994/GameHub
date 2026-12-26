@@ -37,9 +37,21 @@ export function connectionFile(relay) {
   if (relay !== null && !RELAY.test(relay)) throw new Error('The relay address must look like wss://gamehub-relay.your-name.workers.dev');
   return JSON.stringify({ relay }) + '\n';
 }
-export const sources = [...packages, 'index.html', 'app.webmanifest', 'assets/site.css', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png', 'catalog/games.json', 'hub/app.js', 'hub/contracts.js', 'hub/full-screen.js', 'hub/room-runtime.js', 'hub/room-client.js', 'hub/room-channel.js', 'hub/room-players.js', 'hub/pack.js', 'hub/relay-link.js', 'hub/seat-token.js', 'hub/hosted-rooms.js', 'hub/host-worker.js', 'hub/room-host.js', 'hub/room-store.js', 'hub/room-service.js', 'hub/lobby-policies.js', 'hub/connection.json', 'runtime/releases.json', 'runtime/board-motion.js', 'runtime/presentation.js', 'runtime/action-session.js', 'runtime/game-view.js', 'runtime/game-view.css', 'runtime/asset-pack.js', 'runtime/board-layout.js', ...runtime.releases.flatMap(release => release.files)];
-export const outputs = [...sources, '.nojekyll', 'manifest.json'];
+export const sources = [...packages, 'index.html', 'app.webmanifest', 'assets/site.css', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png', 'catalog/games.json', 'hub/app.js', 'hub/build-info.js', 'hub/contracts.js', 'hub/full-screen.js', 'hub/room-runtime.js', 'hub/room-client.js', 'hub/room-channel.js', 'hub/room-players.js', 'hub/pack.js', 'hub/relay-link.js', 'hub/seat-token.js', 'hub/hosted-rooms.js', 'hub/host-worker.js', 'hub/room-host.js', 'hub/room-store.js', 'hub/room-service.js', 'hub/lobby-policies.js', 'hub/connection.json', 'runtime/releases.json', 'runtime/board-motion.js', 'runtime/presentation.js', 'runtime/action-session.js', 'runtime/game-view.js', 'runtime/game-view.css', 'runtime/asset-pack.js', 'runtime/board-layout.js', ...runtime.releases.flatMap(release => release.files)];
+export const outputs = [...sources, '.nojekyll', 'build.json', 'manifest.json'];
 const allowedDirs = new Set(outputs.flatMap(file => file.split('/').slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('/'))));
+
+/** Puts the build id behind every script, style and data address, so a browser that kept
+ * files of an older build asks again. Pictures keep their address: they rarely change. */
+export function stamp(name, text, { id, number }) {
+  if (name.endsWith('.js')) return text
+    .replace(/(\b(?:from|import)\s*\(?\s*')(\.{1,2}\/[^'?]+\.js(?:on)?)'/g, `$1$2?v=${id}'`)
+    .replace(/(\bnew URL\(')([^'?]+\.(?:js|css|json))'(?=,\s*import\.meta\.url\))/g, (all, start, path) => path.endsWith('build.json') ? all : `${start}${path}?v=${id}'`);
+  if (name === 'index.html') return text
+    .replace(/((?:href|src)="\.\/[^"?]+\.(?:js|css))"/g, `$1?v=${id}"`)
+    .replace('<meta name="build" content="">', `<meta name="build" content="${[id, number].filter(Boolean).join(' ')}">`);
+  return text;
+}
 
 async function inspectExisting(dir = dist) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -66,11 +78,19 @@ export async function build() {
   await mkdir(dist, { recursive: true });
   if (!(await lstat(dist)).isDirectory()) throw new Error('dist must be a regular directory');
   await inspectExisting();
-  const files = [];
+  const files = [], contents = new Map(), all = createHash('sha256');
   for (const name of sources) {
     const src = sourcePath(name);
     if (!(await lstat(src)).isFile()) throw new Error(`Not a regular source file: ${name}`);
     const bytes = name === 'hub/connection.json' ? Buffer.from(connectionFile(process.env.RELAY_URL || JSON.parse(await readFile(src, 'utf8')).relay)) : await readFile(src);
+    contents.set(name, bytes);
+    all.update(name + '\0' + bytes.length + '\0').update(bytes);
+  }
+  // GitHub counts the runs of the workflow that publishes; a build on this computer has no number.
+  const number = /^\d+$/.test(process.env.GITHUB_RUN_NUMBER ?? '') ? process.env.GITHUB_RUN_NUMBER : null, id = all.digest('hex').slice(0, 10);
+  contents.set('build.json', Buffer.from(JSON.stringify({ id, number }) + '\n'));
+  for (const [name, source] of contents) {
+    const bytes = /\.js$|^index\.html$/.test(name) ? Buffer.from(stamp(name, source.toString('utf8'), { id, number })) : source;
     await mkdir(dirname(join(dist, name)), { recursive: true });
     await writeFile(join(dist, name), bytes);
     files.push({ path: name, sha256: createHash('sha256').update(bytes).digest('hex') });

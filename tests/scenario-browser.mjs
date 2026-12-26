@@ -64,7 +64,7 @@ try {
   const h=await connect(first), g=await connect(second);
   await h.send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,mobile:false,deviceScaleFactor:1});
   await g.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:true,deviceScaleFactor:1});
-  const hasRuntime = p => p.requests.some(x=>x.endsWith('/'+scenarioEntry));
+  const hasRuntime = p => p.requests.some(x=>new URL(x).pathname.endsWith('/'+scenarioEntry));
   const ready = selector => '!!document.querySelector('+JSON.stringify(selector)+')';
   const click = (p,selector) => p.evalJs('document.querySelector('+JSON.stringify(selector)+').click(); true');
   const submitName = (p,name) => p.evalJs('document.querySelector("input[name=displayName]").value='+JSON.stringify(name)+'; document.querySelector("form").requestSubmit(); true');
