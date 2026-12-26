@@ -1,0 +1,9 @@
+{
+  "name": "gamehub-relay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-01",
+  // Only pages from these addresses may use the relay. deploy.cmd puts your own site here.
+  "vars": { "ALLOWED_ORIGINS": "https://nghiale1994.github.io" },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

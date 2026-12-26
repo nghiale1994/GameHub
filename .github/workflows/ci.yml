@@ -1,0 +1,15 @@
+name: Product checks
+# A push to main runs the same tests in pages.yml before it publishes.
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm test

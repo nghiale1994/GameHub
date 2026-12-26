@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "games": [
+    {
+      "id": "dotw",
+      "title": "DOTW",
+      "description": "Defenders of the Wild · Multiplayer Alpha (kiểm thử nội bộ).",
+      "status": "available",
+      "modes": [
+        {
+          "id": "multiplayer",
+          "label": "Multiplayer",
+          "availability": "available",
+          "minPlayers": 2,
+          "maxPlayers": 4
+        },
+        {
+          "id": "solo",
+          "label": "Solo",
+          "availability": "planned",
+          "minPlayers": 1,
+          "maxPlayers": 1
+        }
+      ]
+    },
+    {
+      "title": "Mạch Nước",
+      "id": "waterline",
+      "modes": [
+        {
+          "minPlayers": 2,
+          "id": "multiplayer",
+          "maxPlayers": 4,
+          "label": "Multiplayer",
+          "availability": "available"
+        }
+      ],
+      "description": "Game chiến thuật hợp tác nguyên bản: phục hồi các ô dự án, nối hai hồ chứa và chống bão trong tối đa 5 vòng.",
+      "status": "available"
+    }
+  ]
+}

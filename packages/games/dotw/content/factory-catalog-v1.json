@@ -1,0 +1,81 @@
+{
+  "status": "PROJECT_USER_CONSTRAINT_FIXED_PENDING_PUBLISHER_MAPPING_CONFIRMATION",
+  "rule": "Each fixed number band 1–4, 5–8, 9–12 contains one card of each of the four types. Shuffle deck order only, never number/type assignments. Preserve #2 sample; exact mapping is project working choice, not publisher-confirmed.",
+  "cards": [
+    {
+      "number": 1,
+      "type": "Engine Depot",
+      "source": "ASSUMPTION_RANDOM_FIXED_PENDING_PUBLISHER_CONFIRMATION"
+    },
+    {
+      "number": 2,
+      "type": "Chemical Plant",
+      "source": "RULEBOOK_P3_SAMPLE_PENDING_PUBLISHER_CONFIRMATION"
+    },
+    {
+      "number": 3,
+      "type": "Surveillance Outpost",
+      "source": "PROJECT_BALANCED_FIXED_MAPPING_PENDING_PUBLISHER_CONFIRMATION"
+    },
+    {
+      "number": 4,
+      "type": "Armory",
+      "source": "ASSUMPTION_RANDOM_FIXED_PENDING_PUBLISHER_CONFIRMATION"
+    },
+    {
+      "number": 5,
+      "type": "Chemical Plant",
+      "source": "PROJECT_BALANCED_FIXED_MAPPING_PENDING_PUBLISHER_CONFIRMATION"
+    },
+    {
+      "number": 6,
+      "type": "Engine Depot",
+      "source": "ASSUMPTION_RANDOM_FIXED_PENDING_PUBLISHER_CONFIRMATION"
+    },
+    {
+      "number": 7,
+      "type": "Armory",
+      "source": "ASSUMPTION_RANDOM_FIXED_PENDING_PUBLISHER_CONFIRMATION"
+    },
+    {
+      "number": 8,
+      "type": "Surveillance Outpost",
+      "source": "ASSUMPTION_RANDOM_FIXED_PENDING_PUBLISHER_CONFIRMATION"
+    },
+    {
+      "number": 9,
+      "type": "Engine Depot",
+      "source": "PROJECT_BALANCED_FIXED_MAPPING_PENDING_PUBLISHER_CONFIRMATION"
+    },
+    {
+      "number": 10,
+      "type": "Chemical Plant",
+      "source": "ASSUMPTION_RANDOM_FIXED_PENDING_PUBLISHER_CONFIRMATION"
+    },
+    {
+      "number": 11,
+      "type": "Surveillance Outpost",
+      "source": "ASSUMPTION_RANDOM_FIXED_PENDING_PUBLISHER_CONFIRMATION"
+    },
+    {
+      "number": 12,
+      "type": "Armory",
+      "source": "ASSUMPTION_RANDOM_FIXED_PENDING_PUBLISHER_CONFIRMATION"
+    }
+  ],
+  "bands": [
+    [
+      1,
+      4
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      9,
+      12
+    ]
+  ],
+  "correction": "2026-12-21 user confirmed band constraint; minimum-change cycle #3 -> Surveillance Outpost, #5 -> Chemical Plant, #9 -> Engine Depot; nine assignments unchanged."
+}

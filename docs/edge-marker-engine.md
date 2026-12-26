@@ -1,0 +1,11 @@
+# Generic mutable edge markers (GameHub 0.13.0)
+
+packages/rule-engine/edge-markers.js exports createEdgeMarkerRules({topology, definitions}). Definition [{id,slot,visibility}] uses explicit public/owner/hidden visibility. The marker instance [{id,edgeId,definitionId,ownerId,data}] references an actual topology link. A given link and slot accept one marker; independent slots can coexist. Unknown links/definitions, duplicate IDs, invalid values or conflicting slots are rejected. initial(), validate(), upsert() and remove() do not mutate the prior state.
+
+project(state, viewerId, {presentMarker}) exposes only visible marker IDs and topology endpoints plus explicitly permitted label/assetId/count/rotationDeg. Raw data stays on authority. projectChange({before,after}, viewerId, options) returns a safe upsert/remove delta or null. Hidden removals are invisible to unauthorized viewers. Owner/public transitions are represented without exposing data. The game supplies a redaction callback to createDomainEffects; it can use projectChange for the public and each authorized viewer and must suppress null deltas. Never publish raw before/after payload.
+
+traversal(state, policy) returns a boolean edge filter for the existing topology or movement query. Policy receives the link and copied internal markers; the caller provides all traversal and ownership semantics. No predetermined wall, vehicle, breach, damage, or enclosure rule.
+
+createDomainEffects supports optional edgeMarkers: {key,rules} and two typed program handlers edge-marker-upsert({marker}) and edge-marker-remove({markerId}). These participate in the existing transaction and emit EDGE_MARKER_CHANGED through the explicit presentation policy. The shared display reducer accepts only redacted operation/markerId/marker fields. Undo reconciles committed snapshot as before.
+
+Tests verify unique slot and topology constraints, public/owner privacy, safe change/removal, traversal changes via explicit policy (including reverse link), committed program change, visible delta, undo, removal, failed second effect rollback. No actual domain rules or game release added.

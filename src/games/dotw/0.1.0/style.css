@@ -1,0 +1,522 @@
+.dotw-release{--gh-panel:#fbf7e8;--gh-border:#c5baa2;--gh-accent:#23635d}
+.dotw-release.gh-game{--gh-panel:#fbf7e8;--gh-border:#c5baa2;--gh-accent:#23635d}
+.dotw-release .gh-roster-row{background:#fffaf0;border:1px solid #c5baa2;border-radius:.55rem;padding:.5rem;margin:.3rem 0}
+.dotw-release .gh-map-shell{background:#e9e4cf}
+.dotw-release .gh-active{outline:2px solid #2a7864;box-shadow:0 0 8px #87bc95}
+.dotw-release .gh-library-tabs{display:flex;gap:.35rem;flex-wrap:wrap;margin:.5rem 0}
+.dotw-release .gh-library-tabs button[aria-pressed=true]{background:#23635d;color:white}
+.dotw-release .gh-library-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.4rem}
+.dotw-release .gh-library-body>p{grid-column:1/-1}
+.dotw-release .gh-hand-card{background:#fffcf4;border:1px solid #c5baa2;border-radius:.45rem;padding:.45rem}
+/* Shared card library: a draft is selected without closing or moving the dialog. */
+.dotw-release .gh-library-body{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dotw-release .gh-library-body .gh-hand-select{margin-top:auto;width:100%;text-align:center}
+.dotw-release .gh-library-body .gh-card-selected{border-color:var(--gh-accent);box-shadow:inset 0 0 0 1px var(--gh-accent)}
+.dotw-release .gh-hand-select[aria-pressed=true]{background:var(--gh-accent);color:#fff}
+@media(max-width:560px){.dotw-release .gh-library-body{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:340px){.dotw-release .gh-library-body{grid-template-columns:minmax(0,1fr)}}
+.dotw-release .gh-map-hud{display:flex;gap:.4rem;flex-wrap:wrap}
+.dotw-release .gh-hex-overlays .gh-metric[data-resource=mech]{order:-3}
+.dotw-release .gh-hex-overlays .gh-metric[data-resource=pollution]{order:5}
+.dotw-release .gh-engine-lights{position:absolute;left:8%;top:50%;display:flex;flex-direction:column;gap:2px;transform:translateY(-50%) rotate(var(--gh-art-rotation,0deg));pointer-events:none}
+.dotw-release .gh-engine-lights i{height:5px;width:5px;border-radius:50%;background:#502c2c;border:1px solid #52241c}
+.dotw-release .gh-engine-lights[data-direction=LEFT] i:first-child,.dotw-release .gh-engine-lights[data-direction=RIGHT] i:last-child{background:#ff4d37;box-shadow:0 0 3px #ff886c}
+.dotw-release .gh-history{max-height:60vh;overflow:auto}
+.dotw-release .gh-history-row{display:flex;gap:.5rem;align-items:center;border-bottom:1px solid #d3c8af;padding:.45rem 0}
+.dotw-release .gh-history-row small{margin-left:auto;color:#667064;white-space:nowrap}
+
+/* UI-02: a dedicated setup screen; no empty board or generic guide columns. */
+.dotw-release[data-phase=setup] .gh-board-layout{display:block;flex:1;min-height:0}
+.dotw-release[data-phase=setup] .gh-roster,.dotw-release[data-phase=setup] .gh-guide,.dotw-release[data-phase=setup] .gh-game-head{display:none}
+.dotw-release[data-phase=setup] .gh-map-shell{display:block;background:#f6f0e1;padding:clamp(.5rem,1.5vw,1.4rem);min-height:0;overflow:visible}
+.dotw-release .gh-map.gh-custom-setup{max-width:1250px;padding:0;min-height:0}
+.dotw-setup-panel{display:grid;gap:1rem;max-width:1250px;margin:auto;color:#21382e}
+.dotw-setup-title h2{font-size:clamp(1.35rem,2.2vw,1.9rem);margin:0 0 .25rem}
+.dotw-setup-title p,.dotw-setup-footer p{color:#596655;margin:.2rem 0;font-size:.93rem}
+.dotw-setup-progress{display:flex;justify-content:space-between;gap:.5rem;font-size:.88rem;font-weight:700;color:#23635d;border-bottom:1px solid #c5baa2;padding-bottom:.45rem}
+.dotw-setup-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.5rem}
+.dotw-setup-person{display:flex;align-items:center;gap:.45rem;min-width:0;padding:.55rem .65rem;background:#fffaf0;border:1px solid #d9cdb4;border-radius:.5rem;overflow-wrap:anywhere}
+.dotw-setup-person[data-selected=true]{border-color:#71937d}.dotw-setup-person div{display:grid;gap:.2rem;min-width:0}.dotw-setup-person span{font-size:.82rem;color:#596655}
+.dotw-setup-flag{width:2rem;height:2rem;object-fit:contain;flex:none}.dotw-setup-avatar{width:2.5rem;height:2.5rem;object-fit:contain;flex:none}
+.dotw-setup-factions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.dotw-setup-faction{--faction:#648571;border:1px solid #c5baa2;border-top:4px solid var(--faction);background:#fffcf4;border-radius:.65rem;padding:.72rem;min-width:0}
+.dotw-setup-faction[data-faction=order]{--faction:#bf742d}.dotw-setup-faction[data-faction=sect]{--faction:#8766a2}.dotw-setup-faction[data-faction=council]{--faction:#ba9a33}.dotw-setup-faction[data-faction=coven]{--faction:#4192a5}
+.dotw-setup-faction-head{display:flex;align-items:center;gap:.55rem;margin-bottom:.55rem}.dotw-setup-faction-head h3{font-size:1.05rem;margin:0}.dotw-setup-faction-head span{font-size:.83rem;color:#596655}
+.dotw-setup-leaders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.dotw-setup-leader{min-width:0;display:flex;flex-direction:column;gap:.12rem}
+.dotw-release .gh-custom-setup .dotw-setup-leader-button,.dotw-release .gh-custom-setup .dotw-setup-vote{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.3rem;background:#f9f5e9;border:1px solid #d2c6ae;border-radius:.45rem;padding:.55rem;min-height:118px;max-width:100%;margin:0}
+.dotw-setup-portrait{width:clamp(65px,7vw,94px);height:clamp(65px,7vw,94px);object-fit:contain;flex:none}.dotw-setup-leader-button strong{font-size:1rem}
+.dotw-release .gh-custom-setup button[aria-pressed=true]{border:2px solid #1b6b59;background:#e6f1e5;opacity:1;box-shadow:none}
+/* Four leaders per faction: one row where it fits, so all four factions stay in view. */
+@media(min-width:1100px){.dotw-setup-leaders:has(>:nth-child(3)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dotw-setup-edition{font-size:.75rem;font-weight:600;line-height:1.2;color:#6a4d1f;background:#efe3c4;border-radius:.6rem;padding:.1rem .5rem}
+.dotw-setup-chip{font-size:.75rem;font-weight:700;color:#1c6656}.dotw-release .gh-custom-setup .dotw-setup-preview-link{border:0;background:transparent;text-decoration:underline;text-align:center;color:#23635d;margin:0;min-height:29px;padding:.15rem}
+.dotw-setup-votes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:.75rem}.dotw-setup-vote small{font-size:.78rem;color:#596655}
+.dotw-setup-footer{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;background:#fffaf0;border:1px solid #c5baa2;border-radius:.5rem;padding:.8rem}.dotw-setup-controls{display:flex;gap:.4rem;flex-wrap:wrap}
+.dotw-release .gh-custom-setup .dotw-setup-controls button{width:auto;margin:0;min-height:42px;text-align:center}.dotw-release .gh-custom-setup .dotw-setup-primary{background:#23635d;color:white;font-weight:700;border-color:#23635d}.dotw-setup-feedback{color:#8e4525;font-weight:600}
+.dotw-release .gh-custom-setup button:focus-visible{outline:3px solid #1c6656;outline-offset:2px}
+@media(max-width:640px){.dotw-setup-factions{grid-template-columns:1fr}.dotw-setup-faction{padding:.6rem}.dotw-setup-people{grid-template-columns:repeat(2,minmax(0,1fr))}.dotw-setup-person{flex-wrap:wrap;padding:.4rem}.dotw-setup-person .dotw-setup-avatar{display:none}.dotw-setup-portrait{width:64px;height:64px}.dotw-setup-footer{align-items:stretch;flex-direction:column}.dotw-setup-controls{flex-wrap:wrap}.dotw-setup-controls button{flex:1}}
+.dotw-release[data-phase=setup-placement] .gh-guide .gh-button[data-action=confirm-initial-camp]{background:#23635d;color:white;font-weight:700;text-align:center}
+
+/* UI-03: same board dimensions throughout setup, play, and animation. */
+.dotw-release:not([data-phase=setup]).gh-game{height:var(--dotw-available,calc(100dvh - 140px));min-height:0;box-sizing:border-box;gap:.35rem}
+.dotw-release:not([data-phase=setup]) .gh-board-layout{grid-template-areas:"map guide roster";grid-template-columns:minmax(0,1fr) clamp(190px,14vw,285px) clamp(380px,29vw,560px);grid-template-rows:minmax(0,1fr);gap:.35rem;min-height:0}
+.dotw-release:not([data-phase=setup]) .gh-map-shell{grid-area:map;position:relative;min-height:0;overflow:hidden;padding:.25rem}
+.dotw-release:not([data-phase=setup]) .gh-guide,.dotw-release:not([data-phase=setup]) .gh-roster{min-height:0;overflow:auto;padding:.45rem;overflow-wrap:anywhere}
+.dotw-release:not([data-phase=setup]) .gh-guide{grid-area:guide}
+.dotw-release:not([data-phase=setup]) .gh-roster{grid-area:roster}
+.dotw-release .gh-map.gh-map-axial{container-type:size;min-height:0;overflow:hidden;flex:1}
+.dotw-release .gh-map-axial .gh-hex-stage{width:min(100cqw,calc(100cqh * var(--gh-ratio)));height:auto;aspect-ratio:var(--gh-ratio);max-width:100%;margin:auto;container-type:inline-size}
+/* Four counters are children of the actual fitted hex stage, not map-shell. */
+.dotw-release .gh-hex-stage>.gh-perimeter-hud{position:absolute;inset:.2rem;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:3;border:0;padding:0;gap:0}
+.dotw-release .gh-map-inventory,.dotw-release .gh-map-status,.dotw-release .gh-map-burial,.dotw-release .gh-map-rewild{display:grid;gap:.14rem;background:#fbf7e8eb;border-radius:.35rem;padding:.25rem .35rem;max-width:max-content}
+.dotw-release .gh-perimeter-hud .gh-metric{gap:.24rem;line-height:1.15;white-space:nowrap;font-size:clamp(.78rem,1.9cqw,1.05rem);font-weight:650;font-variant-numeric:tabular-nums}
+.dotw-release .gh-perimeter-hud .gh-metric-art{width:clamp(.85rem,2.2cqw,1.25rem);height:clamp(.85rem,2.2cqw,1.25rem);object-fit:contain}
+.dotw-release .gh-map-burial{position:absolute;bottom:0;right:0;grid-template-columns:repeat(2,auto)}
+.dotw-release .gh-burial-heading{grid-column:1/-1;justify-self:center;width:clamp(.85rem,2.2cqw,1.25rem);height:clamp(.85rem,2.2cqw,1.25rem);object-fit:contain}
+.dotw-release .gh-map-rewild{position:absolute;bottom:0;left:0}
+.dotw-release .gh-metric-danger{color:#a31519;font-weight:700}
+.dotw-release .gh-compact-slots .gh-hex-overlays{position:absolute;inset:0;width:100%;height:100%;margin:0;display:block;pointer-events:none}
+.dotw-release .gh-compact-slots .gh-cell-top,.dotw-release .gh-compact-slots .gh-cell-bottom,.dotw-release .gh-compact-slots .gh-cell-organizers{position:absolute;display:flex;align-items:center;justify-content:center;gap:1px;pointer-events:none}
+.dotw-release .gh-compact-slots .gh-cell-top{top:11%;left:33%;width:34%;height:23%}
+.dotw-release .gh-compact-slots .gh-cell-organizers{top:34%;left:23%;width:54%;height:39%;flex-wrap:wrap;align-content:center}
+.dotw-release .gh-compact-slots .gh-cell-bottom{bottom:8%;left:23%;width:54%;height:21%}
+.dotw-release .gh-compact-slots .gh-cell-bottom:has([data-visual-type=furnace]:only-child){justify-content:flex-end}
+.dotw-release .gh-compact-slots .gh-piece.gh-art-only{width:23cqw;max-width:none;height:auto;aspect-ratio:1;background:transparent;min-height:0;padding:0;box-shadow:none}
+.dotw-release .gh-compact-slots .gh-cell-top .gh-piece.gh-art-only{width:25cqw}
+.dotw-release .gh-compact-slots .gh-cell-organizers .gh-piece.gh-art-only{width:21cqw;border-radius:50%;border:1.5px solid var(--piece-rim,#748278);overflow:hidden;background:#faf4e4}
+.dotw-release .gh-cell-organizers [data-faction-color=orange]{--piece-rim:#bf742d}.dotw-release .gh-cell-organizers [data-faction-color=purple]{--piece-rim:#8766a2}.dotw-release .gh-cell-organizers [data-faction-color=gold]{--piece-rim:#ba9a33}.dotw-release .gh-cell-organizers [data-faction-color=blue]{--piece-rim:#4192a5}
+.dotw-release .gh-compact-slots .gh-cell-organizers[data-count="1"] .gh-piece{width:28cqw}
+.dotw-release .gh-compact-slots .gh-cell-organizers[data-count="3"]{flex-wrap:wrap-reverse;align-content:center}
+.dotw-release .gh-compact-slots .gh-cell-organizers[data-count="3"] .gh-piece:first-child{margin-inline:12cqw}
+.dotw-release .gh-compact-slots .gh-cell-organizers[data-count="4"] .gh-piece,.dotw-release .gh-compact-slots .gh-cell-organizers[data-count="3"] .gh-piece{width:19cqw}
+.dotw-release .gh-compact-slots .gh-piece-active .gh-piece-art{filter:brightness(1.12)}
+.dotw-release .gh-compact-slots .gh-piece-active{outline:2px solid #e7f3a0;outline-offset:0}
+.dotw-release .gh-compact-slots .gh-cell-counter{position:absolute;top:50%;transform:translateY(-50%);width:max-content;height:auto;display:flex;flex-direction:column;align-items:center;gap:1.1cqw;pointer-events:none}
+.dotw-release .gh-compact-slots .gh-cell-counter-left{left:5.8%}.dotw-release .gh-compact-slots .gh-cell-counter-right{right:5.8%}
+.dotw-release .gh-compact-slots .gh-cell-token{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.65cqw;width:max-content;height:auto;padding:1.25cqw;background:#9f292ce8;border:1px solid #681d20;border-radius:2.5cqw;line-height:1;color:#fff;font-size:11cqw;font-weight:750;font-variant-numeric:tabular-nums}
+.dotw-release .gh-compact-slots .gh-cell-counter-art{display:block;width:12.5cqw;height:12.5cqw;object-fit:cover}
+.dotw-release .gh-compact-slots .gh-cell-token-count{line-height:1;padding:0 .5cqw}
+.dotw-release .gh-compact-slots .gh-hex-hit{box-shadow:none;outline:0;background:transparent}
+/* V009 R15.2 pale terrain layer. Do not dim the pieces/edges or modify PNGs. */
+.dotw-release .gh-compact-slots .gh-hex-cell{background:#fff}
+.dotw-release .gh-compact-slots .gh-hex-art{opacity:.6}
+/* Terrain masters have different canvases and transparent margins. Each width is
+   the measured canvas / largest solid regular hex, plus 1%, so art always fills the
+   cell. The groove is drawn by geometry only: 1.5% inset, equal on all six sides. It
+   starts outside the cell clip so no terrain colour bleeds into the seam. */
+.dotw-release .gh-compact-slots .gh-hex-art{inset:auto;left:calc(50% + var(--art-x,0%));top:calc(50% + var(--art-y,0%));width:var(--art-width,140%);height:auto;max-width:none;object-fit:fill;transform:translate(-50%,-50%)}
+.dotw-release .gh-hex-art[data-asset=terrain-forest]{--art-width:134.7%;--art-x:.41%;--art-y:.35%}
+.dotw-release .gh-hex-art[data-asset=terrain-mountain]{--art-width:140.1%;--art-y:-.37%}
+.dotw-release .gh-hex-art[data-asset=terrain-plains]{--art-width:127.4%;--art-y:.34%}
+.dotw-release .gh-hex-art[data-asset=terrain-wetland]{--art-width:132.6%;--art-x:-.4%}
+.dotw-release .gh-hex-art[data-asset=core-active]{--art-width:137.3%;--art-y:-.36%}
+.dotw-release .gh-hex-art[data-asset=core-restored]{--art-width:138.2%}
+/* Cells overlap by half a percent, white on white, so no hairline shows between them. */
+.dotw-release .gh-compact-slots .gh-hex-cell{clip-path:polygon(50% -.5%,100.5% 24.75%,100.5% 75.25%,50% 100.5%,-.5% 75.25%,-.5% 24.75%)}
+.dotw-release .gh-compact-slots .gh-hex-cell::after{content:"";position:absolute;inset:-5%;z-index:-1;background:#fff;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,50% 5.909%,5.909% 27.955%,5.909% 72.045%,50% 94.091%,94.091% 72.045%,94.091% 27.955%,50% 5.909%);pointer-events:none}
+.dotw-release .gh-compact-slots .gh-hex-ineligible .gh-hex-art{opacity:.28;filter:saturate(.45) brightness(.92)}
+.dotw-release .gh-compact-slots .gh-hex-target .gh-hex-art{opacity:.8}
+.dotw-release .gh-compact-slots .gh-hex-target .gh-hex-hit{background:#5cbd6240}
+.dotw-release .gh-compact-slots .gh-hex-target .gh-hex-hit::after,.dotw-release .gh-compact-slots .gh-choice-selected .gh-hex-hit::after{content:"";position:absolute;inset:0;background:#548c48;clip-path:polygon(evenodd,50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%,50% 0,50% 4%,4% 27%,4% 73%,50% 96%,96% 73%,96% 27%,50% 4%);pointer-events:none}
+.dotw-release .gh-compact-slots .gh-choice-selected .gh-hex-hit::after{background:#54ec5d;clip-path:polygon(evenodd,50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%,50% 0,50% 7%,7% 29%,7% 71%,50% 93%,93% 71%,93% 29%,50% 7%)}
+.dotw-release .gh-compact-slots .gh-hex-target .gh-hex-hit:not(:disabled):hover{background:#e9bf6744}
+/* Each marker gets a deliberate square based on one true hex side. Prevent
+   an intrinsic tall PNG from enlarging a grid auto-track or stretching. */
+.dotw-release .gh-compact-slots .gh-edge-marker.gh-art-only{display:block;width:var(--gh-edge-width);height:var(--gh-edge-height);min-width:0;min-height:0;padding:0;overflow:visible}
+.dotw-release .gh-compact-slots .gh-edge-marker.gh-art-only>.gh-edge-art{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}
+/* V07 approved Engine: same locked master, narrowed to .4 x 1.01 hex sides,
+   nose decal covered by the display layer. Rotate the whole marker so both
+   the art and its cover follow the heading. */
+.dotw-release .gh-compact-slots .gh-edge-marker[data-visual-type=engine]{width:calc(var(--gh-edge-width) * .4);height:calc(var(--gh-edge-height) * 1.012);transform:translate(-50%,-50%) rotate(var(--gh-art-rotation,0deg))}
+.dotw-release .gh-compact-slots .gh-edge-marker[data-visual-type=engine]>.gh-edge-art{object-fit:fill;transform:none}
+.dotw-release .gh-compact-slots .gh-edge-marker[data-visual-type=engine]::after{content:"";position:absolute;inset:14.4% 44.2% auto;height:9.7%;border-radius:24% 24% 10% 10%;background:#8d989f;pointer-events:none}
+/* The locked orange camp fills only 47% of its canvas; the other three about
+   80%. Same display factor as the approved R15.2 camp-size revision. */
+.dotw-release img[data-asset=camp-orange]{scale:1.702}
+/* User choice A, 25/12: locked entry art wholly inside the Core, mouth on the
+   real edge, inner end at the eye. After rotation -Y points into the Core. */
+.dotw-release .gh-compact-slots .gh-edge-marker[data-visual-type=gate]{width:calc(var(--gh-edge-width) * .874);height:calc(var(--gh-edge-height) * .682);transform:translate(-50%,-50%) rotate(var(--gh-art-rotation,0deg)) translateY(-42.5%)}
+.dotw-release .gh-compact-slots .gh-edge-marker[data-visual-type=gate]>.gh-edge-art{object-fit:fill;transform:none}
+.dotw-release .gh-compact-slots [data-slot-layout=counter-right] .gh-cell-counter-left{left:auto;right:5.8%}
+.dotw-release .gh-compact-slots [data-slot-layout=bottom-left] .gh-cell-bottom:has([data-visual-type=furnace]:only-child){justify-content:flex-start}
+/* Narrow/short fallback keeps the entire map and puts guide and roster below it. */
+@media(max-width:1120px),(max-height:560px){
+ .dotw-release:not([data-phase=setup]).gh-game{height:auto;min-height:0}
+ .dotw-release:not([data-phase=setup]) .gh-board-layout{grid-template-areas:"map map" "guide roster";grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto}
+ .dotw-release:not([data-phase=setup]) .gh-map-shell{min-height:0}
+ .dotw-release .gh-map.gh-map-axial{container-type:normal;min-height:0;overflow:visible}
+ .dotw-release .gh-map-axial .gh-hex-stage{width:min(100%,calc(70dvh * var(--gh-ratio)));height:auto}
+}
+@media(max-width:800px){.dotw-release:not([data-phase=setup]) .gh-board-layout{grid-template-areas:"map" "guide" "roster";grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}}
+@media(max-width:600px){.dotw-release .gh-map-axial .gh-hex-stage{width:100%}.dotw-release .gh-map-inventory,.dotw-release .gh-map-burial{padding:.15rem}}
+/* At very small board sizes keep the four groups immediately outside the board
+   corners, on two short bands, rather than obscuring a legal hex target. */
+@media(max-width:480px),(max-height:560px){
+ .dotw-release .gh-map-axial .gh-hex-stage:has(>.gh-perimeter-hud){margin-block:3.4rem 3.35rem}
+ .dotw-release .gh-hex-stage>.gh-perimeter-hud{inset:-3.25rem 0 -3.2rem}
+ .dotw-release .gh-map-inventory{grid-template-columns:repeat(3,auto)}
+ .dotw-release .gh-map-burial{grid-template-columns:repeat(4,auto)}
+ .dotw-release .gh-perimeter-hud .gh-metric-art,.dotw-release .gh-burial-heading{width:1.15rem;height:1.15rem}
+ .dotw-release .gh-perimeter-hud :is([data-resource=pollution],[data-resource=factory],[data-resource=rewild],[data-resource=machine-direction]) .gh-metric-art{object-fit:cover;width:1.3rem}
+}
+
+/* V05 horizontal faction HUD: portrait/flag on the left, real game data on
+   the right. Keep all rows horizontal, including when the roster moves below the map. */
+.dotw-release .gh-roster-row.gh-faction-horizontal{--faction-rim:#9b927f;--gh-flag-width:1.75rem;--gh-portrait-width:3.9rem;--gh-identity-gap:.2rem;--gh-identity-width:calc(var(--gh-flag-width) + var(--gh-portrait-width) + var(--gh-identity-gap));display:grid;grid-template-columns:var(--gh-identity-width) minmax(0,1fr);align-items:center;gap:.18rem .45rem;position:relative;min-width:0;border:1.5px solid var(--faction-rim);background:#fffaf0;padding:.32rem .4rem .26rem;margin:.28rem 0;border-radius:.55rem;overflow-wrap:normal}
+.dotw-release .gh-ping-ring[data-faction-color=orange]{--gh-ping:#d9660f}.dotw-release .gh-ping-ring[data-faction-color=purple]{--gh-ping:#7d45a8}.dotw-release .gh-ping-ring[data-faction-color=gold]{--gh-ping:#d3a200}.dotw-release .gh-ping-ring[data-faction-color=blue]{--gh-ping:#0f8ba6}
+.dotw-release .gh-faction-identity>.gh-leader-ping{padding:0;min-height:0;overflow:hidden}.dotw-release .gh-leader-ping:hover{filter:brightness(1.06)}.dotw-release .gh-leader-ping:focus-visible{outline:3px solid #aa5b0d;outline-offset:2px}
+.dotw-release .gh-faction-horizontal[data-faction-color=orange]{--faction-rim:#bf742d}.dotw-release .gh-faction-horizontal[data-faction-color=purple]{--faction-rim:#8766a2}.dotw-release .gh-faction-horizontal[data-faction-color=gold]{--faction-rim:#ba9a33}.dotw-release .gh-faction-horizontal[data-faction-color=blue]{--faction-rim:#4192a5}
+.dotw-release .gh-faction-horizontal.gh-active{border-color:#d7a015;outline:2px solid #f8d25c;box-shadow:0 0 7px #e4c16f}
+.dotw-release .gh-faction-identity{align-self:start;position:relative;display:grid;grid-template-columns:var(--gh-flag-width) minmax(0,1fr);align-items:center;justify-items:center;gap:.12rem var(--gh-identity-gap);min-width:0}
+.dotw-release .gh-faction-identity>.gh-faction-flag{grid-column:1;grid-row:1;align-self:start;width:100%;height:calc(var(--gh-flag-width) * 1.2);object-fit:contain}
+.dotw-release .gh-faction-identity>.gh-faction-marker{grid-column:1;grid-row:2;align-self:start;width:var(--gh-flag-width);height:var(--gh-flag-width)}
+.dotw-release .gh-faction-marker-art{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1.25)}
+.dotw-release .gh-faction-identity>.gh-roster-art{grid-column:2;grid-row:1/3}
+.dotw-release .gh-faction-identity>.gh-roster-art{width:100%;height:auto;aspect-ratio:1;box-sizing:border-box;border:2px solid var(--faction-rim);border-radius:50%;background:#f5edda;object-fit:contain}
+.dotw-release .gh-faction-identity>.gh-active-badge{position:absolute;right:calc(var(--gh-portrait-width) / 2);bottom:-.1rem;transform:translateX(50%);z-index:2;font-size:.68rem;line-height:1.2;white-space:nowrap;padding:.1rem .45rem;border:1px solid #fff;border-radius:1rem;background:#f0b429;color:#3a2a00}
+.dotw-release .gh-faction-body{display:flex;flex-direction:column;min-width:0;gap:.16rem;justify-content:center}
+.dotw-release .gh-faction-heading{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.36rem;row-gap:.12rem;font-size:.78rem;line-height:1.2;overflow-wrap:anywhere}
+.dotw-release .gh-faction-heading>strong{font-size:.86rem}.dotw-release .gh-faction-heading>.gh-assignment{font-size:.75rem;font-weight:600;color:#5e6557}
+.dotw-release .gh-faction-horizontal .gh-metrics{gap:.12rem .4rem;flex-wrap:wrap;align-items:center;padding-bottom:.12rem;border-bottom:1px solid #dcd1b8}
+.dotw-release .gh-faction-horizontal .gh-metric{font-size:.78rem;gap:.16rem}.dotw-release .gh-faction-horizontal .gh-metric-art{width:1.05rem;height:1.05rem}
+.dotw-release .gh-faction-activity{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.24rem;min-height:1.5rem}
+.dotw-release .gh-faction-ability{min-width:0;display:grid;gap:.15rem}.dotw-release .gh-faction-horizontal .gh-revealed-card{gap:.2rem;flex-wrap:wrap;font-size:.71rem;overflow-wrap:anywhere}.dotw-release .gh-faction-horizontal .gh-revealed-card .gh-roster-art{width:1.8rem;height:1.8rem}.dotw-release .gh-faction-horizontal .gh-revealed-card .gh-icon{width:.9rem;height:.9rem}
+.dotw-release .gh-roster [data-tone]{justify-self:start;width:max-content;max-width:100%;box-sizing:border-box;padding:.12rem .5rem;border-radius:1rem;font-size:.72rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere;background:#dcdcd2;color:#45504a}
+.dotw-release .gh-seat-offline{width:max-content;padding:0 .4rem;border:1px solid #b3541e;border-radius:1rem;background:#fff;color:#8a3a10;font-size:.7rem;font-weight:700;white-space:nowrap}
+.dotw-release .gh-roster .gh-faction-heading>[data-tone]{margin-left:auto;padding-block:0}
+.dotw-release .gh-roster [data-tone=waiting]{background:#dfe3ec;color:#3b4763}
+.dotw-release .gh-roster [data-tone=pending]{background:#fbe3b0;color:#6b4300}
+.dotw-release .gh-roster [data-tone=processing]{background:#1f5f9e;color:#fff}
+.dotw-release .gh-roster [data-tone=done]{background:#23704f;color:#fff}
+.dotw-release .gh-faction-ability-type{display:inline-flex;align-items:center;gap:.15rem;font-size:.7rem;white-space:nowrap}
+
+.dotw-release .gh-faction-horizontal .gh-items{display:grid;grid-auto-flow:column;grid-auto-columns:1.5rem;gap:.15rem;justify-content:end}
+.dotw-release .gh-faction-horizontal .gh-item{width:1.5rem;height:1.5rem;display:grid;place-items:center;background:#eee5cd;border-radius:.25rem}.dotw-release .gh-faction-horizontal .gh-item .gh-metric-art{width:1.25rem;height:1.25rem}
+.dotw-release .gh-faction-horizontal .gh-item[data-available=false]{background:#e2e0d9}
+.dotw-release .gh-faction-piles{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.12rem;border-top:1px solid #dcd1b8;padding-top:.14rem}
+.dotw-release .gh-faction-piles>.gh-button{display:flex;align-items:center;justify-content:center;gap:.24rem;text-align:center;min-width:0;width:100%;margin:0;padding:.18rem .12rem;min-height:30px;border:0;background:transparent;border-radius:.2rem;font-size:.77rem;white-space:nowrap;border-right:1px solid #dcd1b8}
+.dotw-release .gh-faction-piles>.gh-button:last-child{border-right:0}.dotw-release .gh-faction-piles>.gh-button:hover:not(:disabled){background:#ece3cc}.dotw-release .gh-faction-piles>.gh-button:focus-visible{outline:2px solid #23635d}
+.dotw-release .gh-faction-public-active{font-size:.64rem;white-space:normal;line-height:1.05}
+@media(max-width:480px){.dotw-release .gh-roster-row.gh-faction-horizontal{--gh-flag-width:1.45rem;--gh-portrait-width:3.2rem;gap:.18rem .3rem}.dotw-release .gh-faction-horizontal .gh-items{grid-auto-columns:1.3rem}.dotw-release .gh-faction-horizontal .gh-item{width:1.3rem;height:1.3rem}.dotw-release .gh-faction-horizontal .gh-item .gh-metric-art{width:1.15rem;height:1.15rem}}
+
+/* The Hub's catalogue container is capped at 1080px. Only while the DOTW
+   runtime is mounted, use available screen width and compact existing controls. */
+main.layout:has(>.dotw-release){width:calc(100% - 1rem);max-width:none;padding:.35rem 0 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.25rem .65rem}
+.layout:has(>.dotw-release)>h1{font-size:clamp(1rem,1.4vw,1.4rem);margin:0;line-height:1.2}
+.layout:has(>.dotw-release)>.back{margin:0;min-height:30px;font-size:.82rem}
+.layout:has(>.dotw-release)>button{margin:0;min-height:30px;padding:.25rem .6rem}
+.layout:has(>.dotw-release)>.dotw-release{grid-column:1/-1;min-width:0}
+body:has(.layout>.dotw-release)>.site-header{padding:.25rem .65rem;min-height:0}
+body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
+@media(max-width:600px){main.layout:has(>.dotw-release){width:calc(100% - .5rem);gap:.2rem .35rem}.layout:has(>.dotw-release)>h1{font-size:.92rem}}
+
+/* DOTW deck preview uses real portrait masters and current structured text. */
+.dotw-release .gh-dialog{--gh-dialog-top:clamp(8px,2dvh,20px);position:fixed;inset:var(--gh-dialog-top) 0 auto;margin:0 auto;max-height:calc(100dvh - 2 * var(--gh-dialog-top));box-sizing:border-box;padding:0;overflow:hidden}
+.dotw-release .gh-dialog[open]{display:flex;flex-direction:column}
+.dotw-release .gh-dialog-header{position:static;flex:none;margin:0}
+.dotw-release .gh-dialog-body{min-height:0;overflow:auto;padding:.6rem 1rem}
+.dotw-release .gh-dialog[data-kind=library] .gh-dialog-body>.gh-library-tabs{position:sticky;top:0;background:#fff;margin:0 0 .5rem;padding:.15rem 0 .35rem;z-index:2}
+.dotw-release .gh-dialog[data-kind=roster]{width:min(94vw,1160px)}
+.dotw-release .gh-setup-preview{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.dotw-release .gh-setup-preview p{margin:0}
+.dotw-release .gh-setup-deck-tabs{display:flex;gap:.5rem;position:sticky;top:0;background:var(--gh-panel);padding:.35rem 0;z-index:2}
+.dotw-release .gh-setup-deck-tabs button{flex:1;min-height:40px;text-align:center}
+.dotw-release .gh-setup-deck-tabs button[aria-pressed=true]{background:#23635d;color:white}
+.dotw-release .gh-setup-deck-group{margin:.65rem 0 1rem}
+.dotw-release .gh-setup-deck-group h3{font-size:1rem;margin:.55rem 0;border-bottom:1px solid #c5baa2;padding-bottom:.35rem}
+.dotw-release .gh-setup-skill-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+.dotw-release .gh-setup-skill{background:#fffaf0;border:1px solid #c5baa2;border-radius:.5rem;padding:.6rem}
+.dotw-release .gh-setup-skill-title{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+.dotw-release .gh-setup-skill-title .gh-icon{width:1.2rem;height:1.2rem}
+.dotw-release .gh-setup-skill-title span{font-size:.75rem;color:#596655}
+.dotw-release .gh-setup-skill p{margin:.3rem 0 0;font-size:.9rem}
+.dotw-release .gh-setup-deck-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:.6rem}
+.dotw-release .gh-defender-face{display:flex;flex-direction:column;gap:.3rem;min-width:0;border:1px solid #c5baa2;border-radius:.55rem;padding:.45rem;background:#fffcf4;overflow:hidden}
+.dotw-release .gh-defender-badges{display:flex;align-items:center;justify-content:space-between;gap:.15rem}
+.dotw-release .gh-defender-badges .gh-icon,.dotw-release .gh-defender-badges .gh-metric-art{width:1.25rem;height:1.25rem}
+.dotw-release .gh-defender-portrait{width:100%;height:clamp(110px,13vw,180px);object-fit:contain;background:#f5efdd;border-radius:.3rem}
+.dotw-release .gh-defender-figure{position:relative;display:grid;min-width:0}
+.dotw-release .gh-defender-figure>.gh-active-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:.3rem .7rem;border:2px solid #fff;border-radius:1rem;background:#23635d;color:#fff;font-size:.85rem;line-height:1.2;white-space:nowrap;box-shadow:0 1px 5px #0006;pointer-events:none}
+.dotw-release .gh-defender-title{font-size:.83rem;line-height:1.15}
+.dotw-release .gh-defender-ability{display:flex;gap:.25rem;align-items:center;flex-wrap:wrap;border-top:1px solid #d9cdb4;padding-top:.3rem;font-size:.79rem}
+.dotw-release .gh-defender-ability .gh-icon{width:1.05rem;height:1.05rem}
+.dotw-release .gh-defender-ability .gh-ability-type{color:#546457;font-size:.74rem}
+.dotw-release .gh-defender-ability strong{width:100%}
+.dotw-release .gh-defender-effect{font-size:.79rem;margin:0;line-height:1.35;color:#26382b;overflow-wrap:anywhere}
+@media(max-width:700px){.dotw-release .gh-setup-skill-list{grid-template-columns:1fr}.dotw-release .gh-setup-deck-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dotw-release .gh-defender-portrait{height:clamp(90px,28vw,145px)}}
+
+/* User 25/12: the phase and its short instruction share one two-row header;
+   no persistent third guide column. Every non-map choice is made in here. */
+.dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-board-layout{grid-template-areas:"map roster";grid-template-columns:minmax(0,1fr) clamp(380px,34vw,650px);grid-template-rows:minmax(0,1fr)}
+/* Fixed-size guide: title row + two text lines on the left; choices and
+   confirmation keep reserved columns on the right. Overflow scrolls inside its own zone; nothing in
+   here may change the header height and move the board below it. */
+.dotw-release.gh-inline-guidance .gh-game-head{--gh-guide-body-height:3.2rem;display:grid;grid-template-columns:auto auto auto minmax(0,1fr) minmax(0,50%) 9.6rem auto;grid-template-rows:1.7rem var(--gh-guide-body-height);gap:0 .5rem;align-items:center;padding:.3rem .55rem;flex:none;overflow:hidden}
+.dotw-release.gh-inline-guidance[data-phase=setup] .gh-game-head{display:none}
+.dotw-release.gh-inline-guidance .gh-game-head>strong,.dotw-release.gh-inline-guidance .gh-game-head>span{white-space:nowrap;grid-row:1}
+.dotw-release.gh-inline-guidance .gh-game-head>span{margin:0;font-size:.83rem}
+.dotw-release.gh-inline-guidance .gh-game-head>button{grid-column:7;grid-row:1/-1;align-self:start;margin:0;min-height:0;height:2.05rem;padding:0 .55rem;font-size:.8rem}
+.dotw-release.gh-inline-guidance .gh-guide-live{grid-column:4;grid-row:1;display:flex;align-items:center;gap:.5rem;min-width:0;height:1.7rem;overflow:hidden}
+.dotw-release.gh-inline-guidance .gh-game-head>.gh-guide,.dotw-release.gh-inline-guidance .gh-guide-body{display:contents}
+.dotw-release.gh-inline-guidance .gh-guide-text{grid-area:2/1/3/5;font-size:.8rem;line-height:1.3;min-width:0;max-height:100%;overflow:auto;align-self:start}
+.dotw-release.gh-inline-guidance .gh-guide-text:not(:has(+.gh-guide-choices)){grid-column:1/6}
+.dotw-release.gh-inline-guidance .gh-guide-text p{margin:0;font-size:.87rem;line-height:1.3;color:#334d40}
+.dotw-release.gh-inline-guidance .gh-guide-text>.gh-guide-result{font-size:1rem;font-weight:750;color:#152c26}
+.dotw-release.gh-inline-guidance .gh-guide-text>span{font-size:.78rem;line-height:1.3;margin:0 .5rem 0 0}
+.dotw-release.gh-inline-guidance .gh-guide-choices{grid-area:1/5/-1/6;display:flex;flex-wrap:wrap;align-content:flex-start;gap:.3rem;min-width:0;height:100%;overflow:auto}
+.dotw-release.gh-inline-guidance .gh-guide-commit{grid-area:1/6/-1/7;display:flex;flex-direction:column;gap:.3rem;height:100%;overflow:auto}
+.dotw-release.gh-inline-guidance .gh-guide-body button{width:auto;display:inline-flex;align-items:center;justify-content:center;gap:.25rem;height:2.05rem;min-height:0;white-space:nowrap;margin:0;padding:0 .5rem;font-size:.8rem;flex:none}
+.dotw-release.gh-inline-guidance .gh-guide-body button .gh-icon{width:1.1rem;height:1.1rem}
+.dotw-release.gh-inline-guidance .gh-guide-choices button[aria-pressed=true]{background:#e0efdc;border-color:#23635d;color:#155e4b;font-weight:700}
+.dotw-release.gh-inline-guidance .gh-guide-commit button[data-action^=confirm-],.dotw-release.gh-inline-guidance .gh-guide-commit button[data-action=commit]{background:#23635d;color:#fff;border-color:#23635d;font-weight:700}
+.dotw-release.gh-inline-guidance .gh-guide-commit button:disabled{background:#dfdfd4;color:#687368;border-color:#c9cabc}
+.dotw-release.gh-inline-guidance .gh-event:empty,.dotw-release.gh-inline-guidance .gh-feedback:empty{display:none}
+.dotw-release.gh-inline-guidance .gh-event,.dotw-release.gh-inline-guidance .gh-feedback{margin:0;font-size:.79rem;line-height:1.5rem;height:1.5rem;padding:0 .5rem;box-sizing:border-box;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dotw-release.gh-inline-guidance .gh-event .gh-event-art{width:1.2rem;height:1.2rem}
+.dotw-release .gh-faction-piles>.gh-pile-interactive{outline:1px solid #438c73;background:#e7f0e0}
+@media(max-width:1120px) and (min-width:901px) and (min-height:561px){.dotw-release.gh-inline-guidance:not([data-phase=setup]).gh-game{height:var(--dotw-available,calc(100dvh - 110px))}.dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-board-layout{grid-template-areas:"map roster";grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr)}.dotw-release.gh-inline-guidance .gh-map.gh-map-axial{container-type:size;overflow:hidden}.dotw-release.gh-inline-guidance .gh-map-axial .gh-hex-stage{width:min(100cqw,calc(100cqh * var(--gh-ratio)))}}
+@media(max-width:900px),(max-height:560px){.dotw-release.gh-inline-guidance:not([data-phase=setup]) .gh-board-layout{grid-template-areas:"map" "roster";grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}}
+@media(max-width:900px){.dotw-release.gh-inline-guidance .gh-game-head{grid-template-columns:auto auto auto minmax(0,1fr) auto;grid-template-rows:2.05rem 3.5rem 4.4rem;gap:.1rem .4rem}.dotw-release.gh-inline-guidance .gh-game-head>button{grid-area:1/5}.dotw-release.gh-inline-guidance .gh-guide-text{grid-area:2/1/3/-1}.dotw-release.gh-inline-guidance .gh-guide-text:not(:has(+.gh-guide-choices)){grid-area:2/1/4/5}.dotw-release.gh-inline-guidance .gh-guide-choices{grid-area:3/1/4/5}.dotw-release.gh-inline-guidance .gh-guide-commit{grid-area:3/5}}
+
+/* Machine and Factory cards show the approved square illustrations uncropped. */
+.dotw-release .gh-illustration{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:.35rem}
+.dotw-release .gh-hand-card.gh-illustrated-card{display:flex;flex-direction:column;gap:.35rem}
+.dotw-release .gh-hand-card.gh-illustrated-card p{margin:0;font-size:.85rem;line-height:1.35}
+.dotw-release .gh-resolving-card.gh-illustrated-card{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr);gap:.4rem .7rem;align-content:start;align-items:start}
+.dotw-release .gh-resolving-card.gh-illustrated-card>strong{grid-column:1/-1}
+/* Approved Machine and Factory faces: frame, badge, name, rule, numbered steps. */
+.dotw-release .gh-illustrated-card[data-family]{--card-rim:#6d5344;--step:#6d5947;background:#e6d8c6;border:3px solid var(--card-rim);border-radius:.6rem;padding:.5rem;color:#3a281c}
+.dotw-release .gh-illustrated-card[data-family=factory]{--card-rim:#a33a2c;--step:#a33a2c;background:#fbf3df}
+.dotw-release .gh-illustration-figure{position:relative}
+.dotw-release .gh-card-badge{position:absolute;top:.25rem;left:-.2rem;padding:.1rem .6rem;border:1.5px solid #f3d9ac;border-radius:.4rem;background:#a0372c;color:#fff;font-size:.95rem;font-weight:750;line-height:1.35}
+.dotw-release .gh-illustration-text{min-width:0}
+.dotw-release .gh-illustrated-card .gh-illustration-title{display:block;padding-bottom:.25rem;margin-bottom:.4rem;border-bottom:2px solid #7b6452;text-align:center;font-size:1.05rem;line-height:1.25}
+.dotw-release .gh-card-steps{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:.4rem;font-size:.86rem;line-height:1.4}
+.dotw-release .gh-card-steps>li{counter-increment:step;position:relative;padding-left:1.7rem;overflow-wrap:anywhere}
+.dotw-release .gh-card-steps>li::before{content:counter(step);position:absolute;left:0;top:0;width:1.25rem;height:1.25rem;display:grid;place-items:center;border-radius:50%;background:var(--step);color:#fff;font-size:.76rem;font-weight:750;line-height:1}
+.dotw-release .gh-card-steps>.gh-step-extra::before{background:#a0372c}
+.dotw-release .gh-library-body>.gh-library-section{grid-column:1/-1;margin:.35rem 0 0;font-size:1rem}
+
+/* Faction tabs: the open side is a filled tab joined to the panel below. */
+.dotw-release .gh-roster>.gh-library-tabs{flex-wrap:nowrap;gap:.25rem;margin:.3rem 0 .4rem;border-bottom:3px solid #23635d}
+.dotw-release .gh-roster>.gh-library-tabs:empty{display:none}
+.dotw-release .gh-roster>.gh-library-tabs button{position:relative;flex:1;text-align:center;min-height:2.4rem;border:1px solid #c5baa2;border-bottom:0;border-radius:.5rem .5rem 0 0;background:#efe9d6;color:#4c5a50;box-shadow:none;transition:background-color .16s,color .16s}
+.dotw-release .gh-roster>.gh-library-tabs button:hover{background:#e0ead9;color:#155e4b}
+.dotw-release .gh-roster>.gh-library-tabs button[aria-pressed=true]{background:#23635d;border-color:#23635d;color:#fff;font-weight:750}
+.dotw-release .gh-roster>.gh-library-tabs button::after{content:"";position:absolute;left:18%;right:18%;top:.22rem;height:3px;border-radius:2px;background:#f0c24f;transform:scaleX(0);transition:transform .2s}
+.dotw-release .gh-roster>.gh-library-tabs button[aria-pressed=true]::after{transform:scaleX(1)}
+@media(prefers-reduced-motion:reduce){.dotw-release .gh-roster>.gh-library-tabs button,.dotw-release .gh-roster>.gh-library-tabs button::after{transition:none}}
+
+/* Corner counters fill the four stepped gaps around the radius-3 board. One
+   hex is 14.286% of the stage wide; the panels follow its real edges, so they
+   grow with the board and never cover a tile. Sizes use the stage width. */
+@media(min-width:481px) and (min-height:561px){
+ .dotw-release .gh-hex-stage>.gh-perimeter-hud{inset:0;display:block}
+ .dotw-release .gh-perimeter-hud>div{--fx:1;--fy:1;position:absolute;box-sizing:border-box;width:21.43cqw;height:41.24cqw;max-width:none;padding:.5cqw;background:none;border-radius:0;display:grid;grid-template-rows:11.4cqw 11.6cqw;align-content:start;gap:.4cqw}
+ .dotw-release .gh-perimeter-hud>div::before{content:"";position:absolute;inset:0;z-index:-1;background:#fbf7e8;clip-path:polygon(0 0,96.6% 0,96.6% 28.9%,63.4% 38.9%,63.4% 58.9%,30.2% 68.9%,30.2% 89%,0 98.1%);transform:scale(var(--fx),var(--fy))}
+ .dotw-release .gh-perimeter-hud>.gh-map-inventory{top:0;left:0;grid-template-columns:auto auto;grid-template-rows:5.5cqw 5.5cqw 11.6cqw;justify-content:start;align-items:center;column-gap:.5cqw;padding-left:.3cqw}
+ .dotw-release .gh-perimeter-hud>.gh-map-status{--fx:-1;top:0;right:0}
+ .dotw-release .gh-perimeter-hud>.gh-map-rewild{--fy:-1;bottom:0;left:0;align-content:end;grid-template-rows:11.4cqw}
+ .dotw-release .gh-perimeter-hud>.gh-map-burial{--fx:-1;--fy:-1;bottom:0;right:0;align-content:end;justify-content:end;align-items:center;grid-template-columns:auto auto;grid-template-rows:11.6cqw 5.5cqw 5.5cqw;column-gap:1.2cqw}
+ .dotw-release .gh-perimeter-hud .gh-metric{display:inline-flex;align-items:center;gap:.2cqw;font-size:max(.72rem,2cqw);line-height:1}
+ .dotw-release .gh-perimeter-hud .gh-metric-art{width:4.4cqw;height:4.4cqw;flex:none}
+ /* These landscape masters carry wide empty sides: crop only that margin. */
+ .dotw-release .gh-perimeter-hud :is([data-resource=pollution],[data-resource=factory],[data-resource=rewild],[data-resource=machine-direction]) .gh-metric-art{object-fit:cover;width:4.9cqw;height:4.55cqw}
+ .dotw-release .gh-perimeter-hud [data-resource=wall] .gh-metric-art{width:2.6cqw;height:5.2cqw}
+ .dotw-release .gh-perimeter-hud .gh-metric[data-resource=machine-direction]{grid-column:1/-1;width:12.4cqw;flex-direction:column;justify-content:center;gap:.2cqw}
+ .dotw-release .gh-perimeter-hud .gh-metric[data-resource=machine-direction] .gh-metric-art{width:9.2cqw;height:8.4cqw}
+ .dotw-release .gh-perimeter-hud :is(.gh-metric[data-resource=toxic],.gh-metric[data-resource=rewild]){justify-self:start;font-size:max(.85rem,3.3cqw);gap:.7cqw}
+ .dotw-release .gh-perimeter-hud .gh-metric[data-resource=toxic]{justify-self:end}
+ .dotw-release .gh-perimeter-hud .gh-metric[data-resource=toxic] .gh-metric-art{width:10.6cqw;height:10.6cqw}
+ .dotw-release .gh-perimeter-hud .gh-metric[data-resource=rewild] .gh-metric-art{width:11cqw;height:10.2cqw}
+ .dotw-release .gh-perimeter-hud .gh-burial-heading{width:9cqw;height:9.8cqw;grid-column:1/-1;justify-self:end;margin-right:1.6cqw}
+}
+/* Short windows keep an 11.5px number, so their icons give up the room. */
+@media(min-width:481px) and (min-height:561px) and (max-height:690px){
+ .dotw-release .gh-perimeter-hud>.gh-map-inventory .gh-metric:not([data-resource=machine-direction]) .gh-metric-art{width:3.5cqw;height:3.5cqw}
+ .dotw-release .gh-perimeter-hud>.gh-map-inventory [data-resource=wall] .gh-metric-art{width:1.8cqw;height:4.4cqw}
+}
+
+/* The active Defender line opens the same card library as the pile below. */
+.dotw-release .gh-faction-horizontal .gh-revealed-open{font:inherit;font-size:.75rem;color:inherit;text-align:left;display:flex;align-items:center;width:100%;min-height:1.9rem;margin:0;padding:.1rem .3rem;border:1px solid #438c73;border-radius:.35rem;background:#edf4e4;cursor:pointer}
+.dotw-release .gh-faction-horizontal .gh-revealed-open:hover:not(:disabled){background:#dcebd2}
+.dotw-release .gh-faction-horizontal .gh-revealed-open:focus-visible{outline:2px solid #23635d;outline-offset:1px}
+.dotw-release .gh-faction-horizontal .gh-revealed-open:disabled{cursor:default;opacity:1}
+
+.dotw-release .gh-faction-horizontal .gh-revealed-card.gh-defender-lines{display:grid;justify-items:start;gap:.1rem;padding:.2rem .4rem}
+.dotw-release .gh-defender-name{display:inline-flex;align-items:center;gap:.25rem;font-size:.82rem;font-weight:700;line-height:1.2}
+.dotw-release .gh-defender-facts,.dotw-release .gh-defender-ap{display:inline-flex;align-items:center}
+.dotw-release .gh-defender-facts{gap:.55rem;font-size:.85rem;font-weight:700;line-height:1}
+.dotw-release .gh-defender-ap{gap:.15rem;font-variant-numeric:tabular-nums}
+.dotw-release .gh-faction-horizontal .gh-revealed-card.gh-defender-lines .gh-icon{width:1.2rem;height:1.2rem}
+/* The side whose turn it is carries this dot on its roster tab. */
+.dotw-release .gh-turn-dot{display:inline-block;width:.72rem;height:.72rem;margin-left:.4rem;border:1.5px solid #fff;border-radius:50%;background:#f7b500;box-shadow:0 0 0 1px #8a5b00;vertical-align:-.04rem}
+
+/* Corner counters open a short note. The hit area follows the visible panel,
+   so a board tile beside it always keeps its own click. */
+.dotw-release .gh-map-inventory,.dotw-release .gh-map-status{position:relative}
+.dotw-release .gh-hud-hit{position:absolute;inset:-.25rem;margin:0;padding:0;border:0;border-radius:.4rem;background:transparent;cursor:pointer;pointer-events:auto}
+.dotw-release .gh-hud-hit:hover{background:#d49b2526}
+.dotw-release .gh-hud-hit:focus-visible{outline:none;background:#d49b2540}
+@media(min-width:481px) and (min-height:561px){
+ .dotw-release .gh-hud-hit{inset:0;border-radius:0;clip-path:polygon(0 0,96.6% 0,96.6% 28.9%,63.4% 38.9%,63.4% 58.9%,30.2% 68.9%,30.2% 89%,0 98.1%);transform:scale(var(--fx),var(--fy))}
+}
+.dotw-release .gh-dialog[data-kind=hud]{width:min(94vw,560px)}
+.dotw-release .gh-hud-info-lead{display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem}
+.dotw-release .gh-hud-info-lead p{margin:0;font-size:.95rem;line-height:1.4}
+.dotw-release .gh-hud-info{display:grid;gap:.4rem}
+.dotw-release .gh-hud-info-row{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.45rem .6rem;border:1px solid #c5baa2;border-radius:.45rem;background:#fffcf4}
+.dotw-release .gh-hud-info-art{width:3rem;height:3rem;object-fit:contain;flex:none}
+.dotw-release .gh-hud-info-row:is([data-resource=pollution],[data-resource=factory],[data-resource=rewild],[data-resource=machine-direction]) .gh-hud-info-art{object-fit:cover}
+.dotw-release .gh-hud-info-row p{margin:.15rem 0 0;font-size:.87rem;line-height:1.35;color:#3b4d42}
+.dotw-release .gh-hud-info-value{font-size:1.2rem;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dotw-release .gh-dialog .gh-library-tabs button{display:inline-flex;align-items:center;gap:.35rem}
+.dotw-release .gh-tab-icon{width:1.5rem;height:1.5rem;object-fit:contain;flex:none}
+
+/* Action menu anchored to the viewer's own leader on the board. */
+.dotw-release .gh-opens-menu{cursor:pointer;pointer-events:auto}
+.dotw-release .gh-piece.gh-opens-menu{animation:dotw-leader-ready 1.8s ease-in-out infinite}
+.dotw-release .gh-opens-menu[aria-expanded=true]{animation:none}
+@keyframes dotw-leader-ready{0%,100%{box-shadow:0 0 0 0 #e7f3a0}50%{box-shadow:0 0 0 .28rem #e7f3a0b8}}
+.dotw-release .gh-piece-menu{position:fixed;left:0;top:0;z-index:20;width:min(18.5rem,calc(100vw - 12px));max-height:calc(100dvh - 12px);display:flex;flex-direction:column;box-sizing:border-box;padding:.3rem;background:#fffdf5;border:1px solid #9aa793;border-radius:.6rem;box-shadow:0 .5rem 1.4rem #1d2f2759}
+.dotw-release .gh-piece-menu[hidden]{display:none}
+.dotw-release .gh-menu-head{display:flex;align-items:center;gap:.4rem;padding:0 .1rem .25rem .35rem}
+.dotw-release .gh-menu-head strong{flex:1;font-size:.9rem}
+.dotw-release .gh-menu-head .gh-button{width:auto;min-height:1.9rem;margin:0;padding:0 .55rem;font-size:.8rem}
+.dotw-release .gh-menu-list{overflow:auto;display:grid;gap:.15rem}
+.dotw-release .gh-menu-list .gh-button{display:flex;flex-wrap:wrap;align-items:center;gap:0 .35rem;width:100%;min-height:2rem;margin:0;padding:.2rem .5rem;border-color:transparent;background:transparent;text-align:left;font-size:.86rem;line-height:1.2}
+/* The frame marks what can be done; the button fills it, rule names lie above it. */
+.dotw-release .gh-menu-row{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 .35rem;min-height:2.1rem;box-sizing:border-box;padding:.25rem 1.5rem .25rem .55rem;border:1.5px solid #3f8a68;border-radius:.4rem;background:#eaf5e4;color:#123f31;font-size:.86rem;line-height:1.3}
+.dotw-release .gh-menu-row::after{content:"›";position:absolute;right:.6rem;top:50%;transform:translateY(-52%);font-size:1.15rem;pointer-events:none}
+.dotw-release .gh-menu-row>.gh-button{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:inherit;background:transparent;box-shadow:none}
+.dotw-release .gh-menu-row>.gh-button:not(:disabled):is(:hover,:focus-visible){background:#8cc47a59}
+.dotw-release .gh-menu-row>:not(.gh-button){position:relative;pointer-events:none}
+.dotw-release .gh-menu-row .gh-rule-link{pointer-events:auto;color:inherit}
+.dotw-release .gh-menu-row:has(>.gh-button:disabled){opacity:.7}
+.dotw-release .gh-menu-locked{padding:.2rem .6rem;color:#737b75;font-size:.86rem;line-height:1.25}
+.dotw-release .gh-menu-locked .gh-menu-label{display:block;font-weight:500}
+.dotw-release .gh-menu-locked .gh-menu-reason{display:block;color:inherit}
+.dotw-release .gh-menu-locked .gh-rule-link{color:inherit;font-weight:inherit}
+.dotw-release .gh-menu-list .gh-icon{width:1.35rem;height:1.35rem}
+.dotw-release .gh-menu-label{flex:1;font-weight:650}
+.dotw-release .gh-menu-list small{flex-basis:100%;font-size:.72rem;font-weight:400;color:#5d685f}
+@media(prefers-reduced-motion:reduce){.dotw-release .gh-piece.gh-opens-menu{animation:none;box-shadow:0 0 0 .2rem #e7f3a0b8}}
+
+/* A wall that can be picked must stand out from the other walls. */
+.dotw-release .gh-compact-slots .gh-edge-marker.gh-target:not(:disabled){cursor:pointer;background:transparent;outline:0;border:0;box-shadow:none;z-index:4}
+.dotw-release .gh-compact-slots .gh-edge-marker.gh-target:not(:disabled)>.gh-edge-art{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #ffef6b) drop-shadow(0 0 5px #ffd400)}
+.dotw-release .gh-compact-slots .gh-edge-marker.gh-target:not(:disabled):is(:hover,:focus-visible)>.gh-edge-art{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff9d00) drop-shadow(0 0 8px #ff7a00)}
+
+/* Rule names are underlined text links; they open the single rule dialog. */
+.dotw-release .gh-rule-link{color:#1d5a54;font-weight:650;text-decoration:underline;text-underline-offset:.15em;cursor:pointer}
+.dotw-release .gh-rule-link:focus-visible{outline:2px solid #23635d;outline-offset:2px;border-radius:.15rem}
+.dotw-release.gh-inline-guidance .gh-roll-note{color:#8a2f17;font-weight:650}
+.dotw-release.gh-inline-guidance .gh-roll-note .gh-rule-link{color:inherit}
+.dotw-release.gh-inline-guidance .gh-undo-note{color:#5d685f}
+.dotw-release .gh-dialog[data-kind=concept]{width:min(94vw,680px)}
+.dotw-release .gh-dialog-header [data-action=rule-back][hidden]{display:none}
+.dotw-release .gh-rule-text{margin:.45rem 0;font-size:.95rem;line-height:1.5}
+@media(pointer:coarse){.dotw-release .gh-rule-text{line-height:1.9}.dotw-release .gh-rule-text .gh-rule-link{padding:.3rem 0}}
+@media(pointer:coarse){.dotw-release .gh-card-steps{line-height:1.75}.dotw-release .gh-card-steps>li::before{top:.15rem}.dotw-release .gh-defender-effect,.dotw-release .gh-hud-info-row p{line-height:1.7}.dotw-release .gh-menu-locked{padding:.3rem .6rem;line-height:1.5}}
+@media(max-width:560px){.dotw-release .gh-resolving-card.gh-illustrated-card{grid-template-columns:minmax(0,7rem) minmax(0,1fr)}}
+.dotw-release .gh-menu-list small.gh-menu-risk{color:#8a2f17;font-weight:650}
+.dotw-release .gh-menu-danger{display:block;margin:.35rem .1rem 0;padding:.35rem .55rem;border:2px solid #b3261e;border-radius:.4rem;background:#fde7e4;color:#8c1d18;font-size:.8rem;line-height:1.3;font-weight:750}
+.dotw-release .gh-menu-danger .gh-rule-link{color:inherit}
+.dotw-release.gh-inline-guidance .gh-guide-text>.gh-menu-danger{display:inline-block;margin:0;padding:0 .4rem;border-width:1.5px;font-size:.78rem}
+.dotw-release .gh-dialog[data-kind=concept] .gh-dialog-body{padding-top:0}
+.dotw-release .gh-concept-tabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;background:#fff;margin:0 0 .5rem;padding-top:.3rem}
+.dotw-release .gh-concept-tabs .gh-button{width:auto;text-align:center;justify-content:center;min-height:2.6rem;margin:0;border:0;border-bottom:3px solid #d9cdb4;border-radius:0;background:transparent;color:#5d685f;font-size:.98rem}
+.dotw-release .gh-concept-tabs .gh-button[aria-selected=true]{border-bottom-color:#166a63;color:#166a63;font-weight:750}
+.dotw-release .gh-concept-links,.dotw-release .gh-concept-note{margin:.4rem 0;font-size:.88rem;line-height:1.7}
+.dotw-release .gh-concept-note{color:#5d685f}
+.dotw-release .gh-concept-picture{position:relative;overflow:hidden;width:100%;background:#fffcf0;border-radius:0 0 .5rem .5rem}
+.dotw-release .gh-concept-picture img{position:absolute;left:0;width:100%;height:auto}
+@media(max-width:600px){.dotw-release.gh-inline-guidance .gh-guide-commit .gh-button{padding:0 .15rem;font-size:.76rem}}
+
+/* Welcome dialog: a few long lines, almost as wide as the screen. */
+.dotw-release .gh-dialog[data-kind=help]{width:96vw;max-width:none}
+.dotw-release .gh-dialog[data-kind=help] .gh-dialog-body{padding:.8rem clamp(.8rem,2.5vw,2.2rem) 1.1rem;font-size:clamp(1rem,1.25vw,1.25rem);line-height:1.75}
+.dotw-release .gh-dialog[data-kind=help] p{margin:0;font-size:inherit;line-height:inherit;color:inherit}
+.dotw-release .gh-help-steps{list-style:none;counter-reset:help;margin:.55rem 0;padding:0;display:grid;gap:.45rem}
+.dotw-release .gh-help-steps>li{counter-increment:help;position:relative;padding-left:2.3rem}
+.dotw-release .gh-help-steps>li::before{content:counter(help);position:absolute;left:0;top:.1em;width:1.65rem;height:1.65rem;display:grid;place-items:center;border-radius:50%;background:#23635d;color:#fff;font-size:1rem;font-weight:750;line-height:1}
+.dotw-release .gh-help-note{padding:.45rem .75rem;border-left:4px solid #a0372c;border-radius:.3rem;background:#fbeee3}
+.dotw-release .gh-inline-icon{width:1.6em;height:1.6em;object-fit:contain;vertical-align:-.42em;margin:0 .22em 0 .1em}
+.dotw-release .gh-inline-icon[data-asset=wall]{width:.7em}.dotw-release .gh-inline-icon[data-asset=core-gate]{width:1em}.dotw-release .gh-inline-icon:is([data-asset=pollution],[data-asset=factory]){width:1.75em;object-fit:cover}
+.dotw-release .gh-inline-icon+.gh-inline-icon{margin-left:-.15em}
+.dotw-release .gh-help-start{display:block;margin:.9rem 0 0 auto;padding:.5rem 1.6rem;background:#23635d;border-color:#23635d;color:#fff;font-weight:700}
+.dotw-release .gh-help-button{width:2.05rem;min-width:2.05rem;height:2.05rem;min-height:0;padding:0;border-radius:50%;font-size:1.05rem;font-weight:750;line-height:1;text-align:center}
+.dotw-setup-title{position:relative;padding-right:3.4rem}
+.dotw-setup-title .gh-help-button{position:absolute;top:0;right:0;width:2.6rem;height:2.6rem;margin:0}
+.dotw-release.gh-inline-guidance .gh-game-head>.gh-help-button{align-self:end;justify-self:end;width:2.05rem;height:2.05rem;padding:0;font-size:1.05rem}
+@media(max-width:900px){.dotw-release.gh-inline-guidance .gh-game-head{grid-template-columns:auto auto auto minmax(0,1fr) auto auto}.dotw-release.gh-inline-guidance .gh-game-head>.gh-help-button{grid-area:1/6;align-self:start}.dotw-release.gh-inline-guidance .gh-guide-commit{grid-area:3/5/4/7}}
+/* The passing card must fit over the board, also on a phone. */
+.dotw-release .gh-notice-face .gh-card-steps{gap:.3rem;font-size:clamp(.74rem,2cqw,.92rem);line-height:1.35}
+@media(max-width:600px){.dotw-release .gh-notice-card{width:98%;gap:.2rem}.dotw-release .gh-notice-face{grid-template-columns:minmax(0,5fr) minmax(0,15fr);gap:.5rem}.dotw-release .gh-notice-face.gh-illustrated-card{padding:.4rem}.dotw-release .gh-notice-face .gh-card-steps>li{padding-left:1.45rem}.dotw-release .gh-notice-face .gh-card-steps>li::before{top:0;width:1.1rem;height:1.1rem;font-size:.68rem}.dotw-release .gh-notice-face .gh-card-badge{font-size:.75rem;padding:.05rem .35rem}}
+/* Decisions: title, purpose, options, then one confirmation that stays in view. */
+.dotw-release .gh-dialog[data-kind=choice]{width:min(94vw,620px)}
+.dotw-release .gh-dialog[data-kind=choice]:has(.gh-choice-cards){width:min(94vw,1000px)}
+.dotw-release .gh-choice-lead{margin:.1rem 0 .6rem;color:#3c4a42;line-height:1.5}
+.dotw-release .gh-choice-list{display:grid;gap:.5rem}
+.dotw-release .gh-choice-list>button{display:flex;align-items:center;gap:.7rem;width:100%;min-height:3.4rem;margin:0;padding:.45rem .8rem;text-align:left;background:#fffdf6;border:2px solid #cfc4a8;color:#152c26}
+.dotw-release .gh-choice-list>button:hover:not(:disabled){border-color:#23635d}
+.dotw-release .gh-choice-list>button[aria-pressed=true]{border-color:#23635d;background:#e0efdc}
+.dotw-release .gh-choice-list>button:disabled{opacity:.65}
+.dotw-release .gh-choice-art{flex:none;width:2.6rem;height:2.6rem;object-fit:contain}
+.dotw-release .gh-choice-words{display:grid;gap:.1rem;min-width:0}.dotw-release .gh-choice-words small{color:#596655;font-size:.85rem;font-weight:400}
+.dotw-release .gh-choice-foot{position:sticky;bottom:-.6rem;z-index:3;display:flex;align-items:center;gap:.6rem;margin:.7rem -1rem -.6rem;padding:.55rem 1rem;background:#fbf6e6;border-top:1px solid #cfc4a8}
+.dotw-release .gh-choice-foot button{margin:0;flex:none}.dotw-release .gh-choice-picked{flex:1;min-width:0;text-align:right;font-size:.88rem;color:#3c4a42}
+.dotw-release .gh-choice-commit{background:#23635d;border-color:#23635d;color:#fff;font-weight:700}
+.dotw-release .gh-choice-commit:disabled{background:#dfdfd4;border-color:#c9cabc;color:#687368}
+.dotw-release.gh-inline-guidance .gh-guide-choices .gh-open-choice{background:#f0c24f;border-color:#b98a1c;color:#2b2410;font-weight:750}
+/* History: turns as headings, one line for each deed. */
+.dotw-release .gh-dialog[data-kind=history]{width:min(94vw,760px)}
+.dotw-release .gh-dialog[data-kind=history] .gh-dialog-body{padding-top:0}
+.dotw-release .gh-history{max-height:none;overflow:visible}
+.dotw-release .gh-history-bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:.35rem;margin:0 -1rem;padding:.55rem 1rem;background:#fff;border-bottom:1px solid #d3c8af}
+.dotw-release .gh-history-bar button{display:inline-flex;align-items:center;gap:.3rem;margin:0;min-height:2.2rem;padding:.2rem .65rem;font-size:.88rem}
+.dotw-release .gh-history-bar button[aria-pressed=true]{background:#23635d;border-color:#23635d;color:#fff}
+.dotw-release .gh-history-round{margin-left:auto;width:auto;min-height:2.2rem;padding:.2rem .4rem;border:1px solid #c5baa2;border-radius:.35rem;background:#fff;color:inherit;font:inherit;font-size:.88rem}
+.dotw-release .gh-history-group{margin:.8rem 0 .2rem;padding:.25rem .5rem;border-left:4px solid #23635d;background:#eef4ea;font-size:.92rem}
+.dotw-release .gh-history-group[data-side=machine]{border-color:#a0372c;background:#fbeee3}.dotw-release .gh-history-group[data-side=setup]{border-color:#b98a1c;background:#fbf4dd}
+.dotw-release .gh-history-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .4rem;align-items:center;padding:.15rem 0;border-bottom:1px solid #e4dcc6}
+.dotw-release .gh-history-main{display:flex;align-items:center;gap:.45rem;width:100%;min-height:2.3rem;margin:0;padding:.2rem .3rem;border:0;background:none;color:inherit;font:inherit;font-weight:400;text-align:left;box-shadow:none}
+.dotw-release button.gh-history-main{cursor:pointer}.dotw-release button.gh-history-main:hover{background:#f4efdf}
+.dotw-release .gh-history-main>span{min-width:0;overflow-wrap:anywhere}.dotw-release .gh-history-main small{margin-left:auto;color:#23635d;text-decoration:underline;white-space:nowrap}
+.dotw-release .gh-history-row[data-tone=danger] .gh-history-main>span{color:#a0372c;font-weight:650}.dotw-release .gh-history-row:is([data-tone=card],[data-tone=good]) .gh-history-main>span{font-weight:700}
+.dotw-release .gh-history-row[data-tone=undone] .gh-history-main>span{color:#7b8178;text-decoration:line-through}
+.dotw-release .gh-history-actor{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;object-fit:cover}
+.dotw-release .gh-history-locate{margin:0;min-height:2rem;padding:.1rem .55rem;font-size:.8rem;white-space:nowrap}
+.dotw-release .gh-history-details{grid-column:1/-1;margin:.1rem 0 .4rem 2.4rem;padding:0;color:#4c5a50;font-size:.88rem}
+.dotw-release .gh-hex-cell.gh-located{z-index:4}
+.dotw-release .gh-hex-cell.gh-located .gh-hex-hit::after{content:"";position:absolute;inset:0;background:#ff6a00;clip-path:polygon(evenodd,50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%,50% 0,50% 10%,10% 30%,10% 70%,50% 90%,90% 70%,90% 30%,50% 10%);animation:gh-located .8s ease-in-out infinite alternate}
+@keyframes gh-located{to{background:#ffd23d}}
+@media(prefers-reduced-motion:reduce){.dotw-release .gh-hex-cell.gh-located .gh-hex-hit::after{animation:none}}
+/* The end of the game. */
+.dotw-release .gh-dialog[data-kind=end]{width:min(94vw,640px)}
+.dotw-release .gh-end-reason{margin:.2rem 0;padding:.6rem .8rem;border-left:4px solid #a0372c;background:#fbeee3;font-size:1.05rem;font-weight:700}
+.dotw-release .gh-dialog[data-kind=end][data-tone=won] .gh-end-reason{border-color:#23635d;background:#e0efdc}
+.dotw-release .gh-end-summary,.dotw-release .gh-end-note{margin:.5rem 0;color:#4c5a50}
+.dotw-release .gh-end-rows{display:grid;gap:.4rem}
+.dotw-release .gh-end-row{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .7rem;padding:.4rem .6rem;border:1px solid #d3c8af;border-radius:.4rem;background:#fffdf6}
+.dotw-release .gh-end-portrait{width:2.6rem;height:2.6rem;border-radius:50%;object-fit:cover}
+.dotw-release .gh-end-row>div{display:grid;flex:1;min-width:8rem}.dotw-release .gh-end-row small{color:#596655}
+.dotw-release .gh-end-facts{display:flex;gap:.7rem}.dotw-release .gh-end-status{padding:.1rem .5rem;border-radius:.3rem;background:#e4e2d6;font-size:.8rem;font-weight:700}.dotw-release .gh-end-status[data-tone=done]{background:#cfe6c9;color:#155e4b}
+.dotw-release .gh-end-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;margin-top:.7rem}.dotw-release .gh-end-actions button{margin:0}
+/* Rule index. */
+.dotw-release .gh-dialog[data-kind=help] .gh-dialog-body{padding-top:0}
+.dotw-release .gh-dialog[data-kind=help] .gh-concept-tabs{margin-bottom:.7rem}
+.dotw-release .gh-rule-search{display:block;box-sizing:border-box;width:100%;max-width:30rem;min-height:2.6rem;padding:.35rem .7rem;border:1px solid #b9ad90;border-radius:.4rem;font:inherit;font-size:1rem}
+.dotw-release .gh-rule-goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:.6rem;margin:.7rem 0}.dotw-release .gh-rule-goals[hidden]{display:none}
+.dotw-release .gh-rule-goal{padding:.4rem .8rem;border-left:4px solid #23635d;background:#e8f2e6;font-size:1rem}.dotw-release .gh-rule-goal[data-tone=danger]{border-color:#a0372c;background:#fbeee3}
+.dotw-release .gh-rule-goal h3,.dotw-release .gh-rule-group h3{margin:.1rem 0;font-size:1rem}.dotw-release .gh-rule-goal ul{margin:.1rem 0;padding-left:1.2rem}
+.dotw-release .gh-rule-group{margin:.6rem 0}.dotw-release .gh-rule-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));gap:0 1rem;font-size:1rem}
+.dotw-release .gh-rule-links .gh-rule-link{padding:.2rem 0}.dotw-release .gh-rule-links .gh-rule-link[hidden],.dotw-release .gh-rule-none[hidden]{display:none}
+@media(max-width:600px){.dotw-release .gh-choice-foot{flex-wrap:wrap}.dotw-release .gh-choice-picked{order:-1;flex:1 0 100%;text-align:left}.dotw-release .gh-choice-foot .gh-choice-commit{flex:1}.dotw-release .gh-rule-links{grid-template-columns:repeat(2,minmax(0,1fr))}.dotw-release .gh-history-details{margin-left:.6rem}}
+/* The step back names whose step it is; a long name wraps instead of being cut. */
+.dotw-release.gh-inline-guidance .gh-guide-commit button[data-action=undo]{height:auto;min-height:2.05rem;max-width:100%;padding:.15rem .4rem;white-space:normal;overflow-wrap:anywhere;line-height:1.15;text-align:center;flex:none}
+
+/* Strange Reflection: the borrowed ability first, the card's own words below it, dimmed. */
+.dotw-release .gh-borrowed-badge{justify-self:start;align-self:flex-start;width:max-content;padding:.1rem .5rem;border-radius:.6rem;background:#23635d;color:#fff;font-size:.74rem;font-weight:650}
+.dotw-release .gh-borrowed-from{margin:0;font-size:.76rem;font-weight:650;color:#23635d}
+.dotw-release .gh-borrowed-own{border-top:1px dashed #b9ab8c;padding-top:.3rem;color:#6b6656;font-size:.74rem;line-height:1.3}.dotw-release .gh-hand-card .gh-borrowed-own p{margin:0;font-size:inherit;line-height:inherit;color:inherit}

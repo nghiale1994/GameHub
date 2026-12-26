@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "packId": "dotw-concept-overviews",
+  "version": "0.1.0",
+  "approvalVersion": "r15-2-p1-metal-walls-r1-editorial-r1-critter-r1-user-approved",
+  "assets": [
+    {
+      "id": "concept-overview-01",
+      "file": "assets/concept-overview-01.png",
+      "sha256": "a0a2042a3c18f8b173d31dd049f8ecfb7a0d51f12dff9d1e419d4d4cec8bb3f9"
+    },
+    {
+      "id": "concept-overview-02",
+      "file": "assets/concept-overview-02.png",
+      "sha256": "c23fb4ecc2df510df058b0f15a83592623800b3139506aaa983eb5d08462d7d8"
+    },
+    {
+      "id": "concept-overview-03",
+      "file": "assets/concept-overview-03.png",
+      "sha256": "6dbabc5dc3a28969c455fb930320b946639350087f4f13a3ff10d169ce2c7ba9"
+    },
+    {
+      "id": "concept-overview-04",
+      "file": "assets/concept-overview-04.png",
+      "sha256": "428f0e518adf730f862d4c49df0eeaf2243eb72f30fa7f1a10856a00c3002ecd"
+    },
+    {
+      "id": "concept-overview-05",
+      "file": "assets/concept-overview-05.png",
+      "sha256": "a7e1f8faf6d8d1f21ff76f36cc7ae4d0b1eba18e8084cc794aa21c8b607b55c6"
+    },
+    {
+      "id": "concept-overview-07",
+      "file": "assets/concept-overview-07.png",
+      "sha256": "be376e0d990c758a1cf52b12b18c5342cf21d9b3c9fb9b581de8f76b4089dbae"
+    },
+    {
+      "id": "concept-overview-08",
+      "file": "assets/concept-overview-08.png",
+      "sha256": "8dc3b69717ff0a3cdb16cbb8d6957cfcce8bc52a7bd6ee9f3d0a9cee90ea38e6"
+    },
+    {
+      "id": "concept-overview-09",
+      "file": "assets/concept-overview-09.png",
+      "sha256": "d84421728f37fb5838c52860aa406a5be5ee769bad49b1f14d83dfa0277f7287"
+    },
+    {
+      "id": "concept-overview-10",
+      "file": "assets/concept-overview-10.png",
+      "sha256": "d2f0306e38143d2784c5d9df16f54e78e702d49c1958a1de424a7e3b815d79b8"
+    },
+    {
+      "id": "concept-overview-11",
+      "file": "assets/concept-overview-11.png",
+      "sha256": "695531f57bbcbcbe6b99fa64a4511edd6dd8e0a62028c506a53d0d6d9d25d4e2"
+    },
+    {
+      "id": "concept-overview-12",
+      "file": "assets/concept-overview-12.png",
+      "sha256": "03b63b930cc8bf5700d4bba6d0da11c022b2bb7a9ed8de7b132b85f7ad67bf3d"
+    },
+    {
+      "id": "concept-overview-13",
+      "file": "assets/concept-overview-13.png",
+      "sha256": "f5fee8c88a2d2f7b12fcde5091cfd04511e184ac07a30521c316a22071165659"
+    },
+    {
+      "id": "concept-overview-15",
+      "file": "assets/concept-overview-15.png",
+      "sha256": "f9b863ff94134fb07cb56eeea28603015129fc30e3b3fd877d62bff125b344b3"
+    },
+    {
+      "id": "concept-overview-16",
+      "file": "assets/concept-overview-16.png",
+      "sha256": "6c29314d582fe8331b6b351d31af1ac5a6c1b98302478eb2d4ede14b599a644c"
+    },
+    {
+      "id": "concept-overview-17",
+      "file": "assets/concept-overview-17.png",
+      "sha256": "4f64087d5d6c05f7d31b998f21ba4824e324e22ef7130eecb544c655ca9f14de"
+    },
+    {
+      "id": "concept-overview-18",
+      "file": "assets/concept-overview-18.png",
+      "sha256": "93fc131a57690cee641a7dacbf41db2be877c6a7e4bfdb1a22fb162b6019c1ef"
+    },
+    {
+      "id": "concept-overview-19",
+      "file": "assets/concept-overview-19.png",
+      "sha256": "42e7c5deab913045310787cac47e9abd72fc05a7a3b1ddb48f84ab703daa2e06"
+    },
+    {
+      "id": "concept-overview-20",
+      "file": "assets/concept-overview-20.png",
+      "sha256": "c1ea9b66260f31cee613907952ec77ea3e2b318d2a37d8b453143953eac4270a"
+    },
+    {
+      "id": "concept-overview-24",
+      "file": "assets/concept-overview-24.png",
+      "sha256": "15a41dc44876c7e61baca3f82401d50c5f74a5c1bac5a7f13b8bd360435db12d"
+    },
+    {
+      "id": "concept-overview-25",
+      "file": "assets/concept-overview-25.png",
+      "sha256": "f5f57b9bd994245dabeca3503c8810160120feda89afaae95d8bc129a87583c9"
+    },
+    {
+      "id": "concept-overview-26",
+      "file": "assets/concept-overview-26.png",
+      "sha256": "bd40a4953087f586b90808d00740845cd970f942692b0620383b3d7f7b5f8d49"
+    },
+    {
+      "id": "concept-overview-27",
+      "file": "assets/concept-overview-27.png",
+      "sha256": "4ba5e251947fb5d7b2ac2eb90a4a2f1cebda2db7f40ab20e7d6c8b25aceaf137"
+    },
+    {
+      "id": "concept-overview-28",
+      "file": "assets/concept-overview-28.png",
+      "sha256": "19e3406e000629603a794363be6967f6c5b30b1d2916ed954777cf4efc3cd95e"
+    },
+    {
+      "id": "concept-overview-29",
+      "file": "assets/concept-overview-29.png",
+      "sha256": "ca88b68b3c2a9bb80a45a031186fe904e474e81d2185034b6b90b73224db8bbf"
+    },
+    {
+      "id": "concept-overview-30",
+      "file": "assets/concept-overview-30.png",
+      "sha256": "6be3cc7f575181866a41a0cc00a98081d375bd40952897daaad96c7cbea0d353"
+    },
+    {
+      "id": "concept-overview-31",
+      "file": "assets/concept-overview-31.png",
+      "sha256": "362f93533a0677674f34aa74a70430a7fc99e36b8e897f76f948ee33a29cd503"
+    },
+    {
+      "id": "concept-overview-32",
+      "file": "assets/concept-overview-32.png",
+      "sha256": "537b1de6968c893ecdab96cdcee5f1e25f7dccf3d36f1e26b0e50c5a6d174287"
+    },
+    {
+      "id": "concept-overview-33",
+      "file": "assets/concept-overview-33.png",
+      "sha256": "4c7f51f00d646b2b17ffc5810e59d2eb3718d299ae01dd859a700c04feebe9b5"
+    },
+    {
+      "id": "concept-overview-34",
+      "file": "assets/concept-overview-34.png",
+      "sha256": "918ca3633eb3f309ba1e026d1cbb1603e41659e0b1b5ba69db8bf629dafbf33f"
+    },
+    {
+      "id": "concept-overview-35",
+      "file": "assets/concept-overview-35.png",
+      "sha256": "dcaec2791c31c6e94df8e3198c10f5773f7010737a738858bb5cb6fc3b4846f9"
+    },
+    {
+      "id": "concept-overview-40",
+      "file": "assets/concept-overview-40.png",
+      "sha256": "4602be6791b1e139cf67d6e9be0bfe164273486291ddeb1b8645d6ad4c180d3d"
+    },
+    {
+      "id": "concept-overview-41",
+      "file": "assets/concept-overview-41.png",
+      "sha256": "b79a7ce51347179d4d358c8a7357573435d8ef3d99ba97266f3e6d7947caeb10"
+    },
+    {
+      "id": "concept-overview-42",
+      "file": "assets/concept-overview-42.png",
+      "sha256": "5c89fe7637ee0e61a1ce65470f774425319206056481d709c577584cfbf583e3"
+    },
+    {
+      "id": "concept-overview-43",
+      "file": "assets/concept-overview-43.png",
+      "sha256": "e604a4273d4751352bd5dd1768ad6897a0e01d9a13120b10e36c0628f449d445"
+    },
+    {
+      "id": "concept-overview-44",
+      "file": "assets/concept-overview-44.png",
+      "sha256": "461bd98e17786baf5b73a3cb968eb2f7b4e397230fe60786564093e65451c36b"
+    },
+    {
+      "id": "concept-overview-45",
+      "file": "assets/concept-overview-45.png",
+      "sha256": "c911db85e7dca83066d850cea6cef0e6b60ad960e0141507f2c16ebd1b150aa6"
+    },
+    {
+      "id": "concept-overview-47",
+      "file": "assets/concept-overview-47.png",
+      "sha256": "38d131e3eac9ac6a2465255b7da2b53b762529046db44af04ec0064a164af7c6"
+    },
+    {
+      "id": "concept-overview-49",
+      "file": "assets/concept-overview-49.png",
+      "sha256": "dccf99a8841a7c40edc28882e598b73f61f9627b8db1894b8ca85f3307b17eb9"
+    },
+    {
+      "id": "concept-overview-50",
+      "file": "assets/concept-overview-50.png",
+      "sha256": "289775c22dfa1d6f0eb23c813514facdf71c12610c02e43fd43057bb510f9ed3"
+    },
+    {
+      "id": "concept-overview-51",
+      "file": "assets/concept-overview-51.png",
+      "sha256": "f5456147cf442de522297ec5c71b9a49d2cde375412673bc64a16a04769f872a"
+    },
+    {
+      "id": "concept-overview-53",
+      "file": "assets/concept-overview-53.png",
+      "sha256": "931ad31b05fc4e4b0f5d93e45ea3c5528130828b6961430ea7cc0a7f43bce487"
+    },
+    {
+      "id": "concept-overview-54",
+      "file": "assets/concept-overview-54.png",
+      "sha256": "b89e60e16024be5dbdef8c8e017162944ad4a39e5c4f33b7c88695c0c9e9e6a4"
+    },
+    {
+      "id": "concept-overview-55",
+      "file": "assets/concept-overview-55.png",
+      "sha256": "c0ee9b3a4a6846fbbabad4fd46b17afd0d6614ba3e6b3517097a35b1a7e561a3"
+    },
+    {
+      "id": "concept-overview-57",
+      "file": "assets/concept-overview-57.png",
+      "sha256": "bee88aeddcdc68b06ba699d004cb35ed7f8c5de6d166fe2e6008e1b0cfcdee93"
+    }
+  ]
+}

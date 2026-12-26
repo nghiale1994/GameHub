@@ -1,0 +1,473 @@
+{
+  "schemaVersion": 1,
+  "packId": "dotw-card-art-review",
+  "version": "0.1.0",
+  "approvalVersion": "r10-p3-source-review",
+  "assets": [
+    {
+      "id": "card-art-defender-p01-home",
+      "file": "assets/card-art-defender-p01-home.png",
+      "sha256": "9307f066cb5c7251d19de3023195f72cb0cbcc47bc89fe8d1a633cd132740d5c"
+    },
+    {
+      "id": "card-art-defender-p01-other",
+      "file": "assets/card-art-defender-p01-other.png",
+      "sha256": "dd6170d200dae2a64562a3d73a0df9f227ae797cc28662ac252b06fa92825fa9"
+    },
+    {
+      "id": "card-art-defender-p02-home",
+      "file": "assets/card-art-defender-p02-home.png",
+      "sha256": "8697fcf71330b6ad33459dbd8db9cc65f987c91047de70f13aac59af138abbef"
+    },
+    {
+      "id": "card-art-defender-p02-other",
+      "file": "assets/card-art-defender-p02-other.png",
+      "sha256": "70a861fc69f60291edb15d8f9c656f3a75241a61b9140fda1c65cf0aa3dce366"
+    },
+    {
+      "id": "card-art-defender-p03-home",
+      "file": "assets/card-art-defender-p03-home.png",
+      "sha256": "d9b86b0e4e1d963fdbcaba9189157e532045b685320314c9e9d42d537124d4dd"
+    },
+    {
+      "id": "card-art-defender-p03-other",
+      "file": "assets/card-art-defender-p03-other.png",
+      "sha256": "305cde055efb1e5cc56f058c1442057daa7f6f3d4f9242d3793e1adc83efba05"
+    },
+    {
+      "id": "card-art-defender-p04-home",
+      "file": "assets/card-art-defender-p04-home.png",
+      "sha256": "c82216a1e89b3920d4d0ff21d9e1bbbbc178627e1ea30c391b0ad4492fd017b3"
+    },
+    {
+      "id": "card-art-defender-p04-other",
+      "file": "assets/card-art-defender-p04-other.png",
+      "sha256": "ae1c941424a0c4edf1f7beadf18ea9919b3745dc6ae39135caf68514bac1ad1a"
+    },
+    {
+      "id": "card-art-defender-p05-home",
+      "file": "assets/card-art-defender-p05-home.png",
+      "sha256": "11186370ef3c3503d6224f172aa7cb72854a4b134b393813ba950fb78dec87a0"
+    },
+    {
+      "id": "card-art-defender-p05-other",
+      "file": "assets/card-art-defender-p05-other.png",
+      "sha256": "85fea9479430222185186663271ff6560703603e12fd5e2ba3fd7faa68f78931"
+    },
+    {
+      "id": "card-art-defender-p06-home",
+      "file": "assets/card-art-defender-p06-home.png",
+      "sha256": "70971978bc4b957a82f05b1f650404d66ef09cec165e5711592e43ba315c9833"
+    },
+    {
+      "id": "card-art-defender-p06-other",
+      "file": "assets/card-art-defender-p06-other.png",
+      "sha256": "7f04c5b93e85b87179dca0ef774ab41af44a82dda2452cfcecc44006669ea360"
+    },
+    {
+      "id": "card-art-defender-p07-home",
+      "file": "assets/card-art-defender-p07-home.png",
+      "sha256": "aeb68052a25c38f3d4416cb85e71d4e847b6d9b71403f511f92e227c12bef89e"
+    },
+    {
+      "id": "card-art-defender-p07-other",
+      "file": "assets/card-art-defender-p07-other.png",
+      "sha256": "d8f8554aec62b7a0b625966452414429386cf1cbda53bc1ce1bd9d2197ff3004"
+    },
+    {
+      "id": "card-art-defender-p08-home",
+      "file": "assets/card-art-defender-p08-home.png",
+      "sha256": "12efab12a8fd7f4f84ba32fc297a832d2252afcaf50cc85c917416ad80c7761e"
+    },
+    {
+      "id": "card-art-defender-p08-other",
+      "file": "assets/card-art-defender-p08-other.png",
+      "sha256": "a62bc634b467ba8c8bdb74dd8346d36b8bc18cd8bea1b2481279a0ecdb470151"
+    },
+    {
+      "id": "card-art-defender-p09-home",
+      "file": "assets/card-art-defender-p09-home.png",
+      "sha256": "696d6626ffc8b6d15924fad9beddf43b8737c5bba1da6a019cd733b65b3a4dad"
+    },
+    {
+      "id": "card-art-defender-p09-other",
+      "file": "assets/card-art-defender-p09-other.png",
+      "sha256": "b3a09fb19cadca2ab7457fbd79554f74aa95590f39c051a7d7d233a244d15aff"
+    },
+    {
+      "id": "card-art-defender-p10-home",
+      "file": "assets/card-art-defender-p10-home.png",
+      "sha256": "f6046f72473897c1f94a6abc6503d81711d49aaad99449b781efb766f06cb2b8"
+    },
+    {
+      "id": "card-art-defender-p10-other",
+      "file": "assets/card-art-defender-p10-other.png",
+      "sha256": "7e57c45780acfb3c991351999d369a43fa48f8fac8eedebca49cb878274d045e"
+    },
+    {
+      "id": "card-art-defender-p11-home",
+      "file": "assets/card-art-defender-p11-home.png",
+      "sha256": "87efcf1215a1122c2370eede225a49a578eeccfe594d3ea37c6fde91d41a373a"
+    },
+    {
+      "id": "card-art-defender-p11-other",
+      "file": "assets/card-art-defender-p11-other.png",
+      "sha256": "9b14bc67e499f4d82236ed521b92e1305a31ab10142cb0ef60dcf5bceefc00ce"
+    },
+    {
+      "id": "card-art-defender-p12-home",
+      "file": "assets/card-art-defender-p12-home.png",
+      "sha256": "e61d24731035998f55e279f793c07398f8f26ca361b588e591f7a9abc905303d"
+    },
+    {
+      "id": "card-art-defender-p12-other",
+      "file": "assets/card-art-defender-p12-other.png",
+      "sha256": "8cc62f0c261a1de1e524f35889a91f0276ab7257bb05dee3902911a4de53082e"
+    },
+    {
+      "id": "card-art-defender-p13-home",
+      "file": "assets/card-art-defender-p13-home.png",
+      "sha256": "47e425f248170375aad53ffc2720fac264c94e35fb8ad3630c0028502cb0cdff"
+    },
+    {
+      "id": "card-art-defender-p13-other",
+      "file": "assets/card-art-defender-p13-other.png",
+      "sha256": "bbdfe593f8db1aab8ddeeb6fa7581893d92ee2d7e2f0eb82947e39d73bb389a5"
+    },
+    {
+      "id": "card-art-defender-p14-home",
+      "file": "assets/card-art-defender-p14-home.png",
+      "sha256": "a6a4842d0c35dd4a3ed0bd278d296f43abf1d5ce4ec3dbd8d907eb186cb35916"
+    },
+    {
+      "id": "card-art-defender-p14-other",
+      "file": "assets/card-art-defender-p14-other.png",
+      "sha256": "c3161eff87546c8c669524227d5a2c1355ca0cdaa3add52d863093fd28dd88a7"
+    },
+    {
+      "id": "card-art-defender-p15-home",
+      "file": "assets/card-art-defender-p15-home.png",
+      "sha256": "018fa60666ab73fbad799e1d29c6f4c488fc64d087f119b6c0503484ad6a393d"
+    },
+    {
+      "id": "card-art-defender-p15-other",
+      "file": "assets/card-art-defender-p15-other.png",
+      "sha256": "8baead69b726e0433409117eaf04a987ecb91ccbc8666d80e5dc6fd8d7209df7"
+    },
+    {
+      "id": "card-art-defender-p16-home",
+      "file": "assets/card-art-defender-p16-home.png",
+      "sha256": "2e2d3bfe579536bb02b03e3af1c479ea5588a4c9901285156f27a706107b53a9"
+    },
+    {
+      "id": "card-art-defender-p16-other",
+      "file": "assets/card-art-defender-p16-other.png",
+      "sha256": "f957472ab80bd1fe74c7c99698e494f4d1d99bb3543889f57b1276526bbf183b"
+    },
+    {
+      "id": "card-art-defender-p17-home",
+      "file": "assets/card-art-defender-p17-home.png",
+      "sha256": "97ce82cebcf56041fae237b5b40589b534531dca195de060adffe02002bc521e"
+    },
+    {
+      "id": "card-art-defender-p17-other",
+      "file": "assets/card-art-defender-p17-other.png",
+      "sha256": "59f5a0a1e6671890f8e5f7591ea1f25b18dee41025efa34c1b6c50d96531bc3a"
+    },
+    {
+      "id": "card-art-defender-p18-home",
+      "file": "assets/card-art-defender-p18-home.png",
+      "sha256": "c48cb0cd583e183b2ea83efa9653c0a1684327f7e90d8702fd54a4bdf4c75f16"
+    },
+    {
+      "id": "card-art-defender-p18-other",
+      "file": "assets/card-art-defender-p18-other.png",
+      "sha256": "51d81b2a4a9ee0f7b739cc42866446d51270bf3dba0e106b1c0eb96abe9c0d56"
+    },
+    {
+      "id": "card-art-defender-p19-home",
+      "file": "assets/card-art-defender-p19-home.png",
+      "sha256": "08fb231da4d74486b9644ba47513815a93ccc23546ed256bf02396b039c9402c"
+    },
+    {
+      "id": "card-art-defender-p19-other",
+      "file": "assets/card-art-defender-p19-other.png",
+      "sha256": "7830de40cf7bb4b38112418a92c57f898f03239b6d0819aca8987d99cb7862a8"
+    },
+    {
+      "id": "card-art-defender-p20-home",
+      "file": "assets/card-art-defender-p20-home.png",
+      "sha256": "f839686eb8c37915d3e717506cce6bbc1998d63ba43566c54f74aeb831dacd9c"
+    },
+    {
+      "id": "card-art-defender-p20-other",
+      "file": "assets/card-art-defender-p20-other.png",
+      "sha256": "416129ce7623e554608c5337bbd98639b20e514c944e7a3b6902f7f1ab1417db"
+    },
+    {
+      "id": "card-art-defender-p21-home",
+      "file": "assets/card-art-defender-p21-home.png",
+      "sha256": "4e0c05c3e3fe2c40c38085bce611a284e452db42133b429ce6a0bb2775962fb9"
+    },
+    {
+      "id": "card-art-defender-p21-other",
+      "file": "assets/card-art-defender-p21-other.png",
+      "sha256": "9eda35b80129b331100d4fe008817d2ec52f534193d7b6c11eb4a773398203d8"
+    },
+    {
+      "id": "card-art-defender-p22-home",
+      "file": "assets/card-art-defender-p22-home.png",
+      "sha256": "fcbd3cd0496bd766c9827c95c9e234bd9103d4014d8d3e529ccc890892fd2cbd"
+    },
+    {
+      "id": "card-art-defender-p22-other",
+      "file": "assets/card-art-defender-p22-other.png",
+      "sha256": "2ec478edb4c340c760bef5b6573f2f998ad4567e92ccd976d2c2bedc68ae0849"
+    },
+    {
+      "id": "card-art-defender-p23-home",
+      "file": "assets/card-art-defender-p23-home.png",
+      "sha256": "952cca35106fb9c35220098814151b3ac26b7e2e68ffdbd399e12b6fcd3aa1f3"
+    },
+    {
+      "id": "card-art-defender-p23-other",
+      "file": "assets/card-art-defender-p23-other.png",
+      "sha256": "aa256b24116be734904ef01d9f14a7a795700bc35b2128ad4eea0138cb025d84"
+    },
+    {
+      "id": "card-art-defender-p24-home",
+      "file": "assets/card-art-defender-p24-home.png",
+      "sha256": "a00ce7a586bb4300eac44b73580ea772f079b3c622209bbfad4ae9561dcc8e8f"
+    },
+    {
+      "id": "card-art-defender-p24-other",
+      "file": "assets/card-art-defender-p24-other.png",
+      "sha256": "887e99e9dc141e63fb6044ba7c7e36653205d3f632614a87dfbc4daf12aca509"
+    },
+    {
+      "id": "card-art-defender-p25-home",
+      "file": "assets/card-art-defender-p25-home.png",
+      "sha256": "6316d5b29e88f334cf3a52e4a6dcc4fe36aa1a85309b1422643c9fdc56897046"
+    },
+    {
+      "id": "card-art-defender-p25-other",
+      "file": "assets/card-art-defender-p25-other.png",
+      "sha256": "0d0dbd7a55bf8c24a387fd90cd1f47cf0eba5e436ca904f114677d1bf456c163"
+    },
+    {
+      "id": "card-art-defender-p26-home",
+      "file": "assets/card-art-defender-p26-home.png",
+      "sha256": "88caf7e30645f95dce7ae90a679dabcae9f771c08aace5f909575ec387ff37c5"
+    },
+    {
+      "id": "card-art-defender-p26-other",
+      "file": "assets/card-art-defender-p26-other.png",
+      "sha256": "4529c69c635101638226d1999cc7fa4869b9d1ed11307e374619a76c4c95713a"
+    },
+    {
+      "id": "card-art-defender-p27-home",
+      "file": "assets/card-art-defender-p27-home.png",
+      "sha256": "4045ec2510597e5d2692911fc321380afcba2e72b43d007f229ca6301706710e"
+    },
+    {
+      "id": "card-art-defender-p27-other",
+      "file": "assets/card-art-defender-p27-other.png",
+      "sha256": "45ff88e4deaf61391a5469db1718373627006687e5a801621880c69ca0c6c76b"
+    },
+    {
+      "id": "card-art-defender-p28-home",
+      "file": "assets/card-art-defender-p28-home.png",
+      "sha256": "12ffe3b23abc8701d398bb94dc707579762ad71a802968ffb1a635d052c38838"
+    },
+    {
+      "id": "card-art-defender-p28-other",
+      "file": "assets/card-art-defender-p28-other.png",
+      "sha256": "e439aba846755ed5efaf2207eff2b58337a348e8bf76604f0da1bee8b4bff892"
+    },
+    {
+      "id": "card-art-defender-p29-home",
+      "file": "assets/card-art-defender-p29-home.png",
+      "sha256": "0b2afc1e8b6b96baa441c4b14172c45540135f9ba02c6f9e6ec10e178c62f89e"
+    },
+    {
+      "id": "card-art-defender-p29-other",
+      "file": "assets/card-art-defender-p29-other.png",
+      "sha256": "c9c7d676d094e9a80d87f62760ad53091f7372365aab2d40146a25c520f92a3c"
+    },
+    {
+      "id": "card-art-defender-p30-home",
+      "file": "assets/card-art-defender-p30-home.png",
+      "sha256": "104ce5230ddcb93264b7dd50a4bcce1fe107b59ce272cb04298b8c4a1bc04771"
+    },
+    {
+      "id": "card-art-defender-p30-other",
+      "file": "assets/card-art-defender-p30-other.png",
+      "sha256": "89596e17d1bb32c815ef5255023ce59725db4ca4cbc7c7496f0380c9eae901ce"
+    },
+    {
+      "id": "card-art-defender-p31-home",
+      "file": "assets/card-art-defender-p31-home.png",
+      "sha256": "0a02ca1d5164d0d76024864c088bcb51f07a9ecc14441afb44eb40147aae986d"
+    },
+    {
+      "id": "card-art-defender-p31-other",
+      "file": "assets/card-art-defender-p31-other.png",
+      "sha256": "5ebc6d0019c59d548a63c06ebef8fd55cf926d4514fa67510d341cd7d7e73703"
+    },
+    {
+      "id": "card-art-defender-p32-home",
+      "file": "assets/card-art-defender-p32-home.png",
+      "sha256": "501cbada94a2c659cdce4ebd0af2a9ae303e88ae6866423e09d05977fbc5ea95"
+    },
+    {
+      "id": "card-art-defender-p32-other",
+      "file": "assets/card-art-defender-p32-other.png",
+      "sha256": "e650b715894a9d8a195dca061e3d51a2f4e2f39744f8d5a158f6af0815ddbdb3"
+    },
+    {
+      "id": "card-art-defender-p33-home",
+      "file": "assets/card-art-defender-p33-home.png",
+      "sha256": "8fe8a7a22ffaa6e64cd83a99ab2c72bf9f673f7957f62d11991f6c47803848cb"
+    },
+    {
+      "id": "card-art-defender-p33-other",
+      "file": "assets/card-art-defender-p33-other.png",
+      "sha256": "7847ca3aa8277fea08a86489ef72bc03ef98d940ea9c948a63e290a807cd2974"
+    },
+    {
+      "id": "card-art-defender-p34-home",
+      "file": "assets/card-art-defender-p34-home.png",
+      "sha256": "a56bcbf30693a708f92f321115d1bb3214f8b67a949b91a73b68b59331bac1ba"
+    },
+    {
+      "id": "card-art-defender-p34-other",
+      "file": "assets/card-art-defender-p34-other.png",
+      "sha256": "9282881187be850f5922363cd88010f680513020690881c397a4fc93dc767bba"
+    },
+    {
+      "id": "card-art-defender-p35-home",
+      "file": "assets/card-art-defender-p35-home.png",
+      "sha256": "eec5d926bdb229c7d9d3837da2811fc806a7a4f9b6c5a92725732778621e28ca"
+    },
+    {
+      "id": "card-art-defender-p35-other",
+      "file": "assets/card-art-defender-p35-other.png",
+      "sha256": "f3aaad2f9fb4a50e9e3709b2a908da4dcdb13d17d39811434ac74f183962dea2"
+    },
+    {
+      "id": "card-art-defender-p36-home",
+      "file": "assets/card-art-defender-p36-home.png",
+      "sha256": "5030f22ef61317949512eab9374e9396c7e5ecba132dac10ca79918d0ee4c421"
+    },
+    {
+      "id": "card-art-defender-p36-other",
+      "file": "assets/card-art-defender-p36-other.png",
+      "sha256": "7ac89e26cdcc3ccb0913ddaffbeaa1067860dc5067fdc349f610f8c9ee5e8ec9"
+    },
+    {
+      "id": "card-machine-reboot",
+      "file": "assets/card-machine-reboot.png",
+      "sha256": "c3523ad5561a34eb15bbd2bae2855abeb95c90a498859fbf723a1c4e9f1607b6"
+    },
+    {
+      "id": "card-machine-pollution",
+      "file": "assets/card-machine-pollution.png",
+      "sha256": "a88c3a6602d6ac60ece097589c6a7b96983580ab69a736d503b6885d108a87ba"
+    },
+    {
+      "id": "card-machine-mechs",
+      "file": "assets/card-machine-mechs.png",
+      "sha256": "adeb349ab87227e8cafaf6e1b0c5ebae7dbd902b55685b2dc2d46d84731adb1a"
+    },
+    {
+      "id": "card-machine-construction",
+      "file": "assets/card-machine-construction.png",
+      "sha256": "bc60389be9f22e7b3420e04d29cf4eca9ce8dc56201ea2617e307b9f6fd3f72e"
+    },
+    {
+      "id": "card-factory-armory",
+      "file": "assets/card-factory-armory.png",
+      "sha256": "c188e1cfd7df407fcc21e2297c802c4b3ba6b129f81dc2ccd76f36278afde78d"
+    },
+    {
+      "id": "card-factory-engine-depot",
+      "file": "assets/card-factory-engine-depot.png",
+      "sha256": "b89323ac86ba9f47dd778a1b8e1bd214787bb67fa675fd07fe58ab49669ae543"
+    },
+    {
+      "id": "card-factory-chemical-plant",
+      "file": "assets/card-factory-chemical-plant.png",
+      "sha256": "92be77de993e41b8ad96cd7b562cac7424095306470d2f14447c9a7cd8c32061"
+    },
+    {
+      "id": "card-factory-surveillance-outpost",
+      "file": "assets/card-factory-surveillance-outpost.png",
+      "sha256": "aa3aed18e856037724a216748b8a304cb3cf20101a18ef002312e315b2ac0903"
+    },
+    {
+      "id": "status-active-run",
+      "file": "assets/status-active-run.png",
+      "sha256": "6bb5a9485680a46abbef4b13c6b007301c18aad8b165e75bee9f352af888aee6"
+    },
+    {
+      "id": "portrait-toad",
+      "file": "assets/portrait-toad.png",
+      "sha256": "2c09b5b479679215a9a9da90f38b8ea44f5f065d3ec25482da58b18d679a8fb9"
+    },
+    {
+      "id": "portrait-hare",
+      "file": "assets/portrait-hare.png",
+      "sha256": "934bec64ed2ad7d9e77d50f0f60fd4732a6ef7d8f3f343f27acec2dbf9de8a21"
+    },
+    {
+      "id": "portrait-woodpecker",
+      "file": "assets/portrait-woodpecker.png",
+      "sha256": "076c90445d217b39805d5586770f8abf75f5a01c245b31b93d712df9cea5d942"
+    },
+    {
+      "id": "portrait-lynx",
+      "file": "assets/portrait-lynx.png",
+      "sha256": "5ffbdaffbe7dd8585058ee1576fafee674ca2fe42dd7894056e272cc7ef12a35"
+    },
+    {
+      "id": "portrait-hedgehog",
+      "file": "assets/portrait-hedgehog.png",
+      "sha256": "3491b3983db59b01f2ef436b6e8a634a8266eb4f4a5f67957f2dde50367b9add"
+    },
+    {
+      "id": "portrait-llama",
+      "file": "assets/portrait-llama.png",
+      "sha256": "b17831c5da78a1e3e7f26150eaf93f4a6b7e2b462d2c5160974bd3b19fceb991"
+    },
+    {
+      "id": "portrait-raven",
+      "file": "assets/portrait-raven.png",
+      "sha256": "5168106d77ea68877e3c8a3e16d32eb76c57e6ef4c890a7293b464fe6a0dd015"
+    },
+    {
+      "id": "portrait-marten",
+      "file": "assets/portrait-marten.png",
+      "sha256": "7f721c53c85fe66122a8c94e5533651a459bd035be2615180addeeb42e245a44"
+    },
+    {
+      "id": "critter-dragonfly",
+      "file": "assets/critter-dragonfly.png",
+      "sha256": "31e3e90114298de556e330829fb730f62090d31a3442f9c841807c5f93274393"
+    },
+    {
+      "id": "critter-bee",
+      "file": "assets/critter-bee.png",
+      "sha256": "c8ab5e56422d528e70463cc94aa85fb8fcc507a542e70ca237b3c6350398d6de"
+    },
+    {
+      "id": "critter-ant",
+      "file": "assets/critter-ant.png",
+      "sha256": "39fc82998c483a29474a925fd5e7e36d459399b9acf592e3c693481a5d9e9d46"
+    },
+    {
+      "id": "critter-beetle",
+      "file": "assets/critter-beetle.png",
+      "sha256": "cf92910c767e33e284c777f2511446899e621f599c0f04bdf6bad2d24a98ff37"
+    }
+  ]
+}

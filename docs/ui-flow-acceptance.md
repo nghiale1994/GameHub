@@ -1,0 +1,267 @@
+# UI flow acceptance protocol — mandatory from UI-03 onward
+
+This is a product-wide process for UI-01…UI-08 and future flows (new factions, leaders, cards, abilities and games). A later user decision overrides earlier visual decisions; never infer gameplay changes from visuals. For DOTW, consult the workspace design handoff/approval registry when available. Standalone product consumers must not import historical previews or guess missing requirements.
+
+## Required sequence (per flow, not an upfront whole-project audit)
+
+1. **Scope:** name flow, exact entry/exit, viewer/actor, every visible state (including wait, empty, remote update, blocked, animation, error/reconnect where applicable), dependencies and previously accepted behavior. Confirm rules/digital decisions and G01–G13 scope. Record latest source/revision and conflicts.
+2. **Approval and asset matrix BEFORE implementation:** for each UI component/state list approval source/date/revision, intended visual or wording, expected stable asset ID/master SHA-256, release pack SHA-256/actual file hash, runtime mapping, and status (`MATCH`, `MISMATCH`, `MISSING`, `UNAPPROVED`, `N/A`). Compare the actual rendered image/consumer location, not just filename. Reuse exact approved master; do not create substitutes. Latest feedback wins; don't ask again about already-approved design. New/modified artwork must be shown in chat and explicitly accepted before treating as LOCKED; no silent master updates.
+3. **UX & ASCII gate:** for unclear/new/conflicting decisions, show ASCII for each affected player state, include what is visible and hidden, enabled/disabled actions, conditions, consequences, undo/random boundary and automatic animation if applicable. Identify decisions needed vs already approved; ask user to select before implementing unclear behavior. For previously approved states summarize ASCII/expected visual without demanding reapproval. Responsive technical adaptations are candidates until reviewed; do not mark as locked.
+4. **Implement in product:** bind the actual game/view projection, actual assets and authoritative legal actions. Do not import review HTML/JS or add release-only fake scenarios. Visual-only test fixtures must be explicitly marked. Preserve game rule, privacy and room/engine contract. New gameplay rule requires distinct approval.
+5. **Test and record evidence:** asset ID/hash and render mapping; functional DOM and authority tests; G01–G13 relevant regression; actual browser multi-clients and state screenshots (1440×900, 1920×1080, narrow/mobile, relevant touch), long guide and rare dense states, visual assets, clipping, focus/accessibility, animation. Report exact PASS/FAIL/NOT_RUN/BLOCKED with commands and evidence. A DOM or source test is not a browser screenshot. Never claim visual approval from unit tests.
+6. **Review and close:** provide actual visual review/screenshot, summarize deviations/new decisions; ask user for approval where unresolved. Fix within the flow. Status `IMPLEMENTATION_CANDIDATE` until user visual acceptance and required gates, or explicit user deferral naming remaining criteria. Update requirements, decisions, tests, changelog, workspace progress/handoff; do not proceed to next flow merely because code builds. No publish/commit/version changes without scope/permission.
+
+## Evidence form per flow (required)
+
+| Item | Record |
+|---|---|
+| UI ID, player entry/exit and state matrix | Every actor/viewer, stage and transition |
+| Decisions | approved source, superseded source, pending ASCII decision |
+| Asset mapping | stable ID, master/pack/file hash, runtime state, match status |
+| Source | files changed and prior behavior kept; no preview import |
+| Test | exact commands/count/status plus required browser/viewport captures |
+| Acceptance | candidate/approved/deferred, explicit user decision, unresolved issues |
+
+UI-03 evidence: workspace `docs/design/P2_UI03_BOARD_RENDERER_20261225.md`. Release asset-pack 63/63 exact; production DOM 12/12 PASS and local build 85 files; actual visual and full regression not yet verified. UI-04 starts only after UI-03 gate or explicit user deferral.
+
+## UI-03 feedback correction — strengthen actual-render gate (2026-12-25)
+
+Asset pack verification alone never proves an asset is actually used correctly. For each visible consumer (including setup deck preview, initial camp roster, and public/private deck views), assert applicable stable ID, label/value, expected asset use and visible state; inspect actual browser asset load (`complete`/`naturalWidth`) and screenshot. Check approved UI by measured browser geometry, not just CSS declarations: map left of guide left of faction roster; map width largest, aspect ratio intact, header-to-bottom fit; verify dim terrain/pick highlighting and restoration after choosing/waiting. DOM-only tests do not measure CSS cascade or visual geometry; record NOT_RUN if unavailable. If an existing modal appears in the flow, required artwork applies in that flow regardless of later UI milestone. Do not postpone already-visible card art. Card composition should not use outdated face-text PNG when current approved wording differs: use exact mapped portrait and current structured text; mark unapproved visual candidate distinctly. [UI-03 feedback evidence](../../docs/design/P2_UI03_PLAYER_FEEDBACK_CORRECTION_20261225.md).
+
+## UI-03 horizontal HUD correction — 2026-12-25
+User confirmed horizontal, full faction cards and counters anchored to the true fitted board corners. Implemented in actual release; no changes to authority/assets/room flow or version. 12/12 targeted DOM and 158-file build PASS; real browser geometry and full regression remain pending. See workspace docs/design/P2_UI03_HORIZONTAL_FACTIONS_AND_MAP_CORNERS_20261225.md.
+
+## UI-03/04 inline guidance and room header (2026-12-25)
+User decision: mounted room chrome in GameHub header, no duplicate right nav; DOTW two-column board/roster, phase and short instructions in one header, selection confirm centrally; own hand counter only for sealed card selection, public status not identity. Other offers on Organizer/map/faction and no change to authority/transport. 17/17 focused DOM/action-session PASS; 158-file build PASS; browser/full regression/visual acceptance pending. See workspace docs/design/P2_UI03_INLINE_GUIDANCE_AND_HEADER_20261225.md.
+
+### 25/12/2026 — UI-04 shared defender library / top-anchored dialog
+Latest user decision supersedes auto-closing on draft. Use the existing faction library with its normal tabs and faces; own legal hand cards alone have a Choose button during private collection. Choosing only updates local draft/selection marker, retains modal/tab/scroll and never sends a command; close manually and confirm in the inline guide. Opponent and other tabs remain read-only; remote commits preserve valid draft and public status only. DOTW dialogs anchor at a fixed top offset, header stays visible, content scrolls. Responsive 3/2/1 card columns are a candidate. 17/17 targeted actual-engine DOM/action-session tests PASS, 158-file build PASS; real-browser visual and full regression NOT_RUN. No asset/rule/transport/release changes. See workspace docs/design/P2_UI04_SHARED_HAND_MODAL_20261225.md.
+### 25/12/2026 — UI-03 compact horizontal faction cards
+User requested larger faction flags and reduced whitespace. Dedicated flag style with existing approved assets, beside organizer portrait; existing status uses empty ability slot if no revealed/ongoing card; otherwise maintains heading and skill display. Four counters span full card width, gaps tightened, all metrics/items/active/goal/privacy and actions preserved. 17/17 focused DOTW DOM/action-session tests PASS; 158-file build PASS; browser visual/full regression NOT_RUN. No rule, artwork, transport or version change. See workspace docs/design/P2_UI03_COMPACT_FACTION_CARDS_20261225.md.
+### 25/12/2026 — UI-03 counter and edge art refinement
+Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Pollution and one content-fitting icon+number token for ≥4, core one Mech as approved. Wall/breach constrained to exact side-length marker box; engine and gate scaled to compensate approved sprite transparent padding; fixed native-up Engine heading conversion and inward gate rotation independent of endpoint order. No PNG/game rules/authority changes. 17/17 focused DOTW DOM/session PASS incl both resources and six gate directions/reversed endpoints; 158-file build PASS. Actual browser dimensions, visual and full regression NOT_RUN. See workspace docs/design/P2_UI03_BOARD_COUNTER_EDGE_REFINEMENT_20261225.md.
+
+### 25/12/2026 — UI-03/05 khung hướng dẫn cố định, chọn trong khung, badge giữa hình
+
+**USER_DECISION / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Theo ảnh và yêu cầu mới nhất: khung hướng dẫn cao cố định (81.6px desktop, 156px ≤900px), diễn biến một dòng, nội dung dài cuộn bên trong nên không đẩy bàn cờ; mọi phương án, hành động và phiếu người đi đầu chọn ngay trong khung (**thay thế** nút trên thẻ phe và menu ảnh Thủ lĩnh trước đây; ô/quân vẫn chọn trên bàn, lá vẫn chọn trong Tay bài); kết quả ván hiện trong khung; bỏ thanh cuộn trang thừa 4px; badge Đang hoạt động ở giữa hình Thủ vệ. Không đổi luật, asset, API, phiên bản; chỉ sửa nhãn thành "Kết thúc hành động" (cần restart server). Trình duyệt thật 2 client: 2199 mẫu đo cùng kích thước. 17/17 focused PASS, build 158 file PASS; full 275: 256 PASS / 19 FAIL trong setup-builder có từ trước (fixture đặt Trại tuần tự cũ), chưa sửa. Xem [chi tiết](../../docs/design/P2_UI03_FIXED_GUIDE_AND_IN_GUIDE_CHOICES_20261225.md).
+
+### 25/12/2026 — UI-03 trạng thái trên thẻ phe là badge có nền màu
+
+**USER_DECISION / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Mọi trạng thái trên thẻ phe thành badge có nền: vàng đậm = Đến lượt (đè mép dưới ảnh Thủ lĩnh, không còn làm thẻ cao thêm); xanh dương = Đang xử lý; xanh lá = đã xong/đã chốt/đã bỏ phiếu; vàng nhạt = người chơi còn phải chọn; xanh xám = Chờ xử lý; xám = Bỏ qua/Không còn lượt. Màu đi theo dữ liệu tone, luôn kèm chữ; bảng màu là đề xuất, chờ user duyệt. Nhãn bỏ phiếu rút thành "Chưa bỏ phiếu"; sửa mã SETUP_CAMP_CONFIRMED lộ ra thành "Đã chốt trại khởi đầu". Không đổi luật, asset, API, phiên bản. Trình duyệt thật 2 client đã thấy các badge trại, chọn Thủ vệ, chờ/đang xử lý/đã xong, đến lượt; Bỏ qua và Không còn lượt chưa gặp khi chơi thử. 390px: thẻ của mình có thể cao thêm một dòng khi Đang xử lý. Focused 17/17 PASS, site 3/3 PASS, build 158 file PASS; full trước ba chỉnh nhỏ cuối: vẫn 19 lỗi setup-builder có từ trước. Xem [chi tiết](../../docs/design/P2_UI03_FACTION_STATUS_BADGES_20261225.md).
+
+### 25/12/2026 — UI-03 cỡ trại The Order, Engine theo V07, đề xuất lối vào Lõi
+
+**IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING; lối vào Lõi: PROPOSAL_PENDING_USER_CHOICE.** User báo trại The Order nhỏ, Engine khác bản V đã duyệt, và xin đề xuất hình lối vào Lõi. (1) Trại cam chỉ chiếm 47% khung ảnh, ba phe kia khoảng 80%: phóng hiển thị ×1.702 như bản R15.2 camp-size đã làm, mọi nơi dùng camp-orange. (2) Engine: đúng master LOCKED nhưng game thiếu cách hiển thị V07 đã chốt; nay thu hẹp còn 0.4 × 1.012 cạnh, che dấu vàng ở mũi, xoay theo hướng tiến; **thay thế** cỡ 1.18 cạnh trước đó. (3) Lối vào Lõi: ba phương án A/B/C, đề xuất A (ảnh đã khóa, thu trọn trong Lõi), chưa sửa vào game. Không sửa PNG, luật, API, phiên bản. Đã xem trong ván thật 2 client; 20/20 test tập trung + site PASS, build 158 file PASS; full regression không chạy lại (chỉ đổi CSS). Hồ sơ: workspace `asset-library/v009/revisions/core-entry-proposal-r1/`.
+
+### 25/12/2026 — UI-03 lối vào Lõi phương án A
+
+**USER_DECISION (chọn A) / IMPLEMENTED_CANDIDATE.** Ảnh core-gate đã khóa nằm trọn trong Lõi, miệng đúng cạnh thật, đầu trong chạm mắt; **thay thế** cách đặt tâm giữa cạnh cỡ 1.04. Hướng Tây dời dấu cơ giáp của Lõi sang phải; hướng Đông Nam dời lò nung sang trái khi nó đứng một mình. Vị trí dời chỉ là hiển thị, không đổi luật, PNG, API, phiên bản. Trình duyệt thật: một hướng trong ván thật và đủ sáu hướng dựng lại từ bàn thật, không che ô kế bên, không trùng dấu. Test sáu hướng × hai thứ tự đầu mút PASS; build 158 file PASS; toàn bộ test chỉ còn 19 lỗi setup-builder có từ trước. Hồ sơ: workspace `asset-library/v009/revisions/core-entry-proposal-r1/`.
+
+### 25/12/2026 — UI-03 bộ đếm góc, hình lá Máy, tab, Thủ vệ bấm được
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Bộ đếm phủ bốn góc trống theo mép bàn; lá Máy/Nhà máy dùng 8 tranh R2 USER_APPROVED đúng byte (gói tranh 72 thành 80); tab phe có trạng thái đang mở; dòng Thủ vệ đang hoạt động bấm mở Tay bài (người khác: Đang hoạt động). Rà điện thoại nằm ngang 844×390: chữ đạt tối thiểu, bố cục và vùng chạm chưa đạt, chưa sửa. Bấm Thủ lĩnh không mở menu là hệ quả quyết định chọn trong khung hướng dẫn, không phải lỗi. Không đổi luật, API, phiên bản. Số dài nhất không chạm ô ở 1920×1080, 1310×910, 1280×600, 1024×768, 768×1024; hai dải nhỏ ổn ở 375×812 và 844×390. Ván thật 2 client đã xem thư viện, tab, modal và lá Xây dựng đang xử lý. Test: 114/114 ngoài setup-builder PASS; setup-builder 142 PASS, 19 lỗi có từ trước y hệt; build 166 file PASS. Hồ sơ: workspace `docs/design/P2_UI03_CORNER_HUD_MACHINE_ART_MOBILE_REVIEW_20261225.md`.
+
+### 25/12/2026 — UI-03 chú thích bốn góc, icon tab, icon Khi lật
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING; icon Khi lật: PROPOSAL_PENDING_USER_CHOICE.** Bấm mỗi góc bản đồ mở modal neo trên, mỗi dòng có icon, tên, ghi chú và số đếm, câu chữ đối chiếu luật đang chạy; vùng bấm theo đúng viền khung, không chiếm ô nào (222 điểm kiểm trên 37 ô). Tab bài của Thủ vệ và Máy có icon chồng bài; "Đang hoạt động" dùng icon người chạy mới status-active-run (CANDIDATE_REVIEW), cả trên thẻ phe. Icon Khi lật: ba đề xuất A/B/C, đề xuất A, chưa thay con mắt đã LOCKED. Gói tranh 81 file. Máy chủ 4173 đã khởi động lại theo yêu cầu user, 8 tranh Máy và icon mới tải đúng hash. Không đổi luật, API, phiên bản. Test: 114/114 ngoài setup-builder PASS; setup-builder 142 PASS, 19 lỗi có từ trước y hệt; build 167 file PASS; đã xem ván thật ở 1310×910 và 375×812.
+
+### 25/12/2026 — UI-03 icon Khi lật, cờ phe, cờ đi đầu và cờ về đích
+
+**USER_DECISION / IMPLEMENTED_CANDIDATE.** (1) Icon Khi lật = quyển tập mở, thay con mắt; ability-reveal LOCKED theo PNG mới, registry vẫn 63 master, bản cũ được giữ. (2) Cờ phe ở góc trái trên mỗi thẻ; ngay dưới là một ô dùng chung cho cờ người đi đầu và cờ về đích, luôn chừa chỗ nên thẻ không đổi cỡ. Phe đã vào Lõi hiện cờ về đích; nếu phe đó đang đi đầu thì cờ đi đầu sang phe kế tiếp theo thứ tự lượt chưa vào Lõi. Luật đang chạy đã chuyển như vậy từ trước, lượt này chỉ thêm hiển thị; cờ đi đầu ẩn đến khi bỏ phiếu xong. Không đổi luật, API, phiên bản. Test: 114/114 ngoài setup-builder PASS (có ca vào Lõi thật và chuyển cờ); setup-builder 142 PASS, 19 lỗi cũ y hệt; build 167 file, resolver 63 hash PASS. Trình duyệt: cờ đi đầu trong ván thật ở 1310×910; cờ về đích xem bằng cách thay hình tại chỗ ở 1310×910 và 375×812, chưa chơi tới Lõi trên trình duyệt.
+
+### 25/12/2026 — UI-05 menu hành động trên bản đồ và đối chiếu luật (CURRENT)
+
+**USER_DECISION / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Bấm icon phe mình trên bản đồ (hoặc ô đang đứng) mở menu 10 hành động và vật phẩm; **thay thế** danh sách hành động trong khung hướng dẫn và ghi chú "không mở menu là đúng" trước đó. Sửa thêm: ủng hộ hiện mức cần cho trại kế tiếp, dòng diễn biến có dấu. Đã đối chiếu PDF và luật digital, gộp 12 mục còn sai/thiếu (A1–D2) vào lộ trình; authority CHƯA sửa. Kiểm: 115/115 PASS ngoài setup-builder, setup-builder 19 lỗi cũ không đổi, build 167, trình duyệt desktop và điện thoại dọc. 4173 không khởi động lại. Tiếp theo: A1–A3 cần user đồng ý khởi động lại 4173 (mất phòng). Chi tiết: workspace docs/design/P2_RULES_AUDIT_AND_MAP_ACTION_MENU_20261225.md
+
+### 25/12/2026 — UI-05 sửa A1–A3 trong authority, khởi động lại 4173 (CURRENT)
+
+**USER_APPROVED (sửa và khởi động lại) / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** A1: Xâm nhập Lõi cần bấm Chốt lựa chọn, báo trước là kết thúc lượt và không thể quay lại. A2: phần thưởng phục hồi dùng tên vật phẩm. A3: nhãn không dấu đã có dấu; tường gọi theo hướng so với Thủ lĩnh; Đạn phá tường và Thư viện lưu động chọn thẳng tường/trại trên bản đồ thay danh sách mã. Kiểm: 117/117 PASS ngoài setup-builder, setup-builder 142 PASS và 19 lỗi cũ không đổi, build 167. 4173 đã khởi động lại với luật mới, mọi phòng cũ mất; còn một phòng thử của agent. Chưa thấy trên trình duyệt: bước chốt Xâm nhập Lõi và lượt dùng thật hai kỹ năng trên (mới qua bài kiểm thử; viền sáng tường xem bằng cách bật thử). Tiếp theo: B2–B4 và C1 tại hành động. Chi tiết: workspace docs/design/P2_RULES_AUDIT_AND_MAP_ACTION_MENU_20261225.md
+
+### 25/12/2026 — UI-05 điểm trước/sau, sát thương có thể nhận, lý do chờ, luật tại hành động (CURRENT)
+
+**USER_REQUEST (B2, B4, B3, C1 tại hành động; chưa làm B1) / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** B2: menu và khung hướng dẫn ghi điểm hành động trước → sau, loại xúc xắc sẽ tung, khoảng sát thương và Sinh lực thấp nhất. B4: nêu tên người đang chờ, việc họ đang quyết định, và lý do không quay lại được. B3: kỹ năng Khi lật không có mục tiêu thì bỏ qua kèm lý do, không hỏi. C1: liên kết Luật ở từng hành động, vật phẩm, kỹ năng mở một modal, đi tiếp qua 56 khái niệm, có Quay lại và Đóng. Chỉ có phần chữ, chưa có tab Khái quát/hình. Hai câu trong bản luật hiển thị khác fixture (THU_VE_NGA_XUONG, KY_NANG_KHI_LAT), ghi trong scripts/build-rule-concepts.mjs. Trên điện thoại dọc phần chữ của khung hướng dẫn cao thêm. Kiểm: 122/122 PASS ngoài setup-builder; setup-builder 142 PASS, 19 lỗi cũ không đổi; build 168; trình duyệt thật 2 client ở 1310×910, điện thoại dọc 375×812. Sự kiện bỏ qua kỹ năng mới qua kiểm thử, chưa gặp trong ván thử trên trình duyệt. **4173 CHƯA khởi động lại:** B3, dự báo sát thương và tra cứu luật chỉ có hiệu lực sau khi user cho phép (mất mọi phòng). Tiếp theo: B1 → UI-07 → UI-08. Chi tiết: docs/design/P2_RULES_AUDIT_AND_MAP_ACTION_MENU_20261225.md mục 8.
+
+### 25/12/2026 — UI-05 lá Máy theo bản chốt, khái niệm gạch dưới, menu tách hành động chưa làm được
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Đối chiếu mặt lá R14.3: game trước đó thiếu huy hiệu, bước đánh số, câu chữ chốt và liên kết; luật của lá khó vẫn chạy đủ bước thêm, chỉ hiển thị sai. Đã làm: (1) lá Máy/Nhà máy có huy hiệu Khó hoặc #N, tên, bước 1–4, bước của lá khó màu đỏ, chữ lấy từ fixture V009_R15_2_RULE_CONCEPTS_EDITORIAL_R1; áp dụng ở danh mục, lá kế tiếp, lá đang xử lý; danh mục Bài Máy chia Lá thường và Lá khó. (2) Khái niệm gạch dưới trên lá Máy/Nhà máy, lá Thủ vệ, bộ bài lúc chọn phe, menu, bốn modal bộ đếm và câu hỏi kỹ năng; đóng hoặc quay lại từ luật trả về đúng modal, tab và vị trí đang đọc. Chữ có liên kết của Thủ vệ chỉ dùng khi trùng nguyên văn với luật đang chạy. (3) Menu: hành động làm được là nút nền xanh có viền; hành động chưa làm được nằm trong nhóm xám "Chưa thực hiện được", có khóa, không phải nút, tên mở luật, kèm điều kiện còn thiếu. (4) Nút Thủ vệ hai hàng: tên trước dấu gạch; icon địa hình, điểm hành động còn lại, icon Khi lật/Duy trì; bỏ icon điểm hành động cạnh trái tim. (5) Dấu tròn vàng ở tab của phe đang tới lượt. Không đổi luật, packages/ hay ảnh master; không tạo ảnh mới (khóa và dấu tròn vẽ bằng CSS). Kiểm: 123/123 PASS ngoài setup-builder; setup-builder 142 PASS, 19 lỗi cũ không đổi; build 168; trình duyệt thật 2 client, 7 lá khó, 1310×910 và 375×812. Chưa thử trên điện thoại thật. 4173 dùng bản mới sau khi tải lại trang, không cần khởi động lại, phòng còn nguyên. Tiếp theo: B1 → UI-07 → UI-08.
+
+### 25/12/2026 — UI-05 khái niệm có tab Khái quát/Chi tiết, menu hai mục, nguy cơ ngắn gọn, soát tên khái niệm
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.**
+- **Modal khái niệm:** hai tab Khái quát (mặc định) và Chi tiết. Khái quát dùng nguyên byte 43 hình P1 đã duyệt cho 56 khái niệm, SHA-256 khớp approval-p1-user.json; không sửa master, không LOCKED thêm. Quay lại nhớ tab và vị trí cuộn. Thiếu gói hình thì chỉ hiện chữ.
+- **Menu hành động:** mục đầu có Hành động và Dùng vật phẩm, mỗi mục một trang. Không ghi điểm hành động nếu giá như thường lệ; chỉ ghi khi giá bị đổi. Nguy cơ ghi ngắn theo từng hành động ("Nhận 0–2 sát thương cận chiến", "Nhận 0–1 sát thương tầm xa"); có thể ngã thì thêm khung đỏ "Thủ vệ có nguy cơ ngã xuống". Có tung hay không lấy từ chính hành động do authority đưa ra, không suy từ việc tốn điểm. **Thay thế** cách ghi điểm trước → sau và Sinh lực thấp nhất trong menu của mục B2; khung hướng dẫn sau khi chọn vẫn ghi điểm trước → sau.
+- **Nút Thủ vệ đang hoạt động** trên thẻ phe có icon người chạy.
+- **Tên khái niệm:** so 56 tên với bản chốt, một tên sai: Địa hình quê hương → Địa hình phe (sửa cả GAME_TERMINOLOGY_VI.md và chữ luật). Nhãn khác đã sửa: Hướng động cơ → Hướng Máy; Cây hồi sinh → Dấu phục hồi; lãnh thổ → địa hình; Đục tường → Đục lỗ tường; linh kiện → thành phần; Phe Người máy → Phe người máy; Nhận vật phẩm → Lấy vật phẩm tại trại; Lượt hành động → Pha hành động; Lượt Máy → Bước rút bài Máy.
+- **Chưa sửa, chờ user quyết:** chữ cũ nằm trong hình đã duyệt: "quê hương" ở Địa hình, Di chuyển, Trại (game có dòng chú thích); "Fallback đúng phe" ở Thủ vệ ngã xuống; "D03-P6" ở Đưa Thủ vệ vào Đã dùng; "item/setup" ở Trại; "Reveal" và icon con mắt cũ trên lá ví dụ.
+- **Kiểm chứng:** build 212 file; 123/123 PASS ngoài setup-builder; setup-builder 142 PASS và 19 lỗi cũ như trước. Trình duyệt cổng 4185, 1310×910 và 375×812, không lỗi console. Hai lỗi trình bày tìm thấy khi xem và đã sửa: khung đỏ bị cắt trong khung hướng dẫn, nút Kết thúc hành động tràn chữ ở 375. Ảnh: product/docs/evidence/ui-05-concept-tabs-20261225/. Chưa kiểm: điện thoại thật, màn nằm ngang, hành động có giá bị đổi trong ván thật (mới có phép thử).
+- **4173 CHƯA khởi động lại:** cần khởi động lại để có hình Khái quát và nhãn mới trong authority; mọi phòng đang mở sẽ mất.
+
+### 25/12/2026 — UI-05 menu một danh sách, bỏ chữ Luật; kiểm khái niệm trên lá Máy
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.**
+- **Menu:** bỏ chữ Luật cạnh nút; bỏ nhóm "Chưa thực hiện được", nền xám và ổ khóa. Một danh sách theo thứ tự cố định: làm được thì khung xanh, bấm cả khung; không làm được thì chữ mờ kèm lý do ngắn. **Thay thế** nhóm khóa và nút Luật của các mục trước.
+- **Khái niệm trong menu:** gạch dưới ở dòng nguy cơ, tên và lý do của hành động chưa làm được. Tên hành động làm được không gạch dưới vì bấm vào là chọn; sau khi chọn, tên có gạch dưới trong khung hướng dẫn. Hành động không cần mục tiêu (ví dụ Hồi phục) không qua bước chọn mục tiêu nên khi đang làm được chưa có lối đọc luật từ tên.
+- **Lá Máy:** thử mọi liên kết trong danh mục: 90 lần bấm trên 28 lá Máy/Nhà máy (kể cả lá đã dùng), 10 khái niệm, đều mở modal có tab và hình, đóng thì về đúng danh mục. Lá đang xử lý trong lượt Máy cũng mở được, modal không bị đóng khi game chạy tiếp.
+- **Kiểm chứng:** build 212 file; 123/123 PASS ngoài setup-builder; setup-builder 142 PASS và đúng 19 lỗi cũ. Trình duyệt cổng 4185, 1310×910 và 375×812 (menu), không lỗi console ở lượt máy tính. Ảnh: product/docs/evidence/ui-05-menu-one-list-20261225/. Chưa kiểm: điện thoại thật, màn nằm ngang.
+- **4173 CHƯA khởi động lại:** hình Khái quát và nhãn mới trong authority cần khởi động lại; mọi phòng đang mở sẽ mất.
+
+### 25/12/2026 — Khởi động lại 4173 với tab khái niệm, menu một danh sách và nhãn mới
+
+**USER_APPROVED (khởi động lại) / VISUAL_ACCEPTANCE_PENDING.** 4173 đã khởi động lại, mọi phòng cũ mất. Mục này **thay thế** câu "4173 CHƯA khởi động lại" ở hai mục ngay trước. Kiểm trên 4173: 48 file (mã, chữ luật, gói hình, 43 hình Khái quát) và game-view.js khớp từng byte với bản build; ván hai người mở được menu hai mục, danh sách khung xanh/chữ mờ, khái niệm từ lá Máy có hai tab và hình; không lỗi console. Chưa kiểm: điện thoại thật, màn nằm ngang.
+
+### 25/12/2026 — UI-05 chuyển động lượt Thủ vệ (B1), tên hành động gạch dưới, cách dùng vật phẩm theo kỹ năng
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.**
+- **Tên hành động khung xanh có gạch dưới:** bấm chữ gạch dưới mở khái niệm, bấm chỗ khác trong khung thì chọn; có dấu › ở mép phải. Áp dụng cả trang vật phẩm; hai mục mở trang ở menu đầu không gạch dưới. **Thay thế** quyết định "tên hành động làm được không gạch dưới" ở mục trước.
+- **Cách dùng thêm của vật phẩm:** chỉ hiện khi Thủ vệ đang hoạt động có kỹ năng Cuộn sách lửa, Thư viện lưu động hoặc Đánh lạc hướng. Mã đã lọc như vậy từ trước; nay có phép thử giữ lại.
+- **B1 lượt Thủ vệ:** module mới product/src/runtime/board-motion.js. Thủ lĩnh và quân bay theo đường đi, quay lại thì bay ngược về; xúc xắc lăn rồi mới hiện mặt và câu kết quả, dòng trạng thái không lộ kết quả trước; trại và dấu đục lỗ hiện dần, cơ giáp/ô nhiễm mất đi mờ dần; số vừa đổi trên thẻ phe nháy sáng. Mặt xúc xắc và đường đi lấy từ event, không tính lại. Bật giảm chuyển động thì chỉ hiện kết quả.
+- **UI-05:** xong phần mã, chờ nghiệm thu. Chuyển sang UI-06: trình diễn lượt Máy (ô nhiễm rải từng dấu, động cơ, lò nung). Tạm dừng/chỉnh tốc độ là đề xuất chưa chốt, chưa làm.
+- **Kiểm chứng:** build 213 file; giao diện và các nhóm khác 110/110, release 14/14; setup-builder 142 PASS và đúng 19 lỗi cũ. Trình duyệt 4185: xúc xắc, di chuyển, quay lại và gạch dưới chạy đúng. Chưa xem riêng chuyển động của trại, dấu đục lỗ, cơ giáp, ô nhiễm; chưa kiểm điện thoại.
+- **4173 CHƯA khởi động lại:** có file mới board-motion.js, cần khởi động lại mới chạy đúng; trước đó đừng tải lại trang trên 4173.
+
+### 25/12/2026 — UI-06 lượt Máy, bộ bài Máy của phòng, nút "?" hướng dẫn (CURRENT)
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Không đổi luật, RNG hay thứ tự xử lý; không thêm asset, không đổi file LOCKED.
+- **Bộ bài Máy:** tab "Bài Máy" hiện đúng 7 lá của phòng theo tùy chọn số lá khó lúc tạo phòng (trước đây hiện cả 14 mặt lá), trừ lá đã dùng; chia Lá thường / Lá khó, ghi rõ không theo thứ tự rút.
+- **Nút "?":** trên khung hướng dẫn, mở modal chào mừng rộng gần bằng màn hình: ba bước để thắng và lưu ý phe người máy phản công sau mỗi lượt, chỉ dùng icon đã duyệt trong câu. Tự mở một lần khi vào phòng ở bước chọn phe.
+- **UI-06 lượt Máy:** lá Máy/Nhà máy hiện lớn giữa bàn trước khi xử lý; ô nhiễm bay từng dấu từ lò nung hoặc nhà máy; hai động cơ tiến cùng lúc, tường hiện dần; ô bị bao kín sáng lên; lò nung chuyển đến nhà máy; thang độc tố, thảm họa độc tố và cả nhóm thua có thông báo riêng. Đầu trang ghi "Bước rút bài Máy" theo đúng diễn biến đang chiếu. Event chỉ thêm trường trình bày (from, to, definitionId).
+- **Lỗi cũ đã sửa:** trình duyệt đọc chọn phe cuối và dựng bàn trong một lần thì báo "Không thể hiển thị" (camp-undefined).
+- **Kiểm chứng (bản sao tạm, Node 24.13):** build 213 file; 292 phép thử: 273 PASS, 19 FAIL trùng đúng danh sách setup-builder cũ. Trình duyệt 4185: 1440×900 đã xem lá Máy, động cơ, ô bao kín, nhà máy, độc tố, thảm họa, bộ bài; 375×812 đã xem modal, lá Máy, màn thua. Ảnh: `evidence/ui-06-machine-turn-20261225/`.
+- **Chưa xem trong trình duyệt:** cơ giáp truy đuổi khi đang bay, chế độ giảm chuyển động, 1920×1080, điện thoại nằm ngang.
+- **4173 và dist/:** chưa build, chưa khởi động; chạy `product/start-gamehub.cmd` để thấy bản mới (phòng đang mở sẽ mất).
+- **Còn lại của UI:** UI-01 user hoãn; UI-02 đến UI-06 chờ nghiệm thu hình; UI-07: lịch sử lọc/chi tiết/định vị (C2), nút ở màn kết thúc (C3), tra luật chung (C1); UI-08: điện thoại nằm ngang (D1), 19 phép thử setup-builder cũ (D2), chơi trọn ván. Tạm dừng/chỉnh tốc độ: chưa chốt, chưa làm.
+
+### 25/12/2026 — UI-07 lịch sử, màn kết thúc, tra luật; modal cho mọi lựa chọn bằng nút
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Không đổi luật, RNG hay thứ tự xử lý của game; không thêm asset, không đổi file LOCKED.
+- **Nút "?":** nằm bên phải tên game (DOTW) trên đầu trang phòng.
+- **Modal lựa chọn:** 10 tình huống chọn bằng nút nay mở modal có tiêu đề, giải thích, phương án và nút "Chốt lựa chọn" ngay trong modal: (1) người đi đầu; (2) Thủ vệ mỗi vòng; (3) dùng/bỏ qua kỹ năng khi lật; (4) người nhận vật phẩm; (5) chọn vật phẩm từ kỹ năng; (6) đưa Thủ vệ vào Đã dùng vì kỹ năng; (7) chịu 1 sát thương để nhận ủng hộ; (8) vật phẩm sau khi xây trại; (9) thưởng phục hồi nhà máy; (10) Thủ vệ vào Đã dùng vì Trạm giám sát. Chọn Thủ vệ hiện mặt lá như modal bộ bài. Modal tự mở một lần; đóng để xem bàn thì khung hướng dẫn giữ nút "Chọn …". Lựa chọn trên bản đồ vẫn ở bản đồ.
+- **Nút Thủ vệ đang hoạt động:** lúc đang chiếu lật bài, dữ liệu thiếu mã mặt lá nên nút rơi về kiểu cũ ghi tên đầy đủ. Nay luôn dùng một kiểu.
+- **Lịch sử (C2):** nhóm theo vòng và lượt, mới nhất trước; lọc theo người chơi, phe người máy và vòng; mở chi tiết; "Xem ô" khoanh cam trên bàn hiện tại khoảng 8 giây rồi quay lại đúng chỗ bằng "Về lịch sử"; bước đã quay lại bị gạch ngang.
+- **Màn kết thúc (C3):** lý do, số vòng, tình trạng từng phe; nút Xem bàn chơi, Lịch sử, Ván mới (chỉ chủ phòng). Máy chủ phòng thêm lệnh `restart` và `gameNumber`: chỉ khi ván đã kết thúc, giữ phòng, người chơi và số lá khó; máy khách khác tự vào ván mới; lệnh của ván cũ bị từ chối.
+- **Tra luật (C1):** modal "?" có hai tab Cách chơi / Tra luật; tab luật có điều kiện thắng/thua, 56 luật theo 6 nhóm, tìm không cần dấu.
+- **File mới:** `src/games/dotw/0.1.0/history.js` (đã thêm vào releases.json).
+- **Kiểm chứng (bản sao tạm, Node 24.13):** build 214 file; 297 phép thử: 278 PASS, 19 FAIL trùng đúng danh sách setup-builder cũ. Trình duyệt 4185 ở 1440×900 và 375×812; ván mới thử với hai tab, không có lỗi console. Ảnh: `docs/evidence/ui-07-history-choice-20261225/`.
+- **Chưa xem trong trình duyệt:** modal của tình huống 4–9 (cùng khung với 1, 3, 10), màn thắng, giảm chuyển động, 1920×1080, điện thoại nằm ngang.
+- **4173 và dist/:** chưa build, chưa khởi động lại; chạy `start-gamehub.cmd` để thấy bản mới (phòng đang mở sẽ mất).
+- **Còn lại của UI:** UI-01 user hoãn; UI-02 đến UI-07 chờ nghiệm thu hình; UI-08: điện thoại nằm ngang (D1), 19 phép thử setup-builder cũ (D2), chơi trọn ván.
+
+## 26/12/2026 — Phiên bản game, chỉ chỗ trên bàn, chọn phiên bản khi tạo phòng, quy trình Critter Moon (CURRENT)
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Không đổi luật, RNG, asset hay file LOCKED. Critter Moon chưa chơi được.
+- **Phiên bản game:** "v0.1.0" cạnh nút "?" trong phòng chơi; "Phiên bản game 0.1.0" ở trang game và phòng chờ.
+- **Tìm Thủ lĩnh:** bấm hình Thủ lĩnh trên thẻ phe thì ba vòng tròn màu phe tỏa ra từ Thủ lĩnh trên bàn rồi mờ dần. Chỉ người bấm thấy. Thủ lĩnh không còn trên bàn thì hình không bấm được.
+- **Chỉ một ô:** bấm hoặc chạm hai lần liền vào ô; cả phòng thấy vòng tròn màu phe của người chỉ. Đi qua máy chủ phòng (lệnh `ping`, giữ 5 giây, tối thiểu 400 ms giữa hai lần), không vào lịch sử hay bộ máy luật. Ô mà một lần bấm đã thực hiện ngay thì không chỉ được, để tránh nhầm.
+- **Chọn phiên bản:** màn tạo phòng có "Tiêu chuẩn" và "Tiêu chuẩn + Critter Moon"; lựa chọn sau hiện nhưng bị khóa, ghi "Đang chuẩn bị, chưa chơi được". Phòng lưu `edition` và chuyển cho release.
+- **Critter Moon:** [quy trình đưa vào game](../../docs/design/CRITTER_MOON_INTEGRATION_PLAN_20261226.md) (DESIGN_CANDIDATE, chờ user duyệt), [dữ liệu 48 lá](../../docs/rules/data/critter_moon_defenders.json) (nháp nghiên cứu: 40 lá đọc được địa hình, 5 suy ra, 3 chưa biết; 8 lá thiếu tên và loài), [luật gốc](../../references/DefWild2-CritterMoon-Rules-web.pdf).
+- **Kiểm chứng (bản sao tạm, Node 24.13):** build 214 file; 300 phép thử: 281 PASS, 19 FAIL trùng đúng danh sách setup-builder cũ. Trình duyệt 4185 với hai người chơi ở 1440×900 và 375×812: tạo phòng, phòng chờ, tìm Thủ lĩnh, chỉ ô và người kia thấy, bấm hai lần vào ô đang chọn để đi thì đi một lần và không có vòng tròn; giảm chuyển động (giả lập) chỉ còn một vòng. Ảnh: `docs/evidence/edition-ping-20261226/`.
+- **Chưa kiểm:** chạm hai lần bằng ngón tay trên điện thoại thật; vòng tròn màu vàng và xanh của Council và Coven trong trình duyệt; 1920×1080; điện thoại nằm ngang.
+- **4173 và dist/:** chưa build, chưa khởi động lại; khởi động lại sẽ mất phòng đang mở.
+- **Còn lại:** user xem và duyệt hình; trả lời 4 câu hỏi ở mục 7 của quy trình Critter Moon; UI-08.
+
+## 26/12/2026 — Kỹ năng khi lật theo thứ tự bất kỳ, Quay lại chung cả bàn
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** User: "Bắt đầu" (bước 1b của quy trình Critter Moon), áp dụng cho bản tiêu chuẩn.
+- **Kỹ năng khi lật theo thứ tự bất kỳ:** sau khi lật, mỗi người có quyết định Sử dụng / Bỏ qua của riêng mình; ai chốt trước, kỹ năng của người đó xử lý trước. Hết kỹ năng dùng được thì tự sang pha hành động. Kỹ năng bắt buộc (Pyromancy) vẫn tự xử lý ngay khi lật. Kỹ năng chưa có mục tiêu thì chờ, vì bước của người khác có thể tạo mục tiêu; cuối pha mới bỏ qua kèm lý do như trước.
+- **Quay lại chung cả bàn:** trong pha này ai cũng bấm được, mỗi lần gỡ bước mới nhất của cả bàn; nút ghi rõ, ví dụ "Quay lại: Bình dùng Trao vật phẩm". Lịch sử ghi người bấm và bước của ai. Bước cuối của pha vẫn quay lại chung được cho tới khi có người hành động. Lệnh đến trễ bị từ chối. Pha hành động giữ luật cũ: chỉ chủ của bước.
+- **Không quay lại được:** qua lúc lật bài; qua bước rút bài hoặc chọn bài ngẫu nhiên trong pha này; qua lúc xem trước lá Máy (Punch Card Reader).
+- **Mã:** `packages/engine/index.js`, `packages/rule-engine/{game-adapter,game-assembly}.js`, `packages/games/dotw/{digital-authority,multiplayer-authority,company-roster}.js`, `src/runtime/{game-view,presentation}.js`, `src/games/dotw/0.1.0/{entry,history}.js`, `style.css`.
+- **Kiểm chứng:** 304 phép thử, 285 đạt; 19 lỗi trùng đúng danh sách lỗi cũ của setup-builder. Có 4 phép thử mới (2 và 3 người, đảo thứ tự, quay lại bước của người khác, lệnh trễ, khóa sau khi rút bài, giao diện). Các phép thử cũ được sửa để trả lời theo nút mới. Trình duyệt hai người, 1440×900 và 375×812, có tải lại trang: đạt, không lỗi console.
+- **Bằng chứng:** [evidence/reveal-order-20261226/](evidence/reveal-order-20261226/) (4 ảnh).
+- **Chưa kiểm:** ván 4 người có thứ tự đảo; hai lệnh bấm cùng lúc thật qua mạng; 1920×1080; điện thoại nằm ngang.
+- **4173 và dist/:** chưa build, chưa khởi động lại; khởi động lại sẽ mất phòng đang mở.
+- **Còn lại:** user xem và duyệt; Critter Moon bước 2 trở đi; UI-08.
+
+## 26/12/2026 — Critter Moon: tên 24 kỹ năng và danh mục 16 Thủ lĩnh
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** User: "Làm Critter Moon. Đặt tên 24 kỹ năng, thêm danh mục 16 Thủ lĩnh; lựa chọn vẫn khóa" (bước 1 và 2 của quy trình).
+- **Kỹ năng:** 24 kỹ năng có tên và mô tả tiếng Việt, có liên kết khái niệm luật. Nguồn: `docs/rules/data/critter_moon_defenders.json` (mục `abilities`), bảng ở quy trình Critter Moon mục 3.
+- **Danh mục:** tệp mới `product/packages/games/dotw/content/critter-moon-catalog-v1.json` (8 Thủ lĩnh, 48 lá). `companyRosterData(edition)` ghép vào danh mục tiêu chuẩn khi phòng là `critter-moon`: 16 Thủ lĩnh, 120 lá, 51 kỹ năng. Tệp danh mục tiêu chuẩn không đổi.
+- **Phiên bản:** `edition` của phòng đi tới bộ máy qua `multiplayer-release.node.js` và `company-release.node.js`; phiên bản lạ bị từ chối.
+- **Kỹ năng chưa có tác dụng:** cả 24 kỹ năng mới nằm trong `companyPendingAbilities`. Lá vẫn chia, lật và cho AP, kỹ năng chưa chạy. Lựa chọn Critter Moon ở trang tạo phòng vẫn khóa; có phép thử giữ khóa cho tới khi danh sách này rỗng.
+- **Hình tạm:** chân dung và hình lá mới trỏ tới hình bản tiêu chuẩn đã duyệt (`assetId`, `artCardId` trong danh mục), không tạo hoặc sửa hình. Trong một phe, 4 Thủ lĩnh có 4 chân dung khác nhau; khác phe có thể trùng hình.
+- **Giao diện chọn phe:** nhãn "Critter Moon" ở Thủ lĩnh mới; màn hình rộng xếp 4 Thủ lĩnh một hàng, điện thoại 2 cột.
+- **Kiểm chứng:** 310 phép thử, 291 đạt; 19 lỗi trùng đúng danh sách lỗi cũ của setup-builder. 6 phép thử mới (`tests/critter-moon.test.mjs`): chọn và chia bài đủ 16 Thủ lĩnh, ván tiêu chuẩn không thấy Critter Moon, dữ liệu nội bộ không ra trình duyệt. So mã cũ và mới ở bản tiêu chuẩn: 6 ván, 318 bước, kết quả giống hệt. Trình duyệt hai người 1440×900 (chọn phe, xem bộ bài, lật bài) và 375×812 (chọn phe), trong bản sao tạm có mở khóa.
+- **Bằng chứng:** [evidence/critter-moon-catalog-20261226/](evidence/critter-moon-catalog-20261226/) (4 ảnh).
+- **Chưa kiểm:** 1920×1080; điện thoại nằm ngang; ván trọn vẹn có lá Critter Moon.
+- **4173 và dist/:** chưa build, chưa khởi động lại; khởi động lại sẽ mất phòng đang mở.
+- **Còn lại:** user duyệt tên kỹ năng; bước 3 (18 kỹ năng dễ), bước 4 (6 kỹ năng khó, Linh trùng), hình riêng, chơi trọn ván rồi mới mở khóa; UI-08.
+
+## 26/12/2026 — Critter Moon: 18 kỹ năng và chân dung 8 Thủ lĩnh mới
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** User: "làm 18 kỹ năng; ngoài ra, tôi không muốn 8 thủ lĩnh mới giống hình 8 thủ lĩnh cũ" (bước 3 của quy trình; lựa chọn vẫn khóa).
+- **15 kỹ năng khi lật:** Chia bánh, Hội pháo hoa, Hội mùa gặt, Phép chữa lành, Nấm du mộng, Ẩn cư, Mưa gỉ sét, Bảo vệ công xã, Đốt có kiểm soát, Luân canh, Thu nhặt, Bạn của cây, Tin từ phương xa, Quà ngọt, Nghiên cứu sửa chữa. Không có mục tiêu thì tự bỏ qua và ghi lý do.
+- **3 kỹ năng duy trì:** Tán rừng che chở, Thu gom phế liệu, Muôn hoa nở. Tự áp dụng, không có nút bật hay tắt.
+- **Cách hiểu tự đặt (chưa đối chiếu nhà phát hành):** dọn ô nhiễm hoặc tiêu diệt cơ giáp bằng kỹ năng vẫn cho ủng hộ như hành động; Hội mùa gặt rút bài nên không quay lại được; Muôn hoa nở dọn ở ô đến khi dùng hành động di chuyển, không dọn các ô đi qua và không tính khi kỹ năng khác dịch chuyển Thủ lĩnh; ô nhiễm của Mưa gỉ sét lấy từ kho, đủ 6 thì gây thảm họa độc tố ngay, hết kho thì thua.
+- **Còn chờ:** `companyPendingAbilities` còn 6 kỹ năng (Strange Reflection, Flickering Shadow, Meal Delivery, Rocket Ride, High Ground, Remote Assembly). Các lá đó chỉ cho AP.
+- **Sửa ở cả bản tiêu chuẩn:** dự báo sát thương công khai trước đây không đọc kỹ năng duy trì, nên Né tránh và Trạm cứu thương vẫn hiện mức sát thương thường; nay khớp với lần tung thật. Lịch sử ghi "Lò nung phát tán" khi thảm họa xảy ra trong pha lật.
+- **Chân dung:** 8 hình mới, đúng màu phe, cắt từ hình Thủ vệ có sẵn, CANDIDATE_REVIEW: `asset-library/v009/revisions/critter-moon-leaders-r1/`. 16 Thủ lĩnh dùng 16 hình khác nhau. Mỗi Thủ lĩnh mới còn giống nhân vật trên một lá Thủ vệ cùng phe. Hình trên 48 lá mới vẫn mượn của bản tiêu chuẩn.
+- **Kiểm chứng:** 328 phép thử, 309 đạt; 19 lỗi trùng đúng danh sách lỗi cũ của setup-builder. 18 phép thử mới (`tests/critter-moon-abilities.test.mjs`). So mã cũ và mới ở bản tiêu chuẩn: 6 ván, 318 bước giống hệt, trừ dự báo sát thương vừa sửa. Trình duyệt 1440×900 (chọn phe, chọn ô, chọn quà, lịch sử) và 375×812 (chọn phe), không lỗi console, trong bản sao tạm có mở khóa.
+- **Bằng chứng:** [evidence/critter-moon-abilities-20261226/](evidence/critter-moon-abilities-20261226/) (5 ảnh).
+- **Chưa kiểm trên trình duyệt:** 16 kỹ năng còn lại (đã có phép thử); 1920×1080; ván trọn vẹn.
+- **4173 và dist/:** chưa build, chưa khởi động lại; khởi động lại sẽ mất phòng đang mở.
+- **Tiếp:** user xem chân dung; bước 4 (6 kỹ năng khó, Linh trùng), hình riêng cho 48 lá, chơi trọn ván rồi mới mở khóa.
+
+## 26/12/2026 — Critter Moon: đủ 24 kỹ năng và 4 Linh trùng
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** User: "Duyệt, làm tiếp — Ghi duyệt 8 hình, rồi làm 6 kỹ năng khó và 4 Linh trùng" (bước 4 của quy trình; lựa chọn vẫn khóa).
+- **Chân dung 8 Thủ lĩnh mới: USER_APPROVED.** Lời duyệt và hash: `asset-library/v009/revisions/critter-moon-leaders-r1/approval-user.json`. Thay trạng thái CANDIDATE_REVIEW ở mục trước.
+- **6 kỹ năng:** Ảnh phản chiếu lạ, Bóng lửa chập chờn, Giao cơm, Cưỡi tên lửa, Chiếm điểm cao, Lắp ráp từ xa. `companyPendingAbilities` đã trống.
+- **Ảnh phản chiếu lạ:** chọn Thủ vệ của người khác để mượn cả kỹ năng lẫn điểm hành động, hoặc dùng 4 điểm hành động của lá. Kỹ năng khi lật mượn được hỏi thêm một lần cho người mượn. Kỹ năng duy trì mượn còn tới hết vòng. Mặt lá ghi "Kỹ năng mượn", "Mượn từ", nội dung cũ nằm dưới, màu nhạt.
+- **4 Linh trùng:** Chuồn chuồn (The Coven), Ong mật (The Order), Kiến (The Council), Bọ cánh cứng (The Sect). Xây trại thì dùng được 1 lần, không cộng dồn; trại khởi đầu không tính. Dùng được sau khi lật Thủ vệ hoặc trong lượt mình. Không tốn điểm hành động, không tung xúc xắc.
+- **Hết pha lật:** còn người có Linh trùng dùng được thì người đi đầu bấm "Bắt đầu lượt"; không còn thì tự chuyển. Kỹ năng thiếu mục tiêu chờ tới lúc đó mới tự bỏ qua.
+- **Cách hiểu tự đặt (chưa đối chiếu nhà phát hành):** không mượn được từ một lá Ảnh phản chiếu lạ khác; tung lại chỉ hỏi khi lần đầu gây sát thương, kết quả mới là cuối cùng và không quay lại được; tiêu diệt cơ giáp ở ô liền kề vẫn cho ủng hộ; Kiến chỉ đổi lấy loại chưa có; Bọ cánh cứng dời cơ giáp không cho ủng hộ.
+- **Giao diện:** biểu tượng Linh trùng cạnh 4 vật phẩm trên thẻ phe (xám khi chưa dùng được), mục trong menu Thủ lĩnh, nút trong pha lật, câu lịch sử, luật "Linh trùng" chỉ hiện trong Tra luật của phòng Critter Moon (57 luật, bản tiêu chuẩn vẫn 56).
+- **Biểu tượng:** 4 PNG vẽ mới, CANDIDATE_REVIEW: `asset-library/v009/revisions/critter-tokens-r1/`.
+- **Kiểm chứng:** 349 phép thử, 330 đạt; 19 lỗi trùng đúng danh sách lỗi cũ của setup-builder. 21 phép thử mới. Bản tiêu chuẩn: 318 bước của 6 ván giống hệt trước. Build trong bản sao tạm: 226 file.
+- **Trình duyệt:** 1440×900 (mượn kỹ năng khi lật, dùng Chuồn chuồn, tải lại trang giữa lúc chọn, "Bắt đầu lượt") và 375×812 (menu, chọn ô của Bọ cánh cứng, đọc luật, thẻ phe), không tràn ngang. Bản sao tạm có mở khóa và cho Linh trùng dùng được ngay từ đầu để xem nhanh.
+- **Bằng chứng:** [evidence/critter-moon-critters-20261226/](evidence/critter-moon-critters-20261226/) (6 ảnh).
+- **Chưa kiểm trên trình duyệt:** 5 kỹ năng còn lại, Ong mật, Kiến (đã có phép thử); ván 3 và 4 người; 1920×1080; ván trọn vẹn.
+- **4173 và dist/:** chưa build, chưa khởi động lại; khởi động lại sẽ mất phòng đang mở.
+- **Tiếp:** user xem 4 biểu tượng; bước 5 (hình riêng cho 48 lá), bước 6 (chơi trọn ván 2, 3, 4 người) rồi mới mở khóa khi user đồng ý.
+
+## 26/12/2026 — Hình Khái quát Linh trùng đã nối vào game; thiết kế đưa lên GitHub Pages
+
+**Hình: USER_APPROVED ("hình này ok rồi, nối vào game cho tôi"), đã nối vào mã nguồn. Không LOCKED.** Lời duyệt: `asset-library/v009/revisions/concept-overview-critter-r1/approval-user.json`.
+- **Nối hình:** `product/scripts/build-rule-concepts.mjs` đọc lời duyệt mới và kiểm hash; thêm `concept-overview-57.png`. Đủ 57/57 khái niệm có hình (44 hình). Hình và chữ cũ không đổi. Build 227 file.
+- **Kiểm chứng:** 349 phép thử, 330 đạt; 19 lỗi trùng đúng danh sách cũ của setup-builder. Lần chạy chung có 1 file hết giờ và 1 phép thử mới viết sai; đã chạy lại riêng, đạt 17/17 và 27/27. Bản tiêu chuẩn: 318 bước giống hệt trước.
+- **Trình duyệt:** 1211×908 và 375×812 trong bản sao tạm có mở khóa Critter Moon; không tràn ngang, không lỗi console. Bằng chứng: [evidence/critter-overview-20261226/](evidence/critter-overview-20261226/) (2 ảnh).
+- **Còn thiếu:** trong màn chọn phe, Tra luật chưa có mục Linh trùng; mục này hiện từ khi ván bắt đầu.
+- **4173:** user tự chạy lại. Critter Moon vẫn khóa nên phòng tiêu chuẩn chưa thấy hình này.
+- **GitHub Pages:** user hỏi đã đủ để đưa lên chưa, và nhắc hướng: chủ phòng chạy luật, người khác gửi và nhận qua chủ phòng (khớp D05). Chưa đủ. Thiết kế: `docs/design/D08_GITHUB_PAGES_DEPLOY_PLAN_20261226.md`, chờ user chọn điểm trung gian. Chưa sửa cấu trúc, chưa đưa gì lên mạng.
+
+## 26/12/2026 — Sửa cấu trúc để chơi qua GitHub Pages: chủ phòng chạy luật, Cloudflare chuyển tin
+
+**User chọn Cloudflare: "sửa theo cloudflare toàn diện cho tôi / mục tiêu là deploy github pages xong dùng được ngay".** Mã đã xong và thử trên máy. **Chưa đưa gì lên mạng, chưa commit; chưa chạy trên Cloudflare thật.**
+- **Lõi luật** (`packages/`) hết phụ thuộc Node: băm và ngẫu nhiên thuần JavaScript, cùng kết quả với bản cũ. File `*.node.js` chỉ còn là vỏ cho 4173 và phép thử.
+- **Chủ phòng** (`src/hub/host-worker.js`, `room-host.js`, `room-store.js`): phòng và luật chạy trong Web Worker, lưu vào IndexedDB trước khi trả lời; tải lại trang thì chơi tiếp. Hai thẻ không cùng chạy một phòng.
+- **Khách** (`hosted-rooms.js`, `room-channel.js`, `relay-link.js`): cùng yêu cầu như trước, đi qua trạm; tự nối lại và gửi lại an toàn; không có thay đổi thì không gửi gì.
+- **Trạm** (`relay/`): Cloudflare Worker, một Durable Object mỗi phòng, không có luật, không giữ ván. Chỉ nhận trang `*.github.io`; phòng gắn với khóa của chủ phòng.
+- **Giao diện:** dải báo mất kết nối và "Đang chờ chủ phòng", mục "Phòng gần đây", nút "Tiếp tục với tên …" khi mở lại link mời.
+- **Đưa lên:** `setup-relay.cmd` đưa trạm lên, thử thật rồi ghi địa chỉ vào `src/hub/connection.json`; workflow Pages dừng nếu chưa có địa chỉ. Hướng dẫn: `product/docs/deployment.md`.
+- **19 phép thử cũ:** 18 cái viết theo trình tự cũ (bầu trước khi đặt trại), 1 cái chờ chữ không dấu; đã sửa phép thử, không sửa luật.
+- **Hai phép thử đổi có chủ ý:** trước đây cấm phát file luật ra trang, nay trang phải có luật cho chủ phòng; vẫn cấm file của máy chủ.
+- **Kiểm chứng:** 359/359 đạt trên bản xuất từ git. Bản tiêu chuẩn: 318 bước giống hệt trước. Trình duyệt, trang tĩnh trong thư mục con: tạo phòng, khách vào, chủ phòng rời rồi mở lại, ván 2 người tới kết thúc với luật trong trình duyệt. Ván 3 và 4 người tới kết thúc qua trạm trên máy, chủ phòng chạy bằng Node với cùng mã. Bằng chứng: [evidence/github-pages-20261226/](evidence/github-pages-20261226/).
+- **Còn lại:** thử với Cloudflare thật và trên điện thoại thật; đổi chủ phòng giữa ván chưa có. Trong lúc làm có một lần build nhầm vào `product/dist/`; 4173 vẫn chạy bình thường.
+
+## 26/12/2026 — Đổi chủ phòng, kết nối từng người chơi, một file đưa game lên
+
+**User yêu cầu: "thêm cơ chế đổi chủ phòng, game dùng api của hub cập nhật trạng thái kết nối từng player, ..." và "deploy code là thông qua 1 file cmd".** Mã đã xong và thử trên máy. **Chưa đưa gì lên mạng; chưa chạy với Cloudflare và GitHub thật.**
+- **Trao quyền:** chủ phòng mở "Người chơi" → "Trao quyền" cho người đang kết nối, ở phòng chờ hoặc giữa ván. Ván, bài, chỗ ngồi giữ nguyên.
+- **Chủ phòng mất kết nối:** sau 8 giây hiện nút "Nhận quyền chủ phòng"; không ai bấm thì sau 45 giây người còn kết nối theo thứ tự chỗ ngồi tự nhận, người sau chờ thêm 10 giây. Chủ phòng cũ quay lại thành người chơi.
+- **Không có hai chủ phòng:** mỗi thay đổi được gửi lên trạm trước khi trả lời. Trạm giữ bản lưu mới nhất (nén, không đọc) và khóa của chủ phòng; đổi quyền là đổi khóa. Chủ phòng mất mạng thì không đi tiếp được một mình.
+- **Quyền riêng tư:** bản lưu có cả bài kín, nằm trên trạm Cloudflare của user tới khi phòng đóng hoặc 30 ngày không ai mở; người có chỗ trong phòng nhận được nó khi làm chủ phòng.
+- **API của hub cho game** (`src/hub/room-players.js`): `context.players.list()`, `get(id)`, `watch(fn)`; `context.host` và `context.restart` đổi theo quyền hiện tại. DOTW hiện "Mất kết nối" ở màn chọn phe và thẻ phe; Waterline dùng cùng API. Luật không phụ thuộc kết nối.
+- **4173** có cùng tính năng qua máy chủ trên máy (cần khởi động lại): không hỏi trong 10 giây là mất kết nối.
+- **Giao diện:** nút "Người chơi 2/2" trên thanh tên game; "Đóng phòng" chuyển vào cửa sổ này.
+- **`deploy.cmd`** thay `setup-relay.cmd` (đã xóa): đưa trạm lên khi trạm đổi, commit, push, chờ GitHub thử và phát, mở trang. Push lên `main` nay tự phát trang; phép thử hỏng thì trang cũ giữ nguyên.
+- **Kiểm chứng:** 366/366 đạt trên bản sao sạch; bản tiêu chuẩn 318 bước giống hệt trước. Trình duyệt, hai thẻ: trao quyền, đóng thẻ chủ phòng, nhận quyền, mở lại ván cũ, cỡ 375 và 1280. Tự chuyển và chủ phòng im lặng: phép thử tự động. `deploy.cmd`: thử với kho Git giả trên máy và Wrangler giả. Bằng chứng: [evidence/host-migration-20261226/](evidence/host-migration-20261226/).
+- **Còn lại:** chạy thật lần đầu với tài khoản của user; thử điện thoại thật.
+
+## 26/12/2026 — Nút ? hướng dẫn cách ping
+
+**User yêu cầu: "bổ sung vào ? dùm tôi: thao tác bấm vào thủ lĩnh trên thẻ phe hoặc double click / double tap trên ô để ping".** Trước đây chỉ có một dòng chữ nhỏ ở cuối cửa sổ ?. Nay là mục riêng "Chỉ vị trí trên bàn cờ (ping)" trong thẻ Cách chơi.
+- **Nội dung:** bấm hình Thủ lĩnh trên thẻ phe để tìm Thủ lĩnh (chỉ mình thấy); bấm đúp hoặc chạm hai lần liền vào ô để cả nhóm thấy; khi đang chọn ô cho hành động, bấm ô hợp lệ là chọn ô đó. Cách ping không đổi.
+- **File:** `product/src/games/dotw/0.1.0/entry.js`, `product/src/runtime/game-view.{js,css}`, một phép thử mới trong `product/tests/dotw-view-bindings.test.mjs`.
+- **Kiểm chứng:** toàn bộ phép thử đạt trên bản sao tạm. Đã xem ở cỡ 375 và 1280, không tràn ngang: `product/docs/evidence/ping-help-20261226/`. Chưa thử điện thoại thật.
+- **Còn lại:** 4173 cần user khởi động lại để có bản mới.
