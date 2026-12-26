@@ -108,13 +108,17 @@ test('a finished game can be replaced by a new one: host only, same seats and se
 
 test('an edition is chosen at creation: standard by default, an unfinished one is listed but never opens', () => {
   const opened = [], release = { gameId: 'dotw', modeId: 'multiplayer', version: '0.1.0', createEngine(input) { opened.push(input); return { dispatch: () => ({}), view: () => ({ revision: 0, state: {} }), history: () => [] }; } };
-  const svc = createRoomService({ catalog, policies: lobbyPolicies, releases: [release] });
+  const locked = lobbyPolicies.map(p => p.gameId !== 'dotw' ? p : { ...p, editions: p.editions.map(e => e.id === 'critter-moon' ? { ...e, available: false } : e) });
+  const svc = createRoomService({ catalog, policies: locked, releases: [release] });
   const mode = svc.capabilities().modes.find(m => m.gameId === 'dotw');
   assert.deepEqual(mode.editions.map(e => [e.id, e.available]), [['standard', true], ['critter-moon', false]]); assert.equal(mode.gameVersion, '0.1.0');
   assert.equal(svc.create(input()).snapshot.edition, 'standard');
   const host = svc.create({ ...input(), edition: 'standard' }); svc.join(invite(host)); svc.start(auth(host));
   assert.equal(opened[0].edition, 'standard'); assert.deepEqual(opened[0].settings, { hardMachineCards: 3 });
   check('EDITION_UNAVAILABLE', () => svc.create({ ...input(), edition: 'critter-moon' }));
+  // The shipped list has both editions open, and the chosen one reaches the engine.
+  const now = createRoomService({ catalog, policies: lobbyPolicies, releases: [release] }), moon = now.create({ ...input(), edition: 'critter-moon' });
+  now.join(invite(moon)); now.start(auth(moon)); assert.equal(opened.at(-1).edition, 'critter-moon');
   for (const edition of ['other', null, 1]) check('INVALID_EDITION', () => svc.create({ ...input(), edition }));
   const other = svc.create({ gameId: 'waterline', modeId: 'multiplayer', capacity: 2, displayName: 'Host', settings: { stormStrength: 1 } });
   assert.equal(other.snapshot.edition, null);

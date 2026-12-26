@@ -69,8 +69,8 @@ for(const [n,hard,s] of [[2,7,'1'],[3,3,'3'],[4,0,'5']])test('production DOTW '+
   if(n===4)assert.ok(h.some(x=>x.kind==='DOTW_SURVEILLANCE_EXHAUSTED'));
   assert.equal(world(e).board.pieces.filter(p=>p.definitionId==='furnace').length,1);
 });
-test('production terminal victory fixture: last infiltration stops real deck draw; first infiltration resolves a real machine card',()=>{
-  const cfg=companyDomainForSettings({hardMachineCards:0},({upperBound})=>upperBound-1);
+for(const edition of ['standard','critter-moon'])test('production terminal victory fixture ('+edition+'): last infiltration stops real deck draw; first infiltration resolves a real machine card',()=>{
+  const cfg=companyDomainForSettings({hardMachineCards:0},({upperBound})=>upperBound-1,edition);
   const program=cfg.definition.programs.programs[cfg.bindings.beforeActionProgram];program.push({op:'apply',handler:'test-win-position'});
   const old=cfg.policy.handlers;cfg.policy.handlers=env=>{const h=old(env);return {...h,effects:{...h.effects,'test-win-position':({state:s})=>{
     const a=s.phase.active,f=companyRosterData().factions.find(f=>f.id===s.identity.assignments.find(x=>x.actorId===a).group),p=s.board.pieces.find(p=>p.definitionId==='organizer'&&p.ownerId===a);

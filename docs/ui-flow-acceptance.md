@@ -265,3 +265,13 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **File:** `product/src/games/dotw/0.1.0/entry.js`, `product/src/runtime/game-view.{js,css}`, một phép thử mới trong `product/tests/dotw-view-bindings.test.mjs`.
 - **Kiểm chứng:** toàn bộ phép thử đạt trên bản sao tạm. Đã xem ở cỡ 375 và 1280, không tràn ngang: `product/docs/evidence/ping-help-20261226/`. Chưa thử điện thoại thật.
 - **Còn lại:** 4173 cần user khởi động lại để có bản mới.
+
+## 26/12/2026 — Mở lựa chọn Critter Moon
+
+**User báo trên điện thoại: "không chọn được critter moon".** Lựa chọn này trước đây bị khóa cho tới khi chơi thử trọn ván. Đã chơi thử bằng máy và mở khóa. **USER_REQUEST / IMPLEMENTED_CANDIDATE.** Không đổi luật.
+- **Mở khóa:** `src/hub/lobby-policies.js`; bỏ câu "Đang chuẩn bị, chưa chơi được".
+- **Tra luật:** mục Linh trùng nay có từ màn chọn phe, chỉ trong phòng Critter Moon.
+- **Chơi thử:** người chơi giả chọn ngẫu nhiên, ván 2, 3 và 4 người, độ khó 0 đến 7. Mọi ván tới kết thúc: không kẹt, không lỗi, đủ số quân, không lộ bài của người khác, mở lại ván đã lưu và Quay lại đều chạy. Phép thử mới: `tests/critter-moon-playthrough.test.mjs` (`MOON_GAMES=9` để chơi nhiều hơn).
+- **Đường thắng:** người chơi giả toàn thua, nên thắng được kiểm bằng ván dựng sẵn vị trí cho cả hai phiên bản.
+- **Kiểm chứng:** 375/375 phép thử đạt trên bản sao tạm. Trình duyệt cỡ 375, trang tĩnh qua trạm trên máy: tạo phòng, chọn Fazyl và Kixx, đi hết lượt đầu tới bước rút bài Máy; không lỗi, không tràn ngang. Bằng chứng: `product/docs/evidence/critter-moon-open-20261226/`.
+- **Còn lại:** user chạy `deploy.cmd` để trang có bản mới. Chưa có người thật chơi hết ván; độ cân bằng chưa đánh giá; 48 lá vẫn mượn hình Thủ vệ cũ; vài cách hiểu luật là tự đặt.

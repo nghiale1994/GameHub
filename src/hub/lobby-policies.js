@@ -7,7 +7,7 @@ export const lobbyPolicies = [
   // until its rules, cards and art are really in the engine; no room may pretend to play it.
   { gameId: 'dotw', modeId: 'multiplayer', editions: [
     { id: 'standard', label: 'Tiêu chuẩn', note: 'Bản cơ bản, 8 Thủ lĩnh.', available: true },
-    { id: 'critter-moon', label: 'Tiêu chuẩn + Critter Moon', note: 'Thêm 8 Thủ lĩnh, 48 lá Thủ vệ và 4 Linh trùng. Đang chuẩn bị, chưa chơi được.', available: false }
+    { id: 'critter-moon', label: 'Tiêu chuẩn + Critter Moon', note: 'Thêm 8 Thủ lĩnh, 48 lá Thủ vệ và 4 Linh trùng.', available: true }
   ], settings: [
     { id: 'hardMachineCards', label: 'Số lá bài Máy khó', min: 0, max: 7 }
   ] },

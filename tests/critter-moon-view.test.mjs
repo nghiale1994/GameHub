@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {dotwRelease} from '../packages/games/dotw/company-release.node.js';
 import {describeDotw} from '../src/games/dotw/0.1.0/entry.js';
 import {dotwHistory} from '../src/games/dotw/0.1.0/history.js';
 import {createDotwViewBindings} from '../src/games/dotw/0.1.0/view-bindings.js';
@@ -41,4 +42,8 @@ test('critters in the view: token on every faction card, guide in the reveal, me
 test('Ant in the view: who holds what, and an exchange in the history',()=>{
   const s=scene('break-bread',({set})=>{set('a','critter',1);set('b','item-maps',1);});if(s.offer('a','SKIP_REVEAL'))s.send('a','SKIP_REVEAL');s.send('a','USE_CRITTER');assert.equal(view(s).choiceInfo.options.b.note,'Đang có: Bản đồ');s.answer('b');assert.equal(view(s).choiceInfo.openLabel,'Chọn vật phẩm');s.answer('item-maps');s.answer('item-bread');
   const text=lines(s).map(x=>[x.text,...x.details].join(' ')).join(' | ').toLowerCase();assert.match(text,/đem đổi bản đồ/);assert.match(text,/đổi lấy bánh mì/);
+});
+test('the critter rule can be looked up from the faction choice on, and only in this edition',()=>{
+  const groups=edition=>{const e=dotwRelease.createEngine({members:['a','b'].map(id=>({id,displayName:id})),settings:{hardMachineCards:0},edition,randomIndex:({upperBound})=>upperBound-1});return describeDotw(e.view('a').state,'a').help.rules.groups.map(g=>g.title);};
+  assert.ok(groups('critter-moon').includes('Critter Moon'));assert.ok(!groups('standard').includes('Critter Moon'));
 });

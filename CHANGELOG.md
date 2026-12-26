@@ -1,6 +1,7 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
 - **Unreleased UI-03 candidate:** Even white grooves between all hexes, terrain art fitted per master; metal walls without brick lines (art approved 2026-12-25); faction cards no longer repeat the ongoing skill text.
+- **Unreleased Critter Moon opened:** The edition can be chosen after automated full games with 2, 3 and 4 seats; its critter rule is listed from the faction choice on.
 - **Unreleased privacy fix:** Wrangler's local account cache is ignored by Git.
 - **Unreleased deploy fix:** `deploy.cmd` finds an installed Git that is not on PATH.
 - **Unreleased ping help:** The ? guide explains both pings in its own section: the leader portrait, and a double click or double tap on a tile.
