@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {bindDotwBoard,createDotwViewBindings,dotwResourceAsset,dotwEventAsset} from '../src/games/dotw/0.1.0-dev.1/view-bindings.js';
+import {bindDotwBoard,createDotwViewBindings,dotwResourceAsset,dotwEventAsset} from '../src/games/dotw/0.1.0/view-bindings.js';
 
-const base=new URL('../src/games/dotw/0.1.0-dev.1/',import.meta.url);
+const base=new URL('../src/games/dotw/0.1.0/',import.meta.url);
 const pack=JSON.parse(await readFile(new URL('asset-pack.json',base),'utf8'));
 const board={tiles:['R','DB','DL','N'].map((terrainId,x)=>({id:'tile-'+x,x,y:0,terrainId})),pieces:[]};
 test('DOTW approved terrain and HUD bindings preserve supplied board and reject unknown terrain',()=>{
@@ -30,7 +30,7 @@ test('DOTW setup presentation binds terrain before placement without revealing f
   assert.throws(()=>createDotwViewBindings({...pack,version:'9.0.0'},base,s=>s));
 });
 
-import {mountDotwView} from '../src/games/dotw/0.1.0-dev.1/view-bindings.js';
+import {mountDotwView} from '../src/games/dotw/0.1.0/view-bindings.js';
 
 test('DOTW bindings mount the shared view with approved assets',async t=>{
   class Node {
@@ -94,10 +94,10 @@ function testMount(t,initial,describe,mount=mountDotwView,packs={pack,base},even
 test('37 equal hexes, dense illustrative cell, diagonal edges, compact public counters and owner roster UI',async t=>{
   // Geometry and visual stress data chosen only for this test, no game map or rules.
   const tiles=[];
-  for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++)if(Math.max(Math.abs(x),Math.abs(y),Math.abs(x+y))<=3)tiles.push({id:x+','+y,x,y,terrainId:'R',counters:x===0&&y===0?{robot:4,pollution:3}:{}});
+  for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++)if(Math.max(Math.abs(x),Math.abs(y),Math.abs(x+y))<=3)tiles.push({id:x+','+y,x,y,terrainId:'R',counters:x===0&&y===0?{mech:4,pollution:3}:{}});
   const pieces=['portrait-boar','portrait-fox','portrait-turtle','portrait-owl','factory','furnace','camp-orange'].map((assetId,i)=>({id:'token-'+i,tileId:'0,0',label:'Token '+i,assetId}));
   const edgeMarkers=[['1,0','wall'],['0,1','breach-orange'],['-1,1','wall'],['-1,0','engine-board']].map(([to,assetId],i)=>({id:'edge'+i,from:'0,0',to,assetId,label:'Edge '+i}));
-  const hudCounters=[{id:'robot',value:5,max:12},{id:'toxic',value:3,max:6},{id:'factory',value:1,max:4}];
+  const hudCounters=[{id:'mech',value:5,max:12},{id:'toxic',value:3,max:6},{id:'factory',value:1,max:4}];
   const roster=[{id:'viewer',name:'A',active:true,assetId:'portrait-boar',flagAssetId:'faction-flag-order',metrics:[{id:'ap',value:3},{id:'hp',value:2,max:3}],items:['item-maps','item-maps','item-maps','item-maps'].map((assetId,i)=>({assetId,label:'Item '+i,available:i<2})),ongoing:[{label:'Public',assetId:'ability-ongoing',scope:'all'},{label:'Self',assetId:'ability-ongoing',scope:'self',groupAssetId:'ability-group'}]},{id:'other',name:'B',finished:true,assetId:'portrait-fox',goalAssetId:'status-goal'}];
   const state={world:{board:{tiles,pieces,edgeMarkers},hudCounters,roster,phase:'play'},legalActions:[],terminal:false};
   const m=testMount(t,state,s=>s.world);await m.view.refresh();
@@ -110,7 +110,7 @@ test('37 equal hexes, dense illustrative cell, diagonal edges, compact public co
   const center=cells.find(c=>c.dataset.tile==='0,0');
   for(const p of pieces)assert.ok(imageIds(center).includes(p.assetId));
   assert.equal(imageIds(center).filter(id=>id==='mech').length,1);
-  assert.ok(center.textContent.includes('4'));assert.ok(center.textContent.includes('3'));
+  assert.ok(center.textContent.includes('4'));assert.equal(imageIds(center).filter(id=>id==='pollution').length,3);
   const edges=all(m.root,n=>n.dataset.edge!==undefined);assert.equal(edges.length,4);
   assert.ok(edges.some(e=>Math.abs(parseFloat(e.style.values['--gh-edge-angle']))===0));
   assert.ok(edges.some(e=>Math.abs(parseFloat(e.style.values['--gh-edge-angle']))>0&&Math.abs(parseFloat(e.style.values['--gh-edge-angle']))<180));
@@ -174,6 +174,8 @@ test('DOTW UI-02/03 setup: faction claim, simultaneous camp drafts, public confi
   const tile=id=>e.view(id).state.legalActions.find(x=>x.kind==='PLACE_INITIAL_CAMP').targets[0].id;
   const aTile=tile('a'),bTile=tile('b'),rev=e.view('a').revision;
   assert.equal(by(a,'confirm-initial-camp').disabled,true);assert.equal(by(b,'confirm-initial-camp').disabled,true);
+  // Both sides can be looked up already while the starting camps are being placed.
+  await click(a,'roster-machine');assert.ok(by(a,'roster-machine-library'));await click(a,'roster-defenders');assert.equal(by(a,'roster-defenders').attributes['aria-pressed'],'true');
   await click(a,'tile-'+aTile);assert.equal(e.view('a').revision,rev);assert.equal(by(a,'confirm-initial-camp').disabled,false);
   await click(b,'tile-'+bTile);await click(b,'confirm-initial-camp');await sync();
   assert.equal(by(a,'tile-'+aTile).attributes['aria-pressed'],'true');assert.equal(all(b.root,n=>hasClass(n,'gh-hex-ineligible')).length,0);assert.equal(by(a,'confirm-initial-camp').disabled,false);assert.equal(by(b,'confirm-initial-camp'),undefined);assert.equal(by(a,'choice-a'),undefined);
@@ -259,6 +261,18 @@ test('actual registered DOTW release DOM builds 37 hexes and private libraries, 
   assert.ok(imageIds(root).includes('portrait-boar'));assert.ok(imageIds(root).includes('camp-orange'));assert.ok(imageIds(root).includes('camp-purple'));
   const rosterCards=all(root,n=>hasClass(n,'gh-faction-horizontal'));assert.equal(rosterCards.length,2);
   for(const row of rosterCards){const identity=all(row,n=>hasClass(n,'gh-faction-identity'))[0],body=all(row,n=>hasClass(n,'gh-faction-body'))[0],piles=all(row,n=>hasClass(n,'gh-faction-piles'))[0];assert.deepEqual(row.children.slice(0,3),[identity,body,piles]);const flag=all(identity,n=>hasClass(n,'gh-faction-flag'))[0];assert.match(flag.dataset.asset,/^faction-flag-/);assert.ok(!hasClass(flag,'gh-metric-art'));assert.equal(all(body,n=>hasClass(n,'gh-item')).length,4);assert.equal(all(body,n=>hasClass(n,'gh-metric')).length,4);assert.ok(!imageIds(body).includes('hud-ap'));assert.equal(piles.children.length,4);const ability=all(body,n=>hasClass(n,'gh-faction-ability'))[0];assert.ok(all(ability,n=>hasClass(n,'gh-faction-detail')).length===1);}
+  // A phone held sideways shows one pile per faction and drops only the health limit, so both are marked.
+  assert.deepEqual(rosterCards.map(r=>all(r,n=>hasClass(n,'gh-pile-main')).map(n=>n.dataset.action)),[['library-a'],['library-b-pile-1']]);
+  for(const r of rosterCards){const hp=all(r,n=>n.dataset.resource==='hp')[0];assert.equal(hp.textContent,'4/4');assert.equal(all(hp,n=>hasClass(n,'gh-metric-max'))[0].textContent,'/4');}
+  // Figures that need attention stand out on the faction card, and only at their limits.
+  const alerts=change=>{const s=structuredClone(e.view('a').state);change(s);return Object.fromEntries(describeDotw(s,'a').roster.find(r=>r.id==='a').metrics.filter(m=>m.alert).map(m=>[m.id,m.alert]));};
+  const own4=(s,k,v)=>{s.world.extra.publicResources.a[k]=v;},campsOf=(s,n)=>{const c=s.world.board.pieces.find(p=>p.ownerId==='a'&&p.definitionId==='camp');s.world.board.pieces=s.world.board.pieces.filter(p=>!(p.ownerId==='a'&&p.definitionId==='camp'));for(let i=0;i<n;i++)s.world.board.pieces.push({...c,id:'camp-test-'+i});};
+  assert.deepEqual([0,1,2,3].map(d=>alerts(s=>{own4(s,'damage',d);own4(s,'support',0);}).hp??null),[null,null,'warn','warn']);
+  assert.deepEqual([1,2].map(v=>alerts(s=>{campsOf(s,1);own4(s,'support',v);}).support??null),[null,'ready']);
+  assert.deepEqual([5,6].map(v=>alerts(s=>{campsOf(s,v);own4(s,'support',0);}).camp??null),[null,'ready']);
+  const holes=n=>alerts(s=>{own4(s,'support',0);const m=s.world.board.edgeMarkers.find(x=>x.definitionId==='wall');for(let i=0;i<n;i++)s.world.board.edgeMarkers.push({...m,id:'hole-'+i,assetId:'breach-orange',data:{...m.data,breachedBy:'a'}});}).breach??null;
+  assert.deepEqual([holes(5),holes(6)],[null,'warn']);
+  assert.deepEqual(alerts(s=>{own4(s,'damage',3);s.world.phase.retired=['a'];}),{});
   const marker=row=>{const slots=all(row,n=>hasClass(n,'gh-faction-marker'));assert.equal(slots.length,1);return imageIds(slots[0]);};
   assert.deepEqual(rosterCards.map(r=>[r.dataset.actor,marker(r)]),[['a',['first-player']],['b',[]]]);
   const flags=(order,retired)=>{const s=structuredClone(e.view('a').state);s.world.phase.order=order;s.world.phase.retired=retired;return describeDotw(s,'a').roster.map(p=>p.goalAssetId??p.firstPlayerAssetId??null);};
@@ -266,6 +280,13 @@ test('actual registered DOTW release DOM builds 37 hexes and private libraries, 
   const own=rosterCards.find(r=>r.dataset.actor==='a'),other=rosterCards.find(r=>r.dataset.actor==='b');assert.ok(imageIds(own).includes('pile-hand'));assert.ok(!imageIds(other).includes('pile-hand'));
   const pile=(row,id)=>all(row,n=>n.dataset.action===id)[0];assert.equal(pile(own,'library-a-pile-1').textContent,'9');assert.equal(pile(own,'library-a').textContent,'3');assert.equal(pile(other,'library-b-pile-1').textContent,'12');
   click('library-a-pile-1');assert.equal(all(root,n=>n.dataset.action==='library-tab-1')[0].attributes['aria-pressed'],'true');click('close-modal');
+  // The Abilities tab lists what the faction choice lists: shared abilities, then the leader's own, for either side.
+  for(const [id,open] of [['a','library-a'],['b','library-b']]){
+    click(open);click('library-tab-4');const groups=all(root,n=>n.dataset.deckGroup!==undefined),deck=describeDotw(e.view('a').state,'a').roster.find(r=>r.id===id).library.skills.cards;
+    assert.equal(all(root,n=>n.dataset.action==='library-tab-4')[0].textContent,'Kỹ năng');assert.deepEqual(groups.map(g=>g.dataset.deckGroup),['core','specific']);
+    for(const g of groups)assert.deepEqual(all(g,n=>n.dataset.skill!==undefined).map(n=>n.dataset.skill),[...new Set(deck.filter(c=>(c.cardFace.group==='core')===(g.dataset.deckGroup==='core')).map(c=>c.cardFace.abilityId))]);
+    click('library-tab-0');assert.equal(all(root,n=>n.dataset.deckGroup!==undefined).length,0);click('close-modal');
+  }
   click('library-b');assert.match(root.textContent,/Đang hoạt động/);assert.ok(!all(root,n=>n.dataset.action?.startsWith('library-tab-')).some(n=>n.textContent==='Tay bài'));click('close-modal');
   const selected=e.view('b').state.legalActions.find(x=>x.kind==='SELECT_CARD');send('b','SELECT_CARD',{targetId:selected.targets[0].id});await view.refresh();
   const sealedOther=all(root,n=>n.dataset.actor==='b')[0];assert.equal(pile(sealedOther,'library-b-pile-1').textContent,'12');assert.ok(!imageIds(sealedOther).includes('pile-hand'));assert.equal(all(sealedOther,n=>hasClass(n,'gh-revealed-card')).length,0);
@@ -327,6 +348,14 @@ test('UI-03 release DOM: 37 equal cells, six shared-edge directions, dense slots
   for(const [zone,names] of Object.entries({inventory:['Cơ giáp','Tường','Ô nhiễm','Nhà máy','Hướng Máy'],toxic:['Thang độc tố'],rewild:['Dấu phục hồi'],burial:['Rừng','Đồng bằng','Đầm lầy','Núi']})){
     all(root,n=>n.dataset.action==='hud-info-'+zone)[0].listeners.get('click')();const rows=all(root,n=>hasClass(n,'gh-hud-info-row'));assert.deepEqual(rows.map(r=>all(r,n=>n.tag==='strong')[0].textContent),names);
     assert.ok(rows.every(r=>all(r,n=>hasClass(n,'gh-hud-info-art')).length===1&&all(r,n=>hasClass(n,'gh-hud-info-value')).length===1));
+  }
+  // A faction card explains its own figures and items the same way, for every player.
+  const cards=all(root,n=>hasClass(n,'gh-faction-horizontal')).map(n=>n.dataset.actor);assert.equal(cards.length,4);
+  for(const id of cards)for(const [part,names] of [['metrics',['Sinh lực','Ủng hộ cho trại kế tiếp','Trại','Đục lỗ tường']],['items',['Bản đồ','Tên lửa','Bánh mì','Thuốc']]]){
+    all(root,n=>n.dataset.action==='card-info-'+part+'-'+id)[0].listeners.get('click')();const rows=all(root,n=>hasClass(n,'gh-hud-info-row')),title=n=>all(n,x=>x.tag==='strong')[0].textContent;
+    assert.deepEqual(rows.map(title).filter(x=>part==='metrics'?x!=='Ủng hộ cho trại kế tiếp':!x.startsWith('Linh trùng')),names.filter(x=>x!=='Ủng hộ cho trại kế tiếp'));
+    assert.ok(rows.every(r=>all(r,n=>n.tag==='p').length>=1));
+    if(part==='items')assert.ok(rows.every(r=>['Đang có','Chưa có'].includes(all(r,n=>hasClass(n,'gh-hud-info-value'))[0].textContent)));
   }
   assert.ok(one(root,'gh-hex-stage').children.includes(nextHud));assert.equal(all(root,n=>hasClass(n,'gh-perimeter-hud')).length,1);
   const nextCells=all(root,n=>n.dataset.tile!==undefined),nextCore=nextCells.find(n=>n.dataset.tile===core.id),nextDense=nextCells.find(n=>n.dataset.tile===cell.id);assert.ok(imageIds(nextCore).includes('core-restored'));assert.deepEqual(imageIds(one(nextCore,'gh-cell-counter-left')),[]);assert.deepEqual(imageIds(one(nextDense,'gh-cell-bottom')).sort(),['furnace','rewild']);assert.equal(all(root,n=>n.dataset.visualType==='furnace').length,1);assert.deepEqual(errors,[]);
@@ -461,6 +490,10 @@ test('approved card faces, turn dot, two-row Defender button, and rules that ret
   const link=all(faces()[0],n=>n.dataset.action==='rule-THANG_DOC_TO')[0],before=dialog.dataset.kind;
   for(const leave of ['close-modal','rule-back']){await link.listeners.get('click')();assert.equal(title(),'Thang độc tố');assert.equal(by('rule-back').hidden,false);await click(leave);assert.equal(dialog.open,true);assert.equal(dialog.dataset.kind,before);assert.equal(faces().length,12);assert.equal(by('library-tab-2').attributes['aria-pressed'],'true');}
   await click('close-modal');assert.equal(dialog.open,false);
+  // Faction card notes link to their rule and come back to the same note.
+  await click('roster-defenders');const cardInfo=all(root,n=>/^card-info-/.test(n.dataset.action??'')).map(n=>n.dataset.action);assert.ok(cardInfo.length>=2);
+  for(const action of cardInfo){await click(action);assert.equal(dialog.dataset.kind,'hud');const heading=title(),links=all(dialog,n=>/^rule-/.test(n.dataset.action??''));assert.ok(links.length>=4);await links.at(-1).listeners.get('click')();assert.notEqual(title(),heading);await click('rule-back');assert.equal(title(),heading);await click('close-modal');assert.equal(dialog.open,false);}
+  await click('roster-machine');
   await click('hud-info-toxic');await all(dialog,n=>n.dataset.action==='rule-THAM_HOA_DOC_TO')[0].listeners.get('click')();assert.equal(title(),'Thảm họa độc tố');await click('close-modal');assert.equal(dialog.dataset.kind,'hud');assert.equal(title(),'Thang độc tố');await click('close-modal');assert.equal(dialog.open,false);
   // Every Defender effect in the catalog has linked wording equal to the live text.
   const linked=new Set(ruleConcepts.cards.abilities.map(runs=>runs.map(r=>r.text).join('')));for(const l of state.world.extra.dotwRoster.leaders)for(const c of l.deck)assert.ok(linked.has(c.cardFace.abilityDescription),c.id);
@@ -479,6 +512,10 @@ test('rule reference: 56 linked concepts and one of Critter Moon, every used ID 
 test('damage roll: the live line keeps the result until the die stops; long moves take longer',async()=>{
   const m=await import('../src/games/dotw/0.1.0/view-bindings.js'),roll={kind:'RANDOM_RESOLVED',payload:{actorId:'a',threat:'melee',displayFace:'double-slash',damage:2}};
   assert.equal(m.dotwEventLabel(roll,{}),'Đang tung xúc xắc sát thương');assert.equal(m.dotwEventAsset(roll,{}),null);assert.equal(m.dotwEventLabel(roll),'Xúc xắc sát thương: nhận 2 sát thương cận chiến');assert.equal(m.dotwEventAsset(roll),'die-face-double-slash');
+  // The solid die carries the printed sides and always rests on the drawn face.
+  const {dieSides}=await import('../src/runtime/board-motion.js');
+  for(const displayFace of ['target','double-slash','blank']){const {face,faces}=m.dotwEventRoll({...roll,payload:{...roll.payload,displayFace}}),die=dieSides(faces,face);assert.equal(die.sides[die.at],face);assert.deepEqual(['target','double-slash','blank'].map(f=>die.sides.filter(s=>s==='die-face-'+f).length),[4,1,1]);}
+  assert.equal(new Set(['a','b','c','d','e','f'].map(f=>dieSides(['a','b','c','d','e','f'],f).rest)).size,6);assert.equal(dieSides(['a','b'],'z').sides[0],'z');
   assert.equal(m.dotwEventRoll(roll).face,'die-face-double-slash');assert.equal(m.dotwEventRoll({...roll,payload:{...roll.payload,displayFace:'blank',damage:0}}).caption,'Không nhận sát thương');assert.equal(m.dotwEventRoll({kind:'PIECE_MOVED',payload:{}}),null);
   const move=n=>m.dotwEventDuration({kind:'PIECE_MOVED',payload:{path:Array(n).fill('t')}});assert.ok(move(4)>move(2)&&move(40)<=1500);assert.equal(m.dotwChangedAsset({kind:'RESOURCE_CHANGED',payload:{resourceId:'damage'}}),'hud-hp');
 });

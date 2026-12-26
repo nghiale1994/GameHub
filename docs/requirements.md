@@ -125,7 +125,7 @@ All selected players may choose an eligible initial camp tile concurrently. No p
 
 ## Per-flow UI acceptance (mandatory)
 
-Apply [UI flow acceptance protocol](ui-flow-acceptance.md) before and after any new/changed UI flow. Requires scope/state matrix, approved-version and exact master/pack/render asset mapping, ASCII for new/unclear decisions before implementation, product code, relevant regression and actual visual/browser QA, explicit acceptance or deferral. This applies to new content as well; no historical review build imports.
+Apply UI flow acceptance protocol (tài liệu nội bộ) before and after any new/changed UI flow. Requires scope/state matrix, approved-version and exact master/pack/render asset mapping, ASCII for new/unclear decisions before implementation, product code, relevant regression and actual visual/browser QA, explicit acceptance or deferral. This applies to new content as well; no historical review build imports.
 
 ### 2026-12-25 UI-03 user QA correction
 

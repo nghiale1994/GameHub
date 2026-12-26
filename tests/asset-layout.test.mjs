@@ -6,12 +6,12 @@ import { createAssetResolver,validateAssetPack } from '../src/runtime/asset-pack
 import { axialBoardLayout } from '../src/runtime/board-layout.js';
 import { outputs } from '../scripts/build.mjs';
 
-const packBase=new URL('../src/games/dotw/0.1.0-dev.1/',import.meta.url);
-test('approved original asset pack is exact, versioned and excluded from unregistered release output',async()=>{
-  const pack=validateAssetPack(JSON.parse(await readFile(new URL('asset-pack.json',packBase),'utf8')));assert.equal(pack.assets.length,63);const r=createAssetResolver(pack,new URL('https://example.invalid/project/games/dotw/0.1.0-dev.1/'));
-  for(const a of pack.assets){const bytes=await readFile(new URL(a.file,packBase));assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256);assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.ok(r.resolve(a.id).url.startsWith('https://example.invalid/project/games/dotw/0.1.0-dev.1/assets/'));}
+const packBase=new URL('../src/games/dotw/0.1.0/',import.meta.url);
+test('approved original asset pack is exact, versioned and published whole',async()=>{
+  const pack=validateAssetPack(JSON.parse(await readFile(new URL('asset-pack.json',packBase),'utf8')));assert.equal(pack.assets.length,63);const r=createAssetResolver(pack,new URL('https://example.invalid/project/games/dotw/0.1.0/'));
+  for(const a of pack.assets){const bytes=await readFile(new URL(a.file,packBase));assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256);assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.ok(r.resolve(a.id).url.startsWith('https://example.invalid/project/games/dotw/0.1.0/assets/'));}
   assert.throws(()=>r.resolve('unknown'),/Unknown approved asset/);assert.throws(()=>createAssetResolver(pack,'https://example.invalid/a?secret=1'),/Invalid release base/);
-  const bad=structuredClone(pack);bad.assets[0].file='../review.png';assert.throws(()=>validateAssetPack(bad),/Invalid approved asset entry/);assert.ok(!outputs.some(x=>x.startsWith('games/dotw/0.1.0-dev.1/')));assert.ok(outputs.includes('runtime/asset-pack.js'));assert.ok(outputs.includes('games/dotw/0.1.0/entry.js'));
+  const bad=structuredClone(pack);bad.assets[0].file='../review.png';assert.throws(()=>validateAssetPack(bad),/Invalid approved asset entry/);for(const a of pack.assets)assert.ok(outputs.includes('games/dotw/0.1.0/'+a.file));assert.ok(outputs.includes('runtime/asset-pack.js'));assert.ok(outputs.includes('games/dotw/0.1.0/entry.js'));
 });
 test('pointy-top axial layout positions negative coordinates, holes and explicit markers without inventing edges',()=>{
   const tiles=[{id:'a',x:-1,y:0},{id:'b',x:0,y:0},{id:'c',x:0,y:1},{id:'d',x:2,y:-1}],geo=axialBoardLayout(tiles,[{id:'marker',from:'a',to:'b'}]);

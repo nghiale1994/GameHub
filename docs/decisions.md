@@ -78,7 +78,7 @@ Mở: tên/URL/visibility repository trên GitHub, quyền tài khoản, quyền
 ## 2026-12-25 — UI-03 production renderer candidate
 
 - Use approved V01–V07 artwork (unchanged) and D04 map-first layout. Opt-in renderer slots, shared-edge markers, separate machine/toxic/rewild/burial HUD; V07 latest feedback overrides per-engine lamps, toxic duplicate and warning styling. Actual geometry remains authority's. Initial simultaneous camps unchanged. No new gameplay, assets, release or publication.
-- [Per-flow UI gate](ui-flow-acceptance.md) is mandatory; exact bottom HUD placement, responsive sizes and visual density not yet user accepted. Browser evidence required before closure or explicit deferral.
+- Per-flow UI gate (tài liệu nội bộ) is mandatory; exact bottom HUD placement, responsive sizes and visual density not yet user accepted. Browser evidence required before closure or explicit deferral.
 
 ### 2026-12-25 — UI-03 player feedback
 
@@ -212,7 +212,7 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **Không quay lại được:** qua lúc lật bài; qua bước rút bài hoặc chọn bài ngẫu nhiên trong pha này; qua lúc xem trước lá Máy (Punch Card Reader).
 - **Mã:** `packages/engine/index.js`, `packages/rule-engine/{game-adapter,game-assembly}.js`, `packages/games/dotw/{digital-authority,multiplayer-authority,company-roster}.js`, `src/runtime/{game-view,presentation}.js`, `src/games/dotw/0.1.0/{entry,history}.js`, `style.css`.
 - **Kiểm chứng:** 304 phép thử, 285 đạt; 19 lỗi trùng đúng danh sách lỗi cũ của setup-builder. Có 4 phép thử mới (2 và 3 người, đảo thứ tự, quay lại bước của người khác, lệnh trễ, khóa sau khi rút bài, giao diện). Các phép thử cũ được sửa để trả lời theo nút mới. Trình duyệt hai người, 1440×900 và 375×812, có tải lại trang: đạt, không lỗi console.
-- **Bằng chứng:** [evidence/reveal-order-20261226/](evidence/reveal-order-20261226/) (4 ảnh).
+- **Bằng chứng:** lưu trên máy phát triển (4 ảnh).
 - **Chưa kiểm:** ván 4 người có thứ tự đảo; hai lệnh bấm cùng lúc thật qua mạng; 1920×1080; điện thoại nằm ngang.
 - **4173 và dist/:** chưa build, chưa khởi động lại; khởi động lại sẽ mất phòng đang mở.
 - **Còn lại:** user xem và duyệt; Critter Moon bước 2 trở đi; UI-08.
@@ -227,7 +227,7 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **Hình tạm:** chân dung và hình lá mới trỏ tới hình bản tiêu chuẩn đã duyệt (`assetId`, `artCardId` trong danh mục), không tạo hoặc sửa hình. Trong một phe, 4 Thủ lĩnh có 4 chân dung khác nhau; khác phe có thể trùng hình.
 - **Giao diện chọn phe:** nhãn "Critter Moon" ở Thủ lĩnh mới; màn hình rộng xếp 4 Thủ lĩnh một hàng, điện thoại 2 cột.
 - **Kiểm chứng:** 310 phép thử, 291 đạt; 19 lỗi trùng đúng danh sách lỗi cũ của setup-builder. 6 phép thử mới (`tests/critter-moon.test.mjs`): chọn và chia bài đủ 16 Thủ lĩnh, ván tiêu chuẩn không thấy Critter Moon, dữ liệu nội bộ không ra trình duyệt. So mã cũ và mới ở bản tiêu chuẩn: 6 ván, 318 bước, kết quả giống hệt. Trình duyệt hai người 1440×900 (chọn phe, xem bộ bài, lật bài) và 375×812 (chọn phe), trong bản sao tạm có mở khóa.
-- **Bằng chứng:** [evidence/critter-moon-catalog-20261226/](evidence/critter-moon-catalog-20261226/) (4 ảnh).
+- **Bằng chứng:** lưu trên máy phát triển (4 ảnh).
 - **Chưa kiểm:** 1920×1080; điện thoại nằm ngang; ván trọn vẹn có lá Critter Moon.
 - **4173 và dist/:** chưa build, chưa khởi động lại; khởi động lại sẽ mất phòng đang mở.
 - **Còn lại:** user duyệt tên kỹ năng; bước 3 (18 kỹ năng dễ), bước 4 (6 kỹ năng khó, Linh trùng), hình riêng, chơi trọn ván rồi mới mở khóa; UI-08.
@@ -242,7 +242,7 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **Sửa ở cả bản tiêu chuẩn:** dự báo sát thương công khai trước đây không đọc kỹ năng duy trì, nên Né tránh và Trạm cứu thương vẫn hiện mức sát thương thường; nay khớp với lần tung thật. Lịch sử ghi "Lò nung phát tán" khi thảm họa xảy ra trong pha lật.
 - **Chân dung:** 8 hình mới, đúng màu phe, cắt từ hình Thủ vệ có sẵn, CANDIDATE_REVIEW: `asset-library/v009/revisions/critter-moon-leaders-r1/`. 16 Thủ lĩnh dùng 16 hình khác nhau. Mỗi Thủ lĩnh mới còn giống nhân vật trên một lá Thủ vệ cùng phe. Hình trên 48 lá mới vẫn mượn của bản tiêu chuẩn.
 - **Kiểm chứng:** 328 phép thử, 309 đạt; 19 lỗi trùng đúng danh sách lỗi cũ của setup-builder. 18 phép thử mới (`tests/critter-moon-abilities.test.mjs`). So mã cũ và mới ở bản tiêu chuẩn: 6 ván, 318 bước giống hệt, trừ dự báo sát thương vừa sửa. Trình duyệt 1440×900 (chọn phe, chọn ô, chọn quà, lịch sử) và 375×812 (chọn phe), không lỗi console, trong bản sao tạm có mở khóa.
-- **Bằng chứng:** [evidence/critter-moon-abilities-20261226/](evidence/critter-moon-abilities-20261226/) (5 ảnh).
+- **Bằng chứng:** lưu trên máy phát triển (5 ảnh).
 - **Chưa kiểm trên trình duyệt:** 16 kỹ năng còn lại (đã có phép thử); 1920×1080; ván trọn vẹn.
 - **4173 và dist/:** chưa build, chưa khởi động lại; khởi động lại sẽ mất phòng đang mở.
 - **Tiếp:** user xem chân dung; bước 4 (6 kỹ năng khó, Linh trùng), hình riêng cho 48 lá, chơi trọn ván rồi mới mở khóa.
@@ -260,7 +260,7 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **Biểu tượng:** 4 PNG vẽ mới, CANDIDATE_REVIEW: `asset-library/v009/revisions/critter-tokens-r1/`.
 - **Kiểm chứng:** 349 phép thử, 330 đạt; 19 lỗi trùng đúng danh sách lỗi cũ của setup-builder. 21 phép thử mới. Bản tiêu chuẩn: 318 bước của 6 ván giống hệt trước. Build trong bản sao tạm: 226 file.
 - **Trình duyệt:** 1440×900 (mượn kỹ năng khi lật, dùng Chuồn chuồn, tải lại trang giữa lúc chọn, "Bắt đầu lượt") và 375×812 (menu, chọn ô của Bọ cánh cứng, đọc luật, thẻ phe), không tràn ngang. Bản sao tạm có mở khóa và cho Linh trùng dùng được ngay từ đầu để xem nhanh.
-- **Bằng chứng:** [evidence/critter-moon-critters-20261226/](evidence/critter-moon-critters-20261226/) (6 ảnh).
+- **Bằng chứng:** lưu trên máy phát triển (6 ảnh).
 - **Chưa kiểm trên trình duyệt:** 5 kỹ năng còn lại, Ong mật, Kiến (đã có phép thử); ván 3 và 4 người; 1920×1080; ván trọn vẹn.
 - **4173 và dist/:** chưa build, chưa khởi động lại; khởi động lại sẽ mất phòng đang mở.
 - **Tiếp:** user xem 4 biểu tượng; bước 5 (hình riêng cho 48 lá), bước 6 (chơi trọn ván 2, 3, 4 người) rồi mới mở khóa khi user đồng ý.
@@ -270,7 +270,7 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 **Hình: USER_APPROVED ("hình này ok rồi, nối vào game cho tôi"), đã nối vào mã nguồn. Không LOCKED.** Lời duyệt: `asset-library/v009/revisions/concept-overview-critter-r1/approval-user.json`.
 - **Nối hình:** `product/scripts/build-rule-concepts.mjs` đọc lời duyệt mới và kiểm hash; thêm `concept-overview-57.png`. Đủ 57/57 khái niệm có hình (44 hình). Hình và chữ cũ không đổi. Build 227 file.
 - **Kiểm chứng:** 349 phép thử, 330 đạt; 19 lỗi trùng đúng danh sách cũ của setup-builder. Lần chạy chung có 1 file hết giờ và 1 phép thử mới viết sai; đã chạy lại riêng, đạt 17/17 và 27/27. Bản tiêu chuẩn: 318 bước giống hệt trước.
-- **Trình duyệt:** 1211×908 và 375×812 trong bản sao tạm có mở khóa Critter Moon; không tràn ngang, không lỗi console. Bằng chứng: [evidence/critter-overview-20261226/](evidence/critter-overview-20261226/) (2 ảnh).
+- **Trình duyệt:** 1211×908 và 375×812 trong bản sao tạm có mở khóa Critter Moon; không tràn ngang, không lỗi console. Bằng chứng: lưu trên máy phát triển (2 ảnh).
 - **Còn thiếu:** trong màn chọn phe, Tra luật chưa có mục Linh trùng; mục này hiện từ khi ván bắt đầu.
 - **4173:** user tự chạy lại. Critter Moon vẫn khóa nên phòng tiêu chuẩn chưa thấy hình này.
 - **GitHub Pages:** user hỏi đã đủ để đưa lên chưa, và nhắc hướng: chủ phòng chạy luật, người khác gửi và nhận qua chủ phòng (khớp D05). Chưa đủ. Thiết kế: `docs/design/D08_GITHUB_PAGES_DEPLOY_PLAN_20261226.md`, chờ user chọn điểm trung gian. Chưa sửa cấu trúc, chưa đưa gì lên mạng.
@@ -286,7 +286,7 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **Đưa lên:** `setup-relay.cmd` đưa trạm lên, thử thật rồi ghi địa chỉ vào `src/hub/connection.json`; workflow Pages dừng nếu chưa có địa chỉ. Hướng dẫn: `product/docs/deployment.md`.
 - **19 phép thử cũ:** 18 cái viết theo trình tự cũ (bầu trước khi đặt trại), 1 cái chờ chữ không dấu; đã sửa phép thử, không sửa luật.
 - **Hai phép thử đổi có chủ ý:** trước đây cấm phát file luật ra trang, nay trang phải có luật cho chủ phòng; vẫn cấm file của máy chủ.
-- **Kiểm chứng:** 359/359 đạt trên bản xuất từ git. Bản tiêu chuẩn: 318 bước giống hệt trước. Trình duyệt, trang tĩnh trong thư mục con: tạo phòng, khách vào, chủ phòng rời rồi mở lại, ván 2 người tới kết thúc với luật trong trình duyệt. Ván 3 và 4 người tới kết thúc qua trạm trên máy, chủ phòng chạy bằng Node với cùng mã. Bằng chứng: [evidence/github-pages-20261226/](evidence/github-pages-20261226/).
+- **Kiểm chứng:** 359/359 đạt trên bản xuất từ git. Bản tiêu chuẩn: 318 bước giống hệt trước. Trình duyệt, trang tĩnh trong thư mục con: tạo phòng, khách vào, chủ phòng rời rồi mở lại, ván 2 người tới kết thúc với luật trong trình duyệt. Ván 3 và 4 người tới kết thúc qua trạm trên máy, chủ phòng chạy bằng Node với cùng mã. Bằng chứng: lưu trên máy phát triển.
 - **Còn lại:** thử với Cloudflare thật và trên điện thoại thật; đổi chủ phòng giữa ván chưa có. Trong lúc làm có một lần build nhầm vào `product/dist/`; 4173 vẫn chạy bình thường.
 
 ## 26/12/2026 — Đổi chủ phòng, kết nối từng người chơi, một file đưa game lên
@@ -300,7 +300,7 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **4173** có cùng tính năng qua máy chủ trên máy (cần khởi động lại): không hỏi trong 10 giây là mất kết nối.
 - **Giao diện:** nút "Người chơi 2/2" trên thanh tên game; "Đóng phòng" chuyển vào cửa sổ này.
 - **`deploy.cmd`** thay `setup-relay.cmd` (đã xóa): đưa trạm lên khi trạm đổi, commit, push, chờ GitHub thử và phát, mở trang. Push lên `main` nay tự phát trang; phép thử hỏng thì trang cũ giữ nguyên.
-- **Kiểm chứng:** 366/366 đạt trên bản sao sạch; bản tiêu chuẩn 318 bước giống hệt trước. Trình duyệt, hai thẻ: trao quyền, đóng thẻ chủ phòng, nhận quyền, mở lại ván cũ, cỡ 375 và 1280. Tự chuyển và chủ phòng im lặng: phép thử tự động. `deploy.cmd`: thử với kho Git giả trên máy và Wrangler giả. Bằng chứng: [evidence/host-migration-20261226/](evidence/host-migration-20261226/).
+- **Kiểm chứng:** 366/366 đạt trên bản sao sạch; bản tiêu chuẩn 318 bước giống hệt trước. Trình duyệt, hai thẻ: trao quyền, đóng thẻ chủ phòng, nhận quyền, mở lại ván cũ, cỡ 375 và 1280. Tự chuyển và chủ phòng im lặng: phép thử tự động. `deploy.cmd`: thử với kho Git giả trên máy và Wrangler giả. Bằng chứng: lưu trên máy phát triển.
 - **Còn lại:** chạy thật lần đầu với tài khoản của user; thử điện thoại thật.
 
 ## 26/12/2026 — Nút ? hướng dẫn cách ping
@@ -332,3 +332,99 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **Đường thắng:** người chơi giả toàn thua, nên thắng được kiểm bằng ván dựng sẵn vị trí cho cả hai phiên bản.
 - **Kiểm chứng:** 375/375 phép thử đạt trên bản sao tạm. Trình duyệt cỡ 375, trang tĩnh qua trạm trên máy: tạo phòng, chọn Fazyl và Kixx, đi hết lượt đầu tới bước rút bài Máy; không lỗi, không tràn ngang. Bằng chứng: `product/docs/evidence/critter-moon-open-20261226/`.
 - **Còn lại:** user chạy `deploy.cmd` để trang có bản mới. Chưa có người thật chơi hết ván; độ cân bằng chưa đánh giá; 48 lá vẫn mượn hình Thủ vệ cũ; vài cách hiểu luật là tự đặt.
+
+## 26/12/2026 — Điện thoại để ngang hai cột và cỡ chữ nhỏ nhất
+
+**User gửi ảnh điện thoại để ngang: "không thể có layout 2 cột ư?", "không thấy tab phe thủ vệ và phe máy luôn"; sau đó: chữ hướng dẫn và nơi khác lấy cỡ nhỏ nhất bằng số đếm máu trong thẻ phe, màn hình lớn hơn thì chữ lớn hơn, tiêu đề giữ nguyên.** **USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Không đổi luật.
+- **Để ngang (rộng từ 560, cao tới 560):** bàn cờ bên trái cao hết màn hình, bộ đếm đứng hai bên bàn; đầu phòng, hướng dẫn và người chơi ở cột phải, chỉ cột phải cuộn. Đầu và chân hộp thoại thấp hơn.
+- **Hai tab phe** hiện cả khi chọn trại khởi đầu và bầu người đi đầu, ở mọi cỡ màn hình (trước đây bị ẩn).
+- **Cỡ chữ:** biến `--gh-text` = 0,78rem (cỡ số máu) tới khoảng 800px, 0,875rem ở 1280, 1rem ở 1920. Chữ nhỏ hơn được nâng lên 0,78rem; tiêu đề giữ cỡ riêng. Ngoại lệ: số trong vòng tròn bước và số trên quân ở bàn cờ. Ô tìm luật giữ 1rem để iPhone không tự phóng to.
+- **Sửa kèm:** nhãn "Đã chốt trại khởi đầu" không còn đè hàng vật phẩm; nút chốt trại ghi "Chốt trại khởi đầu"; dòng trong menu hành động không bị ép; màn hình từ 1500px có chỗ cho nút Quay lại dài.
+- **Kiểm chứng:** 375/375 phép thử đạt trên bản sao tạm. Trình duyệt, hai người qua trạm trên máy: 756×293 (đúng cỡ trong ảnh) từ chọn trại tới bước Máy và sang vòng 2; bố cục ngang xem ở 667×331, 932×380, 568×270; sau khi đổi cỡ chữ xem lại 756×293, 375×740, 1920×1080. Không lỗi console, không tràn ngang. Đo ở 756×293: không chữ nào dưới 12,48px trong các màn đã mở. Bằng chứng: `product/docs/evidence/phone-landscape-20261226/`.
+- **Còn lại:** chưa xem trên iPhone thật; hộp kết thúc ván và ván 3, 4 người chưa xem khi để ngang. Chưa commit, chưa đưa lên trang.
+
+## 26/12/2026 — Cột phải cuộn chung khi để ngang
+
+**User: "cho nguyên phần gồm hướng dẫn và list phe cuộn dọc được luôn đi".** **USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Chỉ đổi bố cục điện thoại để ngang; thay câu "chỉ cột phải cuộn" ở mục ngay trước.
+- Hướng dẫn, tab phe và danh sách phe là một vùng cuộn chung. Bàn cờ và dòng tên phòng đứng yên; hai tab phe dính lại phía trên khi cuộn qua.
+- Hướng dẫn dài thì khung cao thêm, không còn thanh cuộn riêng bên trong. Bàn cờ không đổi cỡ theo.
+- **Kiểm chứng:** trình duyệt 756×293, hai người: chọn trại, chọn Thủ vệ, lượt hành động hai nút, chọn đích di chuyển, tab Máy; 375×740 không đổi. Không lỗi console, không tràn ngang. 375/375 phép thử đạt. Bằng chứng: hình 07 và 08 trong `product/docs/evidence/phone-landscape-20261226/`.
+- **Còn lại:** chưa vuốt trên iPhone thật; khi đang cuộn xuống mà tới lượt thì phải tự cuộn lên để thấy hướng dẫn. Chưa commit, chưa đưa lên trang.
+
+## 26/12/2026 — Tab Kỹ năng trong hộp bài
+
+**User: "trong modal bộ bài, tay bài... có thêm tab kỹ năng", "render giống hệt tab khái quát của phe khi chọn phe".** **USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Không đổi luật.
+- Hộp bài của mọi phe có tab cuối "Kỹ năng": kỹ năng chung, rồi kỹ năng riêng của Thủ lĩnh. Có cả trong hộp chọn Thủ vệ. Hộp bài của phe người máy không có tab này.
+- Dùng chung một hàm vẽ với tab Khái quát ở màn chọn phe (`drawDeckGroups` trong `src/runtime/game-view.js`), nên hai nơi luôn giống nhau. Chỉ dùng danh mục công khai của Thủ lĩnh, không lộ bài trên tay.
+- **Kiểm chứng:** 375/375 phép thử đạt (phép thử hộp bài kiểm thêm tab này cho phe mình và phe khác). Trình duyệt: nội dung tab của Celaz trùng từng ký tự HTML với tab Khái quát lúc chọn phe; xem ở 756×293, 375×740, 1280×800; không lỗi console. Bằng chứng: `product/docs/evidence/abilities-tab-20261226/`.
+- **Còn lại:** tab trong hộp chọn Thủ vệ chưa xem trên trình duyệt. Chưa commit, chưa đưa lên trang.
+
+## 26/12/2026 — Điện thoại ngang: cột nút hẹp trong khung hướng dẫn
+
+**User: điện thoại ngang, cột nút bên phải trong khung hướng dẫn cho chữ hai hàng, giữ chiều cao khung và tăng chiều rộng phần hướng dẫn.** **USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Chỉ đổi `src/games/dotw/0.1.0/style.css`, không đổi luật.
+- Lịch sử, nút chốt, Kết thúc hành động và Quay lại nằm chung một cột rộng 6rem (96px) bên phải; chữ nút được xuống hàng.
+- Tiêu đề pha tự co để không đẩy cột nút ra ngoài. Từ 820px trở xuống, dòng tiêu đề không ghi tên phe; thẻ phe đã có nhãn "Đến lượt".
+- **Đo ở 756×293:** khung cao 120–121px ở các bước đã xem. Vùng chữ rộng 209px; khi có một nút chốt thì rộng hơn trước (khoảng 183px, ước từ ảnh cũ). Khi có hai nút thì hẹp hơn trước (311px) nhưng dùng được cả chiều cao, vì nút không còn chiếm hàng dưới.
+- **Kiểm chứng:** 375/375 phép thử đạt. Trình duyệt: 756×293, 667×331, 568×270, 932×380 không cắt nút; 375×740 và 1280×800 không đổi; không lỗi console. Bằng chứng: `product/docs/evidence/phone-landscape-20261226/09-*.jpg`, `10-*.jpg`.
+- **Còn lại:** chưa thử iPhone thật. Tên kỹ năng dài làm nút Quay lại cao thêm hàng thì khung có thể cao hơn. Chưa commit, chưa đưa lên trang.
+
+## 26/12/2026 — Điện thoại ngang: mỗi phe một dải
+
+**User: "làm kiểu dải mỗi phe một hàng, chưa commit".** **USER_APPROVED_DIRECTION / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Chỉ cho điện thoại ngang, không đổi luật.
+- Mỗi phe một dải cao 44px: hàng trên là tên, vật phẩm, nút Bài; hàng dưới là máu, ủng hộ X/Y, trại X/Y, đục lỗ X/Y, Thủ vệ và điểm hành động còn lại.
+- Nút Bài: phe mình mở Tay bài, phe khác mở Bộ bài. Các tab còn lại nằm trong hộp bài. "Đến lượt" thành viền và chấm vàng; dấu người đi đầu / đã vào Lõi ở góc hình.
+- Khi dải có nhãn trạng thái ở hàng trên (bỏ phiếu, đang xử lý), nhãn tạm thay chỗ hàng vật phẩm.
+- Thanh tab phe thấp hơn (24px). Vùng chạm của nút Bài và Thủ vệ rộng hơn mép nút 4px.
+- Mã: `src/games/dotw/0.1.0/style.css`, `src/runtime/game-view.js` (`gh-metric-max`, `gh-pile-main`).
+- **Kiểm chứng:** 375/375 phép thử đạt, sau đó thêm kiểm tra vào phép thử thẻ phe và chạy lại tệp đó đạt. Trình duyệt 756×293: 2 phe trọn vẹn, đáy dải thứ hai ở 284/293px. 667×331, 932×380: đủ 2 phe. 568×270: phe thứ hai chỉ thấy một phần, tên Thủ vệ gần như bị cắt hết. 375×740, 1280×800: thẻ đầy đủ như cũ. Không lỗi console.
+- Ảnh `12-*` là trạng thái và phe 3–4 GIẢ LẬP bằng cách chèn vào trang, không phải ván 4 người thật.
+- **Còn lại:** chưa thử iPhone thật, chưa thử ván 3–4 người thật. Ở 667px tên Thủ vệ bị cắt ngắn. Chưa commit, chưa đưa lên trang.
+
+## 26/12/2026 — Điện thoại ngang: khu đếm sát bàn cờ, cột phải rộng hơn
+
+**User: khu đếm mộ dịch sang trái cho sát mép bàn cờ để cột bên phải rộng thêm.** **USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Chỉ điện thoại ngang, chỉ đổi `src/games/dotw/0.1.0/style.css`, không đổi luật.
+- Bốn khu đếm lùi vào khoảng trống ở góc bàn cờ; tổng chỗ chừa hai bên giảm từ 6.6rem còn 5rem. Khung bàn cờ rộng đúng bằng bàn cờ theo chiều cao màn hình cộng chỗ chừa đó, phần còn lại là cột phải (ít nhất 280px và 45% bề ngang).
+- **Đo cột phải (trước → sau):** 756×293: 325 → 346px, bàn cờ giữ cỡ. 932×380: 401 → 427px. 667×331: 287 → 300px, bàn cờ cũng to hơn (khoảng 253 → 266px). 844×340: 383px.
+- Từ 640px trở xuống chừa 6.2rem vì ô quá nhỏ.
+- **Kiểm chứng:** 375/375 phép thử đạt. Đo từng điểm ảnh: không khu đếm nào đè lên ô ở 756×293, 667×331, 568×270, 844×340, 932×380. Bấm khu mộ mở đúng phần giải thích, menu Thủ lĩnh mở đúng. 375×740, 1280×800 không đổi. Không lỗi console. Bằng chứng: `product/docs/evidence/phone-landscape-20261226/13-*.jpg`, `14-*.jpg`.
+- **Còn lại:** chưa thử iPhone thật. Chưa commit, chưa đưa lên trang.
+
+## 26/12/2026 — Tô nền bộ đếm trên thẻ phe; khảo sát thư viện xúc xắc
+
+**User: bộ đếm trên thẻ phe có nền màu, chữ trắng đậm khi gặp số bất lợi hoặc đủ điều kiện.** **USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.** Không đổi luật. Áp dụng mọi cỡ màn hình.
+- Nền cam `#c2540a`: sinh lực từ 2 trở xuống; đục lỗ tường đã đạt mức tối đa (hết lượt đục, "pháo cối" theo cách gọi của user).
+- Nền xanh lá `#1f7a45`: ủng hộ đủ để xây trại kế tiếp; đủ trại để xâm nhập Lõi.
+- Phe đã vào Lõi không tô. Hình của bộ đếm nằm trên ô nền sáng. Lời nhắc có trong chú thích và nhãn đọc màn hình.
+- Mã: `entry.js` (`flagged`), `game-view.js` (`data-alert`), `style.css`.
+- **Kiểm chứng:** 375/375 phép thử đạt, gồm kiểm tra mới ngay trước và tại từng ngưỡng. Trình duyệt 756×293, 1280×800 (và 375×740 trước khi thêm ô nền sáng): số trong ảnh `product/docs/evidence/metric-alerts-20261226/` là GIẢ LẬP để xem màu.
+
+**User hỏi thư viện xúc xắc mượt hơn, tùy chỉnh 6 mặt.** **ANSWERED / CHỜ USER CHỌN.** Chưa cài, chưa đổi xúc xắc.
+- Hiện tại: ảnh phẳng 2D xoay và đổi mặt (`board-motion.js`, hàm `die`).
+- `@3d-dice/dice-box-threejs` 0.0.12 (MIT, bản cuối 10/2022): định trước được kết quả, có vật lý; tệp 681KB, nén gzip khoảng 154KB. Bản nhánh `@drdreo/dice-box-threejs` 1.1.0 (MIT, 05/2025): 764KB, gzip khoảng 170KB. Tài liệu không nói cách dùng ảnh riêng cho từng mặt.
+- `@3d-dice/dice-box` 1.1.4 (MIT, 08/2024): dùng BabylonJS, tài liệu không có định trước kết quả.
+- Đề xuất: tự dựng khối lập phương 3D bằng CSS, dùng lại 3 ảnh mặt đã duyệt (4 nhắm mục tiêu, 1 hai vết chém, 1 trống), không thêm thư viện.
+- Chưa commit, chưa đưa lên trang.
+
+## 26/12/2026 — Xúc xắc 3D và modal giải thích trên thẻ phe
+
+**User: "thử tự dựng 3D rồi quay video cho tôi xem"; khi dừng nhìn thẳng từ trên xuống mặt kết quả.** **USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.**
+- Khối 3D bằng CSS, dùng lại 3 ảnh mặt đã duyệt: 4 nhắm mục tiêu, 1 hai vết chém đối diện 1 trống. Không thêm thư viện, không đổi ảnh gốc, không đổi luật.
+- Kết quả vẫn do bộ luật quyết định trước; đường lăn tính ngược từ mặt đó. Dừng thì mặt kết quả nằm phẳng, chỉ thấy đúng mặt đó. Người bật giảm chuyển động thấy ngay kết quả.
+- Ảnh mặt được tải sẵn khi vào ván (đã gặp lúc thử: mặt chưa tải thì trống). Thời lượng 1700 → 2300 ms: lăn 1380 ms, còn lại để đọc.
+- Mã: `board-motion.js` (`dieSides`, `die`), `game-view.css` (`gh-die-*`), `game-view.js` (`rollFaces`), `view-bindings.js` (`dieFaces`).
+
+**User: bấm vật phẩm, bộ đếm trên thẻ phe hiện modal giải thích như bộ đếm 4 góc bàn.** **USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.**
+- Bấm vùng bộ đếm mở "Chỉ số của …": số hiện tại, giải thích, lý do tô màu. Bấm vùng vật phẩm mở "Vật phẩm của …": Đang có / Chưa có, công dụng, lấy ở trại nào, kèm Linh trùng nếu ván có. Dùng cho thẻ của mọi người. Tên luật bấm được và quay lại đúng modal.
+
+**Kiểm chứng:** 375/375 phép thử đạt (hai tệp nặng bị cắt giờ ở lượt đầu vì chạy cùng trình duyệt, chạy lại riêng thì đạt). Trình duyệt ẩn, ván thật 2 người: một lần tung thật chạy khối mới, khung chậm nhất 12 ms trên máy này. Vùng bấm đúng ở 756×293, 568×270, 375×740, 1280×800, không che nút khác. Ba lần tung trong video là mẫu, dựng từng khung trên bàn cờ thật. Chưa thử trên iPhone thật.
+- Bằng chứng: `product/docs/evidence/dice-3d-20261226/`; video `docs/evidence/dice-3d-20261226/dice.mp4` (ngoài kho mã).
+- Chưa commit, chưa đưa lên trang.
+
+## 26/12/2026 — Duyệt giao diện; dọn kho mã trước khi đẩy lên
+
+**User: "duyệt giao diện, đẩy lên github cho tôi"; rà và bỏ thứ không cần khỏi mã nguồn, ví dụ evidence.** **USER_APPROVED (giao diện đợt này: bố cục điện thoại ngang, tab Kỹ năng, bộ đếm tô nền, xúc xắc 3D, modal trên thẻ phe).**
+- Không đưa lên GitHub nữa, vẫn giữ trên máy: ảnh minh chứng, nhật ký kiểm thử, nhật ký duyệt giao diện, công cụ sinh lời giải thích luật (chỉ chạy được khi có thư mục thiết kế). Danh sách trong `.gitignore`.
+- Bỏ bản DOTW 0.1.0-dev.1: 63 hình (39,7 MB) trùng từng byte với 0.1.0. Phép thử nay kiểm bản đang phát hành; đoạn nối cũ nhỏ chuyển vào `tests/fixtures/dotw-adapter/`.
+- README viết lại theo sản phẩm hiện tại.
+- Giữ: Mạch Nước, kịch bản thử Signal Grid, bộ máy luật dùng chung và tài liệu kỹ thuật.
+- **Kiểm chứng:** 375/375 phép thử đạt trên bản xuất sạch từ git; 288 tệp phát hành như trước.

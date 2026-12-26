@@ -3,6 +3,13 @@
  * The board is redrawn as a whole, so a running motion is resumed on the new nodes. */
 const centre=r=>({x:r.left+r.width/2,y:r.top+r.height/2});
 const lift=.35;
+// Six sides in order front, back, right, left, top, bottom: how each is placed, and how to turn it to the front.
+const DIE_TURNS=[['rotateY(0deg)','rotateY(0deg)'],['rotateY(180deg)','rotateY(-180deg)'],['rotateY(90deg)','rotateY(-90deg)'],['rotateY(-90deg)','rotateY(90deg)'],['rotateX(90deg)','rotateX(-90deg)'],['rotateX(-90deg)','rotateX(90deg)']];
+// Where the die touches the board: path in die sizes (%), height of the hop that follows, angles left to turn.
+const DIE_BEATS=[{at:0,x:-300,y:70,from:150,spin:-190,tumble:-1080},{at:.3,x:-160,y:26,hop:85,spin:-110,tumble:-630},{at:.62,x:-55,y:4,hop:34,spin:-42,tumble:-225},{at:.84,x:-10,y:0,hop:9,spin:-8,tumble:-45},{at:1,x:0,y:0,spin:0,tumble:0}];
+const UP='cubic-bezier(.33,.67,.67,1)',DOWN='cubic-bezier(.33,0,.67,.33)';
+/** The six printed sides, and the turn that leaves the drawn face toward the players. */
+export function dieSides(faces,face){const sides=[...Array(6)].map((_,i)=>faces[i%faces.length]);let at=sides.indexOf(face);if(at<0){at=0;sides[0]=face;}return {sides,at,rest:DIE_TURNS[at][1]};}
 export function createBoardMotion({now=()=>performance.now(),reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
   let last=null,edges=null,run=null;
   const remember=board=>new Map(board.pieces.map(p=>[p.id,p.tileId])),rememberEdges=board=>new Map((board.edgeMarkers??[]).map(m=>[m.id,{from:m.from,to:m.to,turn:m.rotationDeg}]));
@@ -90,16 +97,33 @@ export function createBoardMotion({now=()=>performance.now(),reduced=()=>typeof 
     }
     if(roll)die(layer,roll,{still,duration,start,at});
   }
-  // The faces only cycle for show; the last one is the face in the event.
+  // A solid die thrown over the board. The event already names the face: the throw is planned
+  // backwards from it, so the die always comes to rest on that side.
   function die(layer,roll,{still,duration,start,at}){
-    const box=document.createElement('div'),cube=document.createElement('div'),text=document.createElement('strong');box.className='gh-motion-die';cube.className='gh-motion-cube';text.textContent=roll.caption;if(roll.tone)text.dataset.tone=roll.tone;
-    const spin=still?0:Math.round(duration*.52),turns=still?0:8,image=src=>{const i=document.createElement('img');i.src=src;i.alt='';cube.append(i);return i;};
-    for(let i=0;i<turns;i++){const slot=spin/turns;start(image(roll.frames[i%roll.frames.length]),[{opacity:0},{opacity:1,offset:.01},{opacity:1,offset:.99},{opacity:0}],slot,{delay:i*slot,easing:'linear',fill:'both'}).currentTime=now()-run.start;}
-    const face=image(roll.face);box.append(cube,text);layer.append(box);
+    const add=(parent,name)=>{const n=document.createElement('div');n.className=name;parent.append(n);return n;};
+    const box=add(layer,'gh-motion-die'),path=add(add(box,'gh-motion-cube'),'gh-die-path'),shadow=add(path,'gh-die-shadow'),lift=add(path,'gh-die-lift'),solid=add(lift,'gh-die-solid'),{sides,rest}=dieSides(roll.faces,roll.face);
+    const shades=DIE_TURNS.map(([turn],i)=>{
+      add(solid,'gh-die-core').style.transform=turn+' translateZ(calc(var(--die)*.46))';
+      const side=add(solid,'gh-die-side'),img=document.createElement('img');side.style.transform=turn+' translateZ(calc(var(--die)*.467))';img.decoding='sync';img.src=sides[i];img.alt='';side.append(img);return add(side,'gh-die-shade');
+    });
+    const text=document.createElement('strong');text.textContent=roll.caption;if(roll.tone)text.dataset.tone=roll.tone;box.append(text);
+    // Seen straight from above: at rest only the drawn side shows, flat and upright.
+    const pose=(spin,tumble)=>`rotateZ(${spin}deg) rotate3d(1,.55,0,${tumble}deg) ${rest}`;
+    solid.style.transform=pose(0,0);
+    // Light from the upper left: a side darkens as it turns away.
+    const shade=(turn,spin,tumble)=>{const n=new DOMMatrix(pose(spin,tumble)+' '+turn).transformPoint({x:0,y:0,z:1,w:0});return Math.min(.72,Math.max(0,.78-(-.32*n.x-.5*n.y+.8*n.z)));};
+    DIE_TURNS.forEach(([turn],i)=>{shades[i].style.opacity=shade(turn,0,0);});
     if(still)return;
-    face.style.visibility=text.style.visibility='hidden';
-    at(spin,()=>{for(const a of cube.getAnimations?.()??[])a.cancel();for(const n of [...cube.children])if(n!==face)n.remove();face.style.visibility=text.style.visibility='';});
-    start(cube,[{transform:'translateY(-60%) rotate(-540deg) scale(.7)'},{transform:'translateY(0) rotate(0) scale(1)'}],spin,{easing:'cubic-bezier(.2,.7,.3,1)'});
+    const ms=Math.round(duration*.6),linear={easing:'linear'};
+    text.style.visibility='hidden';at(ms,()=>{text.style.visibility='';});
+    start(path,DIE_BEATS.map(b=>({offset:b.at,transform:`translate(${b.x}%,${b.y}%)`,easing:'linear'})),ms,linear);start(path,[{opacity:0},{opacity:1}],Math.round(ms*.09),linear);
+    // Each hop is half a parabola up and half down; the shadow parts from the die and returns.
+    const hops=(high,low)=>DIE_BEATS.flatMap((b,i)=>{const next=DIE_BEATS[i+1],ground={offset:b.at,...low(b.from??0),easing:UP};return next?[...(b.from?[{...ground,easing:DOWN}]:[ground,{offset:(b.at+next.at)/2,...high(b.hop),easing:DOWN}])]:[ground];});
+    start(lift,hops(h=>({transform:`translateY(${-h}%) scale(${1+h/260})`}),h=>({transform:`translateY(${-h}%) scale(${1+h/260})`})),ms,linear);
+    start(shadow,hops(h=>({transform:`translate(${h*.25}%,${h*.12}%) scale(${1+h/300})`,opacity:.55-h/400}),h=>({transform:`translate(${h*.25}%,${h*.12}%) scale(${1+h/300})`,opacity:.55-h/400})),ms,linear);
+    start(solid,DIE_BEATS.map(b=>({offset:b.at,transform:pose(b.spin,b.tumble),easing:'linear'})),ms,linear);
+    const steps=[...Array(41)].map((_,i)=>{const t=i/40,k=Math.max(1,DIE_BEATS.findIndex(b=>b.at>=t)),a=DIE_BEATS[k-1],b=DIE_BEATS[k],f=(t-a.at)/(b.at-a.at);return [a.spin+(b.spin-a.spin)*f,a.tumble+(b.tumble-a.tumble)*f];});
+    DIE_TURNS.forEach(([turn],i)=>start(shades[i],steps.map(s=>({opacity:shade(turn,...s)})),ms,linear));
   }
   return Object.freeze({play,plan:(board,event,ms=600)=>plan(board,event,ms)});
 }

@@ -7,7 +7,7 @@ import { createPreviewServer } from '../scripts/serve.mjs';
 import { createRoomClient } from '../src/hub/room-client.js';
 import { mountGameView } from '../src/runtime/game-view.js';
 import { createAssetResolver } from '../src/runtime/asset-pack.js';
-import { mountDotwView,reduceDotwDigitalFlowPresentation } from '../src/games/dotw/0.1.0-dev.1/view-bindings.js';
+import { mountDotwView,reduceDotwDigitalFlowPresentation } from './fixtures/dotw-adapter/view-bindings.js';
 import { createDotwMultiplayerAuthority } from '../packages/games/dotw/multiplayer-authority.js';
 import { createDotwMultiplayerRelease } from '../packages/games/dotw/multiplayer-release.node.js';
 import { createDotwDigitalAuthority,dotwDigitalFlowKey } from '../packages/games/dotw/digital-authority.js';
@@ -196,7 +196,7 @@ for(const dotw of [false,true])for(const capacity of [2,3,4])test((dotw?'DOTW de
   const host=await clients[0].create({gameId,modeId:'multiplayer',capacity,displayName:'Host',settings:{}}),seats=[host];
   for(let i=1;i<capacity;i++)seats.push(await clients[i].join({roomId:host.receipt.roomId,inviteSecret:host.inviteSecret,displayName:'Guest '+i}));
   const auth=i=>({roomId:host.receipt.roomId,seatToken:seats[i].seatToken});await clients[0].start(auth(0));
-  const packBase=new URL('../src/games/dotw/0.1.0-dev.1/',import.meta.url),pack=JSON.parse(await readFile(new URL('asset-pack.json',packBase),'utf8')),resolver=createAssetResolver(pack,packBase);
+  const packBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),pack=JSON.parse(await readFile(new URL('asset-pack.json',packBase),'utf8')),resolver=createAssetResolver(pack,packBase);
   const mountView=(root,context,options)=>dotw?mountDotwView(root,context,{...options,pack,base:packBase}):mountGameView(root,context,options);
   const old=globalThis.document;globalThis.document={createElement:tag=>new Element(tag),head:new Element('head')};const players=[],renderErrors=[];
   t.after(()=>{for(const p of players){p.abort.abort();p.instance.dispose();}globalThis.document=old;});
@@ -513,7 +513,7 @@ for(const mode of ['base','ordered','passive','retirement','quotes','deck'])test
   const host=await clients[0].create({gameId,modeId:'multiplayer',capacity,displayName:'Host',settings:{}}),seats=[host];
   for(let i=1;i<capacity;i++)seats.push(await clients[i].join({roomId:host.receipt.roomId,inviteSecret:host.inviteSecret,displayName:'Guest '+i}));
   const auth=i=>({roomId:host.receipt.roomId,seatToken:seats[i].seatToken});await clients[0].start(auth(0));
-  const packBase=new URL('../src/games/dotw/0.1.0-dev.1/',import.meta.url),pack=JSON.parse(await readFile(new URL('asset-pack.json',packBase),'utf8'));
+  const packBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),pack=JSON.parse(await readFile(new URL('asset-pack.json',packBase),'utf8'));
   const old=globalThis.document;globalThis.document={createElement:tag=>new Element(tag),head:new Element('head')};const players=[],errors=[];
   t.after(()=>{for(const p of players){p.abort.abort();p.instance.dispose();}globalThis.document=old;});
   for(let i=0;i<capacity;i++){
@@ -1585,7 +1585,7 @@ test('DOTW interactive setup through authenticated multiplayer DOM: public vote,
   const baseUrl=new URL('http://127.0.0.1:'+server.address().port+'/api/'),clients=[createRoomClient({baseUrl}),createRoomClient({baseUrl})];
   const host=await clients[0].create({gameId:'dotw',modeId:'multiplayer',capacity:2,displayName:'Host',settings:{hardMachineCards:1}});
   const guest=await clients[1].join({roomId:host.receipt.roomId,inviteSecret:host.inviteSecret,displayName:'Guest'}),seats=[host,guest],auth=i=>({roomId:host.receipt.roomId,seatToken:seats[i].seatToken});await clients[0].start(auth(0));
-  const packBase=new URL('../src/games/dotw/0.1.0-dev.1/',import.meta.url),pack=JSON.parse(await readFile(new URL('asset-pack.json',packBase),'utf8'));
+  const packBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),pack=JSON.parse(await readFile(new URL('asset-pack.json',packBase),'utf8'));
   const old=globalThis.document;globalThis.document={createElement:tag=>new Element(tag),head:new Element('head')};const players=[],errors=[];
   t.after(()=>{for(const p of players){p.abort.abort();p.instance.dispose();}globalThis.document=old;});
   for(let i=0;i<2;i++){
@@ -1729,7 +1729,7 @@ test('DOTW authored roster in authenticated room: public leader preview, exclusi
   const baseUrl=new URL('http://127.0.0.1:'+server.address().port+'/api/'),clients=[createRoomClient({baseUrl}),createRoomClient({baseUrl})];
   const host=await clients[0].create({gameId:'dotw',modeId:'multiplayer',capacity:2,displayName:'Host',settings:{hardMachineCards:1}});
   const guest=await clients[1].join({roomId:host.receipt.roomId,inviteSecret:host.inviteSecret,displayName:'Guest'}),seats=[host,guest],auth=i=>({roomId:host.receipt.roomId,seatToken:seats[i].seatToken});await clients[0].start(auth(0));
-  const packBase=new URL('../src/games/dotw/0.1.0-dev.1/',import.meta.url),pack=JSON.parse(await readFile(new URL('asset-pack.json',packBase),'utf8'));
+  const packBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),pack=JSON.parse(await readFile(new URL('asset-pack.json',packBase),'utf8'));
   const old=globalThis.document;globalThis.document={createElement:tag=>new Element(tag),head:new Element('head')};const players=[],errors=[];
   t.after(()=>{for(const p of players){p.abort.abort();p.instance.dispose();}globalThis.document=old;});
   for(let i=0;i<2;i++){

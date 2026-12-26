@@ -77,7 +77,7 @@ The public-selection authority primitive and action adapter are distinct from se
 
 
 ## 0.12.0 - Setup and assets
-setup-builder.js creates authority world from finalized public selection and typed content/board/zone/resource/phase data. Future versioned game runtime binds asset-pack.js and board-layout.js through game-view.js. The approved DOTW subset lives only in unregistered src/games/dotw/0.1.0-dev.1; it is not in dist. Build verifies declared pack version/hash/file membership when a release registers it. [Contract](setup-and-approved-renderer.md).
+setup-builder.js creates authority world from finalized public selection and typed content/board/zone/resource/phase data. Future versioned game runtime binds asset-pack.js and board-layout.js through game-view.js. The approved DOTW subset lives only in unregistered src/games/dotw/0.1.0; it is not in dist. Build verifies declared pack version/hash/file membership when a release registers it. [Contract](setup-and-approved-renderer.md).
 
 ## Authority composition (0.14.0)
 For the next game release, create a version-pinned JSON definition and explicit trusted server policy, then use createGameAssembly to produce the room authority. See [game assembly contract and release gate](game-assembly.md). It is server-side only; the hub still loads an exact registered browser runtime after room join.
@@ -87,7 +87,7 @@ A pure server-side query layer evaluates active modifiers for action legality/qu
 
 ## DOTW-specific orchestration (0.16.0)
 
-packages/games/dotw/digital-authority.js composes the shared assembly/interpreter. Private choice, live reveal ordering and automatic boundaries belong to this adapter; src/games/dotw/0.1.0-dev.1/view-bindings.js presents viewer-safe deltas. Authored domain effects and terminal conditions remain separate. [Contract](dotw-digital-flow.md).
+packages/games/dotw/digital-authority.js composes the shared assembly/interpreter. Private choice, live reveal ordering and automatic boundaries belong to this adapter; src/games/dotw/0.1.0/view-bindings.js presents viewer-safe deltas. Authored domain effects and terminal conditions remain separate. [Contract](dotw-digital-flow.md).
 
 ## 0.17.0 ordered choice and random transfer
 Versioned programs accept choose-order as bounded frozen owner/options continuation. DOTW digital-instructions helpers compose it and opt-in card-random. Same game view stage in map and guide, shared presentation scheduler and transaction/RNG ledger remain authority. [Contract](dotw-ordered-choices.md).
@@ -106,7 +106,7 @@ packages/games/dotw/passive-sources.js compiles optional flow.passiveBindings an
 - **Đưa lên:** `setup-relay.cmd` đưa trạm lên, thử thật rồi ghi địa chỉ vào `src/hub/connection.json`; workflow Pages dừng nếu chưa có địa chỉ. Hướng dẫn: `product/docs/deployment.md`.
 - **19 phép thử cũ:** 18 cái viết theo trình tự cũ (bầu trước khi đặt trại), 1 cái chờ chữ không dấu; đã sửa phép thử, không sửa luật.
 - **Hai phép thử đổi có chủ ý:** trước đây cấm phát file luật ra trang, nay trang phải có luật cho chủ phòng; vẫn cấm file của máy chủ.
-- **Kiểm chứng:** 359/359 đạt trên bản xuất từ git. Bản tiêu chuẩn: 318 bước giống hệt trước. Trình duyệt, trang tĩnh trong thư mục con: tạo phòng, khách vào, chủ phòng rời rồi mở lại, ván 2 người tới kết thúc với luật trong trình duyệt. Ván 3 và 4 người tới kết thúc qua trạm trên máy, chủ phòng chạy bằng Node với cùng mã. Bằng chứng: [evidence/github-pages-20261226/](evidence/github-pages-20261226/).
+- **Kiểm chứng:** 359/359 đạt trên bản xuất từ git. Bản tiêu chuẩn: 318 bước giống hệt trước. Trình duyệt, trang tĩnh trong thư mục con: tạo phòng, khách vào, chủ phòng rời rồi mở lại, ván 2 người tới kết thúc với luật trong trình duyệt. Ván 3 và 4 người tới kết thúc qua trạm trên máy, chủ phòng chạy bằng Node với cùng mã. Bằng chứng: lưu trên máy phát triển.
 - **Còn lại:** thử với Cloudflare thật và trên điện thoại thật; đổi chủ phòng giữa ván chưa có. Trong lúc làm có một lần build nhầm vào `product/dist/`; 4173 vẫn chạy bình thường.
 
 ## 26/12/2026 — Đổi chủ phòng, kết nối từng người chơi, một file đưa game lên
@@ -120,5 +120,5 @@ packages/games/dotw/passive-sources.js compiles optional flow.passiveBindings an
 - **4173** có cùng tính năng qua máy chủ trên máy (cần khởi động lại): không hỏi trong 10 giây là mất kết nối.
 - **Giao diện:** nút "Người chơi 2/2" trên thanh tên game; "Đóng phòng" chuyển vào cửa sổ này.
 - **`deploy.cmd`** thay `setup-relay.cmd` (đã xóa): đưa trạm lên khi trạm đổi, commit, push, chờ GitHub thử và phát, mở trang. Push lên `main` nay tự phát trang; phép thử hỏng thì trang cũ giữ nguyên.
-- **Kiểm chứng:** 366/366 đạt trên bản sao sạch; bản tiêu chuẩn 318 bước giống hệt trước. Trình duyệt, hai thẻ: trao quyền, đóng thẻ chủ phòng, nhận quyền, mở lại ván cũ, cỡ 375 và 1280. Tự chuyển và chủ phòng im lặng: phép thử tự động. `deploy.cmd`: thử với kho Git giả trên máy và Wrangler giả. Bằng chứng: [evidence/host-migration-20261226/](evidence/host-migration-20261226/).
+- **Kiểm chứng:** 366/366 đạt trên bản sao sạch; bản tiêu chuẩn 318 bước giống hệt trước. Trình duyệt, hai thẻ: trao quyền, đóng thẻ chủ phòng, nhận quyền, mở lại ván cũ, cỡ 375 và 1280. Tự chuyển và chủ phòng im lặng: phép thử tự động. `deploy.cmd`: thử với kho Git giả trên máy và Wrangler giả. Bằng chứng: lưu trên máy phát triển.
 - **Còn lại:** chạy thật lần đầu với tài khoản của user; thử điện thoại thật.

@@ -1,6 +1,7 @@
-import { createAssetResolver } from '../../../runtime/asset-pack.js';
-import { axialBoardLayout } from '../../../runtime/board-layout.js';
-import { mountGameView, reduceProjectedBoard } from '../../../runtime/game-view.js';
+// Early DOTW adapter, kept only so the shared engine and room tests can drive a small view. The game itself never loads it.
+import { createAssetResolver } from '../../../src/runtime/asset-pack.js';
+import { axialBoardLayout } from '../../../src/runtime/board-layout.js';
+import { mountGameView, reduceProjectedBoard } from '../../../src/runtime/game-view.js';
 
 // This adapter binds original approved artwork to viewer-safe presentation
 // data. It never computes occupancy, quantities, faction rules or outcomes.
@@ -128,7 +129,7 @@ export function reduceDotwDigitalFlowPresentation(state,event){
   return state;
 }
 export function createDotwViewBindings(pack,base,describe){
-  if(pack?.packId!=='dotw-approved-ui'||pack.version!=='0.1.0-dev.1'||pack.approvalVersion!=='shared-assets-damage-die-black-red-r1'||typeof describe!=='function')throw new TypeError('Invalid DOTW development view');
+  if(pack?.packId!=='dotw-approved-ui'||pack.version!=='0.1.0'||pack.approvalVersion!=='shared-assets-damage-die-black-red-r1'||typeof describe!=='function')throw new TypeError('Invalid DOTW development view');
   const resolver=createAssetResolver(pack,base);
   for(const id of new Set([...Object.values(terrainAssets),...Object.values(resourceAssets),...Object.values(faceAssets),...componentAssets]))resolver.resolve(id);
   const checkArt=object=>{for(const key of ['assetId','flagAssetId','habitatAssetId','goalAssetId'])if(object?.[key]!=null)resolver.resolve(object[key]);};

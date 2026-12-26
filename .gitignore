@@ -9,3 +9,8 @@ coverage/
 Thumbs.db
 .wrangler/
 .dev.vars*
+# Development records and tools of the local workspace: kept on disk, never published.
+docs/evidence/
+docs/testing.md
+docs/ui-flow-acceptance.md
+scripts/build-rule-concepts.mjs

@@ -1,6 +1,6 @@
 # DOTW view bindings
 
-Development module: src/games/dotw/0.1.0-dev.1/view-bindings.js.
+Module: src/games/dotw/0.1.0/view-bindings.js.
 
 mountDotwView receives a joined context, the approved pack and its release directory URL, a viewer-safe describe function, setup action names and optional session options. It delegates to the shared game view. The describe function supplies authoritative projection coordinates, pieces, roster, hand and phase. Terrain codes R, DB, DL, N bind to approved forest, plains, wetland and mountain assets. Unknown terrain fails closed. Setup board-ready payloads use the same binding before the visible placement deltas.
 
@@ -80,7 +80,7 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **Không quay lại được:** qua lúc lật bài; qua bước rút bài hoặc chọn bài ngẫu nhiên trong pha này; qua lúc xem trước lá Máy (Punch Card Reader).
 - **Mã:** `packages/engine/index.js`, `packages/rule-engine/{game-adapter,game-assembly}.js`, `packages/games/dotw/{digital-authority,multiplayer-authority,company-roster}.js`, `src/runtime/{game-view,presentation}.js`, `src/games/dotw/0.1.0/{entry,history}.js`, `style.css`.
 - **Kiểm chứng:** 304 phép thử, 285 đạt; 19 lỗi trùng đúng danh sách lỗi cũ của setup-builder. Có 4 phép thử mới (2 và 3 người, đảo thứ tự, quay lại bước của người khác, lệnh trễ, khóa sau khi rút bài, giao diện). Các phép thử cũ được sửa để trả lời theo nút mới. Trình duyệt hai người, 1440×900 và 375×812, có tải lại trang: đạt, không lỗi console.
-- **Bằng chứng:** [evidence/reveal-order-20261226/](evidence/reveal-order-20261226/) (4 ảnh).
+- **Bằng chứng:** lưu trên máy phát triển (4 ảnh).
 - **Chưa kiểm:** ván 4 người có thứ tự đảo; hai lệnh bấm cùng lúc thật qua mạng; 1920×1080; điện thoại nằm ngang.
 - **4173 và dist/:** chưa build, chưa khởi động lại; khởi động lại sẽ mất phòng đang mở.
 - **Còn lại:** user xem và duyệt; Critter Moon bước 2 trở đi; UI-08.
@@ -95,7 +95,7 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **Hình tạm:** chân dung và hình lá mới trỏ tới hình bản tiêu chuẩn đã duyệt (`assetId`, `artCardId` trong danh mục), không tạo hoặc sửa hình. Trong một phe, 4 Thủ lĩnh có 4 chân dung khác nhau; khác phe có thể trùng hình.
 - **Giao diện chọn phe:** nhãn "Critter Moon" ở Thủ lĩnh mới; màn hình rộng xếp 4 Thủ lĩnh một hàng, điện thoại 2 cột.
 - **Kiểm chứng:** 310 phép thử, 291 đạt; 19 lỗi trùng đúng danh sách lỗi cũ của setup-builder. 6 phép thử mới (`tests/critter-moon.test.mjs`): chọn và chia bài đủ 16 Thủ lĩnh, ván tiêu chuẩn không thấy Critter Moon, dữ liệu nội bộ không ra trình duyệt. So mã cũ và mới ở bản tiêu chuẩn: 6 ván, 318 bước, kết quả giống hệt. Trình duyệt hai người 1440×900 (chọn phe, xem bộ bài, lật bài) và 375×812 (chọn phe), trong bản sao tạm có mở khóa.
-- **Bằng chứng:** [evidence/critter-moon-catalog-20261226/](evidence/critter-moon-catalog-20261226/) (4 ảnh).
+- **Bằng chứng:** lưu trên máy phát triển (4 ảnh).
 - **Chưa kiểm:** 1920×1080; điện thoại nằm ngang; ván trọn vẹn có lá Critter Moon.
 - **4173 và dist/:** chưa build, chưa khởi động lại; khởi động lại sẽ mất phòng đang mở.
 - **Còn lại:** user duyệt tên kỹ năng; bước 3 (18 kỹ năng dễ), bước 4 (6 kỹ năng khó, Linh trùng), hình riêng, chơi trọn ván rồi mới mở khóa; UI-08.
@@ -110,7 +110,7 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **Sửa ở cả bản tiêu chuẩn:** dự báo sát thương công khai trước đây không đọc kỹ năng duy trì, nên Né tránh và Trạm cứu thương vẫn hiện mức sát thương thường; nay khớp với lần tung thật. Lịch sử ghi "Lò nung phát tán" khi thảm họa xảy ra trong pha lật.
 - **Chân dung:** 8 hình mới, đúng màu phe, cắt từ hình Thủ vệ có sẵn, CANDIDATE_REVIEW: `asset-library/v009/revisions/critter-moon-leaders-r1/`. 16 Thủ lĩnh dùng 16 hình khác nhau. Mỗi Thủ lĩnh mới còn giống nhân vật trên một lá Thủ vệ cùng phe. Hình trên 48 lá mới vẫn mượn của bản tiêu chuẩn.
 - **Kiểm chứng:** 328 phép thử, 309 đạt; 19 lỗi trùng đúng danh sách lỗi cũ của setup-builder. 18 phép thử mới (`tests/critter-moon-abilities.test.mjs`). So mã cũ và mới ở bản tiêu chuẩn: 6 ván, 318 bước giống hệt, trừ dự báo sát thương vừa sửa. Trình duyệt 1440×900 (chọn phe, chọn ô, chọn quà, lịch sử) và 375×812 (chọn phe), không lỗi console, trong bản sao tạm có mở khóa.
-- **Bằng chứng:** [evidence/critter-moon-abilities-20261226/](evidence/critter-moon-abilities-20261226/) (5 ảnh).
+- **Bằng chứng:** lưu trên máy phát triển (5 ảnh).
 - **Chưa kiểm trên trình duyệt:** 16 kỹ năng còn lại (đã có phép thử); 1920×1080; ván trọn vẹn.
 - **4173 và dist/:** chưa build, chưa khởi động lại; khởi động lại sẽ mất phòng đang mở.
 - **Tiếp:** user xem chân dung; bước 4 (6 kỹ năng khó, Linh trùng), hình riêng cho 48 lá, chơi trọn ván rồi mới mở khóa.
@@ -128,7 +128,7 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **Biểu tượng:** 4 PNG vẽ mới, CANDIDATE_REVIEW: `asset-library/v009/revisions/critter-tokens-r1/`.
 - **Kiểm chứng:** 349 phép thử, 330 đạt; 19 lỗi trùng đúng danh sách lỗi cũ của setup-builder. 21 phép thử mới. Bản tiêu chuẩn: 318 bước của 6 ván giống hệt trước. Build trong bản sao tạm: 226 file.
 - **Trình duyệt:** 1440×900 (mượn kỹ năng khi lật, dùng Chuồn chuồn, tải lại trang giữa lúc chọn, "Bắt đầu lượt") và 375×812 (menu, chọn ô của Bọ cánh cứng, đọc luật, thẻ phe), không tràn ngang. Bản sao tạm có mở khóa và cho Linh trùng dùng được ngay từ đầu để xem nhanh.
-- **Bằng chứng:** [evidence/critter-moon-critters-20261226/](evidence/critter-moon-critters-20261226/) (6 ảnh).
+- **Bằng chứng:** lưu trên máy phát triển (6 ảnh).
 - **Chưa kiểm trên trình duyệt:** 5 kỹ năng còn lại, Ong mật, Kiến (đã có phép thử); ván 3 và 4 người; 1920×1080; ván trọn vẹn.
 - **4173 và dist/:** chưa build, chưa khởi động lại; khởi động lại sẽ mất phòng đang mở.
 - **Tiếp:** user xem 4 biểu tượng; bước 5 (hình riêng cho 48 lá), bước 6 (chơi trọn ván 2, 3, 4 người) rồi mới mở khóa khi user đồng ý.
@@ -138,7 +138,7 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 **Hình: USER_APPROVED ("hình này ok rồi, nối vào game cho tôi"), đã nối vào mã nguồn. Không LOCKED.** Lời duyệt: `asset-library/v009/revisions/concept-overview-critter-r1/approval-user.json`.
 - **Nối hình:** `product/scripts/build-rule-concepts.mjs` đọc lời duyệt mới và kiểm hash; thêm `concept-overview-57.png`. Đủ 57/57 khái niệm có hình (44 hình). Hình và chữ cũ không đổi. Build 227 file.
 - **Kiểm chứng:** 349 phép thử, 330 đạt; 19 lỗi trùng đúng danh sách cũ của setup-builder. Lần chạy chung có 1 file hết giờ và 1 phép thử mới viết sai; đã chạy lại riêng, đạt 17/17 và 27/27. Bản tiêu chuẩn: 318 bước giống hệt trước.
-- **Trình duyệt:** 1211×908 và 375×812 trong bản sao tạm có mở khóa Critter Moon; không tràn ngang, không lỗi console. Bằng chứng: [evidence/critter-overview-20261226/](evidence/critter-overview-20261226/) (2 ảnh).
+- **Trình duyệt:** 1211×908 và 375×812 trong bản sao tạm có mở khóa Critter Moon; không tràn ngang, không lỗi console. Bằng chứng: lưu trên máy phát triển (2 ảnh).
 - **Còn thiếu:** trong màn chọn phe, Tra luật chưa có mục Linh trùng; mục này hiện từ khi ván bắt đầu.
 - **4173:** user tự chạy lại. Critter Moon vẫn khóa nên phòng tiêu chuẩn chưa thấy hình này.
 - **GitHub Pages:** user hỏi đã đủ để đưa lên chưa, và nhắc hướng: chủ phòng chạy luật, người khác gửi và nhận qua chủ phòng (khớp D05). Chưa đủ. Thiết kế: `docs/design/D08_GITHUB_PAGES_DEPLOY_PLAN_20261226.md`, chờ user chọn điểm trung gian. Chưa sửa cấu trúc, chưa đưa gì lên mạng.

@@ -1,6 +1,14 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
 - **Unreleased UI-03 candidate:** Even white grooves between all hexes, terrain art fitted per master; metal walls without brick lines (art approved 2026-12-25); faction cards no longer repeat the ongoing skill text.
+- **Unreleased repository clean-up:** Development evidence, test logs and a local-only generator are no longer tracked; the superseded DOTW 0.1.0-dev.1 folder, whose images duplicated 0.1.0, is gone and its tests now check the published release. The README describes the current product.
+- **Unreleased solid die and card notes:** The damage die is a solid cube that tumbles over the board and rests flat on the face already drawn by the authority. Figures and items on every faction card open an explanation like the board counters.
+- **Unreleased figure alerts:** Faction card figures turn white on orange for bad news (health 2 or less, no breaches left) and white on green when enough to build a camp or enter the Core.
+- **Unreleased landscape counters:** The counters tuck into the board's empty corners and the right column takes the freed width.
+- **Unreleased faction strips:** On a phone held sideways each faction is one low strip, so two factions fit under the guide.
+- **Unreleased phone landscape buttons:** The guide's buttons share one narrow right column with wrapping labels; the guide keeps its height.
+- **Unreleased abilities tab:** Every faction's card library has a last tab with its shared and own abilities, drawn exactly like the overview at faction choice.
+- **Unreleased phone landscape and text size:** A phone held sideways shows the board beside one scrolling column with the guide and the players; both side tabs are there from the starting camps on; ordinary text is never smaller than the health number and grows with the screen.
 - **Unreleased Critter Moon opened:** The edition can be chosen after automated full games with 2, 3 and 4 seats; its critter rule is listed from the faction choice on.
 - **Unreleased privacy fix:** Wrangler's local account cache is ignored by Git.
 - **Unreleased deploy fix:** `deploy.cmd` finds an installed Git that is not on PATH.

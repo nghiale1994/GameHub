@@ -17,10 +17,12 @@ export const dotwResourceAsset=id=>Object.hasOwn(resourceAssets,id)?resourceAsse
 const habitatLabels=Object.freeze({'habitat-forest-maple-r6':'Rừng','habitat-plains-rice-r6':'Đồng bằng','habitat-wetland':'Đầm lầy','habitat-mountain':'Núi'});
 const itemResourceLabels=Object.freeze({'item-maps':'Bản đồ','item-bread':'Bánh mì','item-potions':'Thuốc','item-rockets':'Tên lửa'});
 export const dotwResourceLabel=id=>Object.hasOwn(itemResourceLabels,id)?itemResourceLabels[id]:Object.hasOwn(resourceLabels,id)?resourceLabels[id]:id;
+// The printed die: four targets, one double slash opposite one blank.
+const dieFaces=['target','target','target','target','double-slash','blank'].map(f=>faceAssets[f]);
 // The face was drawn by the authority; these only say how to show it.
 const damageRoll=event=>event?.kind==='RANDOM_RESOLVED'&&Object.hasOwn(faceAssets,event.payload?.displayFace);
 const damageText=p=>p.undecided?'Kết quả '+p.damage+' sát thương, có thể tung lại':p.damage>0?'Nhận '+p.damage+' sát thương '+(p.threat==='melee'?'cận chiến':'tầm xa'):'Không nhận sát thương';
-export const dotwEventRoll=event=>damageRoll(event)?{face:faceAssets[event.payload.displayFace],frames:Object.values(faceAssets),caption:damageText(event.payload),tone:event.payload.damage>0?'danger':null}:null;
+export const dotwEventRoll=event=>damageRoll(event)?{face:faceAssets[event.payload.displayFace],faces:dieFaces,caption:damageText(event.payload),tone:event.payload.damage>0?'danger':null}:null;
 // While the die still rolls, the live line must not give the result away; history does.
 export const dotwEventLabel=(event,live)=>damageRoll(event)?live?'Đang tung xúc xắc sát thương':'Xúc xắc sát thương: '+damageText(event.payload).toLowerCase():machineLabel(event)??defaultEventLabel(event);
 // Plain words for what the Machine just did, taken from the event alone.
@@ -71,7 +73,7 @@ function machineDuration({kind,payload:p={}}){
   if(kind==='DOTW_PURSUIT')return p.sources?.length?250:150;
   return null;
 }
-export const dotwEventDuration=event=>damageRoll(event)?1700:event.kind==='PIECE_MOVED'&&Array.isArray(event.payload?.path)&&event.payload.path.length>2?Math.min(1500,450+250*(event.payload.path.length-1)):machineDuration(event)??defaultEventDuration(event);
+export const dotwEventDuration=event=>damageRoll(event)?2300:event.kind==='PIECE_MOVED'&&Array.isArray(event.payload?.path)&&event.payload.path.length>2?Math.min(1500,450+250*(event.payload.path.length-1)):machineDuration(event)??defaultEventDuration(event);
 export const dotwChangedAsset=event=>event.kind==='DOTW_SURVEILLANCE_EXHAUSTED'?'pile-used':event.kind==='RESOURCE_CHANGED'?event.payload.resourceId==='damage'?'hud-hp':dotwResourceAsset(event.payload.resourceId):null;
 export const dotwEventAsset=(event,live)=>{
   if(live&&damageRoll(event))return null;
@@ -234,7 +236,7 @@ export function createDotwViewBindings(pack,base,describe,cardArtPack=null,ruleC
   const withShortLine=(c,apLeft)=>c&&{...c,shortLabel:c.cardFace?.borrowed?c.cardFace.abilityLabel:String(c.label??'').split(/\s[-–—]\s/)[0],habitatLabel:habitatLabels[c.habitatAssetId],apLeft};
   const stepsOf=c=>{const base=ruleCards?.machine?.[c.machineType],own=ruleCards?.factory?.[c.machineType];return base?[...base.base.map(runs=>({runs})),...(c.hard?base.extra.map(runs=>({runs,extra:true})):[])]:own?[...ruleCards.factoryCommon,...own].map(runs=>({runs})):undefined;};
   const withMachineArt=c=>!c?.illustrated?c:{...c,steps:stepsOf(c),...(art?{}:{assetId:undefined,illustrated:false})};
-  const withLibrary=library=>library?{...library,tabs:library.tabs.map(tab=>({...tab,pileAssetId:resolver.ids.includes(tab.pileAssetId)?tab.pileAssetId:undefined,cards:(tab.cards??[]).map(withCardArt)}))}:library;
+  const withLibrary=library=>library?{...library,...(library.skills?{skills:library.skills.cards.length&&library.skills.cards.every(c=>c.cardFace)?{...library.skills,cards:library.skills.cards.map(withCardArt)}:undefined}:{}),tabs:library.tabs.map(tab=>({...tab,pileAssetId:resolver.ids.includes(tab.pileAssetId)?tab.pileAssetId:undefined,cards:(tab.cards??[]).map(withCardArt)}))}:library;
   for(const id of new Set([...helpAssets,...Object.values(terrainAssets),...Object.values(resourceAssets),...Object.values(faceAssets),...componentAssets]))resolver.resolve(id);
   const checkArt=object=>{for(const key of ['assetId','flagAssetId','habitatAssetId','goalAssetId','firstPlayerAssetId'])if(object?.[key]!=null)resolver.resolve(object[key]);};
   const project=(state,id)=>{
@@ -257,7 +259,7 @@ export function createDotwViewBindings(pack,base,describe,cardArtPack=null,ruleC
     const e=event.kind==='SETUP_BOARD_READY'?{...event,payload:{...event.payload,board:bindDotwBoard(event.payload.board)}}:event;
     return reduceDotwDigitalFlowPresentation(reduceProjectedBoard(state,e,latest),e);
   };
-  return {describe:project,assetResolver:resolver,resourceAsset:dotwResourceAsset,resourceLabel:dotwResourceLabel,eventAsset:dotwEventAsset,eventLabel:dotwEventLabel,eventRoll:dotwEventRoll,eventNotice:dotwEventNotice,changedAsset:dotwChangedAsset,sessionOptions:{reducePresentation,durationFor:dotwEventDuration}};
+  return {describe:project,assetResolver:resolver,resourceAsset:dotwResourceAsset,resourceLabel:dotwResourceLabel,eventAsset:dotwEventAsset,eventLabel:dotwEventLabel,eventRoll:dotwEventRoll,rollFaces:dieFaces,eventNotice:dotwEventNotice,changedAsset:dotwChangedAsset,sessionOptions:{reducePresentation,durationFor:dotwEventDuration}};
 }
 // UI-02: a local draft never reserves a faction or submits a game command.
 // The authority remains the sole source for claims, legal choices and consensus.

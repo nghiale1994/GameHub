@@ -24,5 +24,5 @@ The existing D01/D03 direction order, perimeter profile, 1/2/2/2 distribution an
 ## Run
 From product: `npm start` (build allowlist + private/local room service). Create DOTW Multiplayer room, select capacity and difficult-card count, join with invited players, select faction/leader, place initial camp/organizer concurrently with explicit confirmation, then agree first player. No public hosting or Git commit made.
 
-- UI-03 board renderer candidate and per-flow acceptance protocol: [UI gate](ui-flow-acceptance.md); actual browser visual QA pending.
+- UI-03 board renderer candidate and per-flow acceptance protocol: UI gate (tài liệu nội bộ); actual browser visual QA pending.
 

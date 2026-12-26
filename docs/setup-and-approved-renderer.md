@@ -30,7 +30,7 @@ packages/rule-engine/setup-builder.js implements createSetupBuilder({plan,conten
 
 ## Asset pack
 
-Exact copies under src/games/dotw/0.1.0-dev.1/asset-pack.json and assets/*.png. Registry source: asset-library/v009/shared-asset-approved-registry.json (shared-assets-damage-die-black-red-r1). All 13 selected master records LOCKED; SHA-256 checked before copy and checked after copy plus Node test. Original provenance recorded in v007 manifest and damage-die-black-red-r1 provenance. No master changed, no new image/rendered illustration, no review source/fixture copied.
+Exact copies under src/games/dotw/0.1.0/asset-pack.json and assets/*.png. Registry source: asset-library/v009/shared-asset-approved-registry.json (shared-assets-damage-die-black-red-r1). All 13 selected master records LOCKED; SHA-256 checked before copy and checked after copy plus Node test. Original provenance recorded in v007 manifest and damage-die-black-red-r1 provenance. No master changed, no new image/rendered illustration, no review source/fixture copied.
 
 | Asset group | IDs |
 |---|---|

@@ -31,7 +31,7 @@ test('Flickering Shadow in the view: both answers say what they do, and the firs
 });
 test('critters in the view: token on every faction card, guide in the reveal, menu in the turn, undo text and history',()=>{
   const s=scene('mystic-mending',({set,put,tiles})=>{set('a','critter',1);set('a','damage',1);put('pollution',tiles[4],1);});let v=view(s);
-  assert.deepEqual(me(v).items.at(-1),{id:'critter',assetId:'critter-dragonfly',label:'Linh trùng Chuồn chuồn',available:true});assert.equal(v.roster[1].items.at(-1).available,false);
+  {const {note,conceptId,...item}=me(v).items.at(-1);assert.deepEqual(item,{id:'critter',assetId:'critter-dragonfly',label:'Linh trùng Chuồn chuồn',available:true});assert.equal(conceptId,'LINH_TRUNG');assert.match(note.map(r=>r.text).join(''),/^Dời toàn bộ ô nhiễm .* xây trại\.$/);}assert.equal(v.roster[1].items.at(-1).available,false);
   assert.deepEqual(v.decision.options.map(o=>o.kind),['USE_REVEAL','SKIP_REVEAL','USE_CRITTER']);s.send('a','SKIP_REVEAL');v=view(s);
   assert.equal(v.decision,null);assert.match(words(v.offerPrompt),/^Bạn có thể dùng Linh trùng Chuồn chuồn: .* Bấm “Bắt đầu lượt”/);assert.equal(v.offerLabels.USE_CRITTER,'Dùng Linh trùng Chuồn chuồn');assert.match(view(s,'b').waiting,/^Chờ .+ bấm “Bắt đầu lượt”\.$/);
   s.send('a','USE_CRITTER');v=view(s);assert.deepEqual(v.choiceConcepts,['LINH_TRUNG']);assert.match(view(s,'b').waiting,/dùng Linh trùng Chuồn chuồn\.$/);assert.match(v.undoLabel,/bạn dùng Linh trùng Chuồn chuồn$/);assert.ok(!v.choiceNote);
