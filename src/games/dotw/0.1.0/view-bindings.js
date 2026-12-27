@@ -326,7 +326,7 @@ export function createDotwSetupRenderer(){
 }
 // Call only after an authenticated room join, when a real game adapter exists.
 // Rule text is optional: without it every rule name stays plain, readable text.
-export function createRuleConcepts(data,overviewPack=null,base=null){
+export function createRuleConcepts(data,overviewPack=null,base=null,topics={}){
   if(data===null||data===undefined)return null;
   if(data.packId!=='dotw-rule-concepts'||!Array.isArray(data.concepts))throw new TypeError('Invalid DOTW rule concepts');
   const byId=new Map(data.concepts.map(c=>[c.id,c]));
@@ -343,9 +343,11 @@ export function createRuleConcepts(data,overviewPack=null,base=null){
       for(const c of o.concepts)pictures.set(c.id,Object.freeze({assetId:o.assetId,url,width:o.width,height:o.height,cropTop:o.cropTop,top:c.top,shared,note:o.note??''}));
     }
   }
-  return Object.freeze({list:Object.freeze(data.concepts.map(c=>Object.freeze({id:c.id,title:c.title,text:c.rules.flat().map(r=>r.text).join('')}))),get:id=>byId.get(id)??null,overview:id=>pictures.get(id)??null,cards});
+  // A topic replaces the picture: its own short steps, and one scene for each line of the rule.
+  for(const [id,t] of Object.entries(topics))if(!byId.has(id)||t.scenes.length!==byId.get(id).rules.length||[t.lead,...t.overview.flatMap(s=>[s.text,s.key??[]])].flat().some(r=>r.conceptId!==undefined&&!byId.has(r.conceptId)))throw new TypeError('Invalid DOTW rule topic');
+  return Object.freeze({topic:id=>topics[id]??null,list:Object.freeze(data.concepts.map(c=>Object.freeze({id:c.id,title:c.title,text:c.rules.flat().map(r=>r.text).join('')}))),get:id=>byId.get(id)??null,overview:id=>pictures.get(id)??null,cards});
 }
-export function mountDotwView(root,context,{pack,cardArtPack=null,ruleConcepts=null,overviewPack=null,base,describe,setupActions,sessionOptions={},setupLayout=false,compactGuide=true,history=null}){
-  const concepts=createRuleConcepts(ruleConcepts,overviewPack,base),bindings=createDotwViewBindings(pack,base,describe,cardArtPack,concepts?.cards);
+export function mountDotwView(root,context,{pack,cardArtPack=null,ruleConcepts=null,overviewPack=null,topics={},base,describe,setupActions,sessionOptions={},setupLayout=false,compactGuide=true,history=null}){
+  const concepts=createRuleConcepts(ruleConcepts,overviewPack,base,topics),bindings=createDotwViewBindings(pack,base,describe,cardArtPack,concepts?.cards);
   return mountGameView(root,context,{...bindings,concepts,historyView:history?(events,state,viewer)=>history(events,state,{roster:bindings.describe(state,viewer).roster}):null,setupActions,compactGuide,setupRenderer:setupLayout?createDotwSetupRenderer():null,sessionOptions:{...sessionOptions,...bindings.sessionOptions}});
 }

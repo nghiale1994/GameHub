@@ -1,6 +1,6 @@
 import {mountDotwView,dotwLossText} from './view-bindings.js';
 import {dotwHistory} from './history.js';
-import {machineKindNotes,machinePanel,screenGuide} from './screen-guide.js';
+import {machineKindNotes,machinePanel,screenGuide,terrainTopic} from './screen-guide.js';
 import {soloFlow,soloHand,soloPlacement,soloWelcome,soloWords} from './solo-view.js';
 const portrait={burren:'portrait-boar',skarwen:'portrait-squirrel',guszper:'portrait-bear',urzai:'portrait-lizard',neztor:'portrait-fox',thexulia:'portrait-owl',zyrinn:'portrait-egret',aylitza:'portrait-turtle'};
 const colors={order:'orange',sect:'purple',council:'gold',coven:'blue'};
@@ -38,7 +38,9 @@ export function coreSlotLayout(gate,tiles){
   return dx===-1&&dy===0?'counter-right':dx===0&&dy===1?'bottom-left':undefined;
 }
 // Authored text with explicit rule links: "[shown words|CONCEPT_ID]".
-const rich=text=>text.split(/(\[[^\]|]+\|[A-Z_]+\])/).filter(Boolean).map(part=>{const m=/^\[([^\]|]+)\|([A-Z_]+)\]$/.exec(part);return m?{text:m[1],conceptId:m[2]}:losses(part);}).flat();
+const rich=text=>text.split(/(\[[^\]|]+\|[A-Z_]+\])/).filter(Boolean).map(part=>{const m=/^\[([^\]|]+)\|([A-Z_]+)\]$/.exec(part);return m?{text:m[1],conceptId:m[2]}:grounded(part);}).flat();
+// Every plain mention of terrain opens the one rule that explains it.
+const grounded=text=>text.split(/(địa hình phe|địa hình)/iu).filter(Boolean).flatMap(part=>/^địa hình/iu.test(part)?{text:part,conceptId:'DIA_HINH'}:losses(part));
 // Losing the game is the one word that must not be missed: "cả nhóm thua", "bạn sẽ thua".
 const losses=text=>text.split(/(?<=(?:[Bb]ạn|[Cc]ả nhóm)(?: sẽ)? )(thua)(?!\p{L})/u).filter(Boolean).map(x=>x==='thua'?{text:x,tone:'loss'}:{text:x});
 const richAll=map=>Object.fromEntries(Object.entries(map).map(([id,text])=>[id,rich(text)]));
@@ -62,7 +64,7 @@ function gameFlow(critterMoon){
   return {lead:rich('Ván đấu gồm nhiều vòng. Mỗi vòng có 2 pha: pha lật [Thủ vệ|THU_VE_DANG_HOAT_DONG], rồi [pha hành động|HANH_DONG_AP].'),phases:[
     {title:'Pha 1: Lật Thủ vệ',who:rich('Cả nhóm làm cùng lúc.'),steps:[
       {text:rich('Mọi người cùng chọn kín 1 [Thủ vệ|THU_VE_DANG_HOAT_DONG] trong [Tay bài|RUT_THU_VE].'),
-        key:rich('Bước này rất quan trọng: Thủ vệ bạn chọn quyết định cách [di chuyển|DI_CHUYEN] theo [hành lang|HANH_LANG], số [điểm hành động|HANH_DONG_AP] và kỹ năng của bạn trong cả vòng.'),
+        key:rich('Bước này rất quan trọng: Thủ vệ bạn chọn quyết định bạn [đi xa|HANH_LANG] trên [địa hình|DIA_HINH] nào, có bao nhiêu [điểm hành động|HANH_DONG_AP] và có kỹ năng gì trong cả vòng.'),
         scene:{label:'Bốn phe cùng chọn một lá úp',cells:flowExample.map(x=>cell(x,()=>({card:{down:'pile-hand'}})))}},
       {text:rich('Khi mọi người đã chốt, tất cả các lá được lật cùng lúc. Không thể đổi lá sau khi chốt.'),
         scene:{label:'Bốn lá được lật cùng lúc',cells:flowExample.map(x=>cell(x,card=>({card})))}},
@@ -82,7 +84,7 @@ const hudNotes=richAll({mech:'Cơ giáp trên bàn cờ, tính cả ở Lõi. M�
 const hudConcepts={'machine-direction':'HUONG_MAY',toxic:'THANG_DOC_TO',rewild:'DAU_PHUC_HOI'};
 const hudInfo={inventory:{title:'Giới hạn cho phép',lead:rich('Số đang có / giới hạn. Nếu Máy thêm mà [vượt giới hạn cho phép|THIEU_KHO], cả nhóm thua. Chạm đúng giới hạn thì chưa thua.')},toxic:{title:'Thang độc tố',lead:'Số dấu trên thang / mức gây thảm họa.'},burial:{title:'Thủ vệ đã ngã xuống',lead:rich('Đếm riêng theo [địa hình|DIA_HINH] của Thủ vệ. Khi 2 Thủ vệ cùng địa hình [ngã xuống|THU_VE_NGA_XUONG], cả nhóm thua.'),iconAssetId:'pile-fallen'},rewild:{title:'Dấu phục hồi',lead:'Số dấu đã đặt / tổng số.'}};
 // The same kind of note for the figures and items on a faction card.
-const cardNotes=richAll({hp:'Mỗi sát thương trừ 1. Khi hết, một Thủ vệ [ngã xuống|THU_VE_NGA_XUONG] và sinh lực đầy lại.',support:'Khi đủ, thủ lĩnh có thể [xây trại|XAY_TRAI] ở ô đúng địa hình của phe. Xây xong, ủng hộ về 0.',camp:'Số trại đã xây / số trại cần để [xâm nhập Lõi|XAM_NHAP_LOI].',breach:'Số dấu đục lỗ đã đặt / tổng số của phe. Hết dấu thì không đục thêm được.','item-maps':'[Di chuyển|DI_CHUYEN] hoặc [tập hợp|TAP_HOP] thủ lĩnh. Lấy tại trại của The Order.','item-rockets':'[Tiêu diệt 1 cơ giáp|TIEU_DIET_CO_GIAP] cùng ô hoặc [đục lỗ 1 tường|DUC_LO_TUONG] cạnh ô. Lấy tại trại của The Sect.','item-bread':'Nhận thêm 1 [điểm hành động|HANH_DONG_AP] trong lượt này. Lấy tại trại của The Council.','item-potions':'[Hồi phục|HOI_PHUC_SINH_LUC] toàn bộ sinh lực hoặc [dọn ô nhiễm|DON_O_NHIEM] ở ô của mình. Lấy tại trại của The Coven.'});
+const cardNotes=richAll({hp:'Mỗi sát thương trừ 1. Khi hết, một Thủ vệ [ngã xuống|THU_VE_NGA_XUONG] và sinh lực đầy lại.',support:'Khi đủ, thủ lĩnh có thể [xây trại|XAY_TRAI] ở ô có [địa hình phe|DIA_HINH], dù Thủ vệ đang hoạt động có địa hình nào. Xây xong, ủng hộ về 0.',camp:'Số trại đã xây / số trại cần để [xâm nhập Lõi|XAM_NHAP_LOI].',breach:'Số dấu đục lỗ đã đặt / tổng số của phe. Hết dấu thì không đục thêm được.','item-maps':'[Di chuyển|DI_CHUYEN] hoặc [tập hợp|TAP_HOP] thủ lĩnh. Lấy tại trại của The Order.','item-rockets':'[Tiêu diệt 1 cơ giáp|TIEU_DIET_CO_GIAP] cùng ô hoặc [đục lỗ 1 tường|DUC_LO_TUONG] cạnh ô. Lấy tại trại của The Sect.','item-bread':'Nhận thêm 1 [điểm hành động|HANH_DONG_AP] trong lượt này. Lấy tại trại của The Council.','item-potions':'[Hồi phục|HOI_PHUC_SINH_LUC] toàn bộ sinh lực hoặc [dọn ô nhiễm|DON_O_NHIEM] ở ô của mình. Lấy tại trại của The Coven.'});
 const cardConcepts={hp:'SAT_THUONG_VA_SINH_LUC',support:'UNG_HO',camp:'TRAI_VA_TRAI_KHOI_DAU',breach:'DUC_LO_TUONG','item-maps':'BAN_DO','item-rockets':'TEN_LUA','item-bread':'BANH_MI','item-potions':'THUOC',critter:'LINH_TRUNG'};
 const explained=(m,factionId)=>({...m,conceptId:cardConcepts[m.id],note:m.id==='critter'?[...rich(critters[factionId][2]),...rich(' Dùng được 1 lần sau mỗi lần [xây trại|XAY_TRAI].')]:cardNotes[m.id]});
 const cardInfo=name=>({metrics:{title:'Chỉ số của '+name,lead:rich('Nền cam là bất lợi. Nền xanh lá là đã đủ để thực hiện.')},items:{title:'Vật phẩm của '+name,lead:rich('Mỗi loại có tối đa 1. [Dùng vật phẩm|DUNG_VAT_PHAM] trong lượt của mình, không tốn điểm hành động.')}});
@@ -233,7 +235,7 @@ export function describeDotw(state,viewer){
       {label:'Đã dùng',cards:used,pileAssetId:'pile-used',count:usedCount,note:usedCount>used.length?'Một số lá được đưa vào Đã dùng mà không lật công khai.':undefined},
       {label:'Đã ngã xuống',cards:ownFallen,pileAssetId:'pile-fallen',count:ownFallen.length}]}:null;
     return {...r,assetId:(portrait[l?.id]??l?.assetId),flagAssetId:f?.assetId,factionId:f?.id,factionColor:colors[f?.id],active:w.phase?.active===r.id&&!state.terminal,finished,goalAssetId:finished?'status-goal':undefined,firstPlayerAssetId:!solo&&!finished&&w.phase?.order?.[0]===r.id?'first-player':undefined,library,
-      info:board?cardInfo(r.name):undefined,metrics:board?[flagged(metric('hp',4-(resources.damage??0),4,'hud-hp','Sinh lực'),!finished&&4-(resources.damage??0)<=2,'warn','Sinh lực thấp'),...(campCount<8-rows.length?[flagged(metric('support',resources.support??0,campCount+1,'hud-support','Ủng hộ cho trại kế tiếp'),!finished&&(resources.support??0)>=campCount+1,'ready','Đủ để xây trại')]:[]),flagged(metric('camp',campCount,8-rows.length,'camp-'+colors[f?.id],'Trại'),!finished&&campCount>=8-rows.length,'ready','Đủ trại để xâm nhập Lõi'),flagged(metric('breach',breachCount,12/rows.length,'hud-breach','Đục lỗ tường'),!finished&&breachCount>=12/rows.length,'warn','Đã dùng hết lượt đục lỗ')].map(x=>explained(x)):[],
+      info:board?cardInfo(r.name):undefined,metrics:board?[flagged(metric('hp',4-(resources.damage??0),4,'hud-hp','Sinh lực'),!finished&&4-(resources.damage??0)<=2,'warn','Sinh lực thấp'),flagged(metric('breach',breachCount,12/rows.length,'hud-breach','Đục lỗ tường'),!finished&&breachCount>=12/rows.length,'warn','Đã dùng hết lượt đục lỗ'),...(campCount<8-rows.length?[flagged(metric('support',resources.support??0,campCount+1,'hud-support','Ủng hộ cho trại kế tiếp'),!finished&&(resources.support??0)>=campCount+1,'ready','Đủ để xây trại')]:[]),flagged(metric('camp',campCount,8-rows.length,'camp-'+colors[f?.id],'Trại'),!finished&&campCount>=8-rows.length,'ready','Đủ trại để xâm nhập Lõi')].map(x=>explained(x)):[],
       items:board?items.map((id,i)=>({id,assetId:id,label:itemLabels[i],available:resources[id]===1})).concat(critters[f?.id]&&Number.isSafeInteger(resources.critter)&&!finished?[{id:'critter',assetId:critters[f.id][0],label:critterName(f.id),available:resources.critter===1}]:[]).map(x=>explained(x,f?.id)):[],revealedCard:active[0]??null};
   });
   const m=extra.dotwCompanyBoard,supply=m?.supply;
@@ -267,8 +269,10 @@ export function describeDotw(state,viewer){
   const phase=w.phase,stage=phase?.phaseId;
   const me=roster.find(r=>r.id===viewer),leader=board?.pieces.find(p=>p.definitionId==='organizer'&&p.ownerId===viewer);let actionMenu=null;
   if(me&&leader&&stage==='act'&&phase.active===viewer&&!me.finished&&!state.terminal){
-    const own=extra.publicResources?.[viewer]??{},ap=own.ap??0,damage=own.damage??0,change=(label,from,to)=>label+' '+from+' → '+to,effects={HEAL:change('Sinh lực',4-damage,4),USE_POTIONS_HEAL:change('Sinh lực',4-damage,4),USE_BREAD:change('Điểm hành động',ap,ap+1)},ability=me.revealedCard?.cardFace?.abilityId;
-    actionMenu={pieceId:leader.id,label:leader.label,actionsLabel:'Hành động',actionsConcept:'HANH_DONG_AP',actionsReason:rich(ap>0?'Chưa có hành động nào đủ điều kiện.':'Đã hết [điểm hành động|HANH_DONG_AP].'),risk:rollRisk(extra.dotwActionRisk,damage),itemsConcept:'DUNG_VAT_PHAM',effects,confirmNotes:ap>0?{END_ACTIONS:'Còn '+ap+' điểm hành động chưa dùng sẽ mất.'}:{},prompt:ap>0?'Bấm '+leader.label+' trên bản đồ để chọn hành động. Còn '+ap+' điểm hành động.':'Đã hết điểm hành động. Bấm '+leader.label+' trên bản đồ nếu muốn dùng vật phẩm.',
+    const own=extra.publicResources?.[viewer]??{},ap=own.ap??0,damage=own.damage??0,change=(label,from,to)=>label+' '+from+' → '+to,effects={HEAL:change('Sinh lực',4-damage,4),USE_POTIONS_HEAL:change('Sinh lực',4-damage,4),USE_BREAD:change('Điểm hành động',ap,ap+1)},ability=me.revealedCard?.cardFace?.abilityId,
+      // Why some lit tiles are far away, said with this turn's own card.
+      ground=habitatLabels[me.revealedCard?.habitatAssetId],reach=ground?[{assetId:me.revealedCard.habitatAssetId},...rich(String(me.revealedCard.label).split(/\s[-–—]\s/)[0]+' đi được nhiều [ô '+ground+' liền nhau|HANH_LANG] trong một lần di chuyển.')]:null;
+    actionMenu={pieceId:leader.id,label:leader.label,actionsLabel:'Hành động',actionsConcept:'HANH_DONG_AP',actionsReason:rich(ap>0?'Chưa có hành động nào đủ điều kiện.':'Đã hết [điểm hành động|HANH_DONG_AP].'),risk:rollRisk(extra.dotwActionRisk,damage),spent:ap===0,...(reach?{hints:{MOVE:reach,USE_MAPS_MOVE:reach}}:{}),itemsConcept:'DUNG_VAT_PHAM',effects,confirmNotes:ap>0?{END_ACTIONS:'Còn '+ap+' điểm hành động chưa dùng sẽ mất.'}:{},prompt:ap>0?'Bấm '+leader.label+' trên bản đồ để chọn hành động. Còn '+ap+' điểm hành động.':'Đã hết điểm hành động. Bấm '+leader.label+' trên bản đồ nếu muốn dùng vật phẩm.',
       ...(Number.isSafeInteger(own.critter)?{extras:[{kind:'USE_CRITTER',label:'Dùng '+critterName(me.factionId),assetId:critters[me.factionId][0],concept:'LINH_TRUNG',usualCost:{resourceId:'critter',amount:-1},note:critters[me.factionId][2].replace(/\[([^\]|]+)\|[A-Z_]+\]/g,'$1'),reason:rich(own.critter===1?'Chưa có mục tiêu hợp lệ.':'[Xây một trại|XAY_TRAI] để dùng được Linh trùng.')}]}:{}),
       actions:actionRows.filter(x=>!x[3]||x[3]===ability).map(([kind,reason,note])=>({kind,usualCost:{resourceId:'ap',amount:-1},note:note??effects[kind],concept:kindConcepts[kind],reason:rich(ap>0?reason:'Đã hết [điểm hành động|HANH_DONG_AP].')})),
       items:me.items.filter(i=>itemUses[i.id]).map(i=>({...i,concept:itemConcepts[i.id],uses:itemUses[i.id].filter(u=>!u[3]||u[3]===ability).map(([kind,label,reason])=>({kind,label,reason:rich(reason),note:effects[kind],concept:kindConcepts[kind],usualCost:{resourceId:i.id,amount:-1}}))}))};
@@ -294,13 +298,15 @@ export function describeDotw(state,viewer){
     handNote:rich('Phe của lá bạn chọn hành động lượt này. Thủ vệ quyết định [điểm hành động|HANH_DONG_AP] và kỹ năng; không thể đổi lá sau khi chốt.'),
     waiting:null,firstPlayerNote:null,round:phase?.round?'Lượt '+phase.round:'',result:view.result?soloWords(view.result):undefined};
 }
+// Rules told with steps and small pictures instead of one drawn page.
+export const ruleTopics={DIA_HINH:terrainTopic(rich)};
 export function mount(root,context){
   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('style.css',import.meta.url).href;document.head.append(css);root.classList.add('dotw-release');
   let view=null,disposed=false;
   const fit=()=>{if(typeof window!=='undefined'&&root.getBoundingClientRect){root.style.setProperty('--dotw-available',Math.max(240,window.innerHeight-root.getBoundingClientRect().top-6)+'px');}};
   fit();css.addEventListener('load',fit,{once:true});if(typeof window!=='undefined'){window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);}
   const getPack=name=>fetch(new URL(name+new URL(import.meta.url).search,import.meta.url),{signal:context.signal}).then(r=>{if(!r.ok)throw Error('Không tải được tài nguyên DOTW');return r.json();});
-  const ready=Promise.all([getPack('asset-pack.json'),getPack('card-art-pack.json'),getPack('rule-concepts.json').catch(()=>null),getPack('concept-overview-pack.json').catch(()=>null)]).then(([pack,cardArtPack,ruleConcepts,overviewPack])=>{if(!disposed){view=mountDotwView(root,context,{pack,cardArtPack,ruleConcepts,overviewPack,base:new URL('./',import.meta.url),describe:describeDotw,setupLayout:true,history:dotwHistory,setupActions:{select:'SELECT_FACTION',clear:'CLEAR_FACTION',finalize:'START_SETUP'}});}}).catch(e=>{if(!disposed)root.textContent=e.message;});
+  const ready=Promise.all([getPack('asset-pack.json'),getPack('card-art-pack.json'),getPack('rule-concepts.json').catch(()=>null),getPack('concept-overview-pack.json').catch(()=>null)]).then(([pack,cardArtPack,ruleConcepts,overviewPack])=>{if(!disposed){view=mountDotwView(root,context,{pack,cardArtPack,ruleConcepts,overviewPack,topics:ruleTopics,base:new URL('./',import.meta.url),describe:describeDotw,setupLayout:true,history:dotwHistory,setupActions:{select:'SELECT_FACTION',clear:'CLEAR_FACTION',finalize:'START_SETUP'}});}}).catch(e=>{if(!disposed)root.textContent=e.message;});
   function dispose(){disposed=true;css.removeEventListener('load',fit);if(typeof window!=='undefined'){window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);}view?.dispose();css.remove();root.classList.remove('dotw-release');context.signal?.removeEventListener('abort',dispose);}
   context.signal?.addEventListener('abort',dispose,{once:true});return {dispose,ready};
 }

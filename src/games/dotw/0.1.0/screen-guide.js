@@ -32,6 +32,29 @@ export const machineKindNotes=rich=>[
   {...kindFace('mechs'),text:rich('Mỗi động cơ [triển khai|TRIEN_KHAI_CO_GIAP] 1 cơ giáp, rồi cơ giáp [truy đuổi|TRUY_DUOI] các Thủ lĩnh.')},
   {...kindFace('construction'),text:rich('Hai động cơ [tiến 2 nhịp|TIEN_NHIP] và dựng tường, rồi [xây nhà máy|XAY_NHA_MAY] ở mỗi ô bị vây kín.')}];
 
+const grounds=[
+  {label:'Rừng',faction:'The Order',flag:'faction-flag-order',tile:'terrain-forest',icon:'habitat-forest-maple-r6'},
+  {label:'Núi',faction:'The Sect',flag:'faction-flag-sect',tile:'terrain-mountain',icon:'habitat-mountain'},
+  {label:'Đồng bằng',faction:'The Council',flag:'faction-flag-council',tile:'terrain-plains',icon:'habitat-plains-rice-r6'},
+  {label:'Đầm lầy',faction:'The Coven',flag:'faction-flag-coven',tile:'terrain-wetland',icon:'habitat-wetland'}];
+/** The terrain rule in pictures: a short version, and one picture beside each line of the full rule text. */
+export const terrainTopic=rich=>{
+  const [forest,mountain]=grounds,path=(...stops)=>[{assetId:forest.tile,pieceAssetId:'portrait-boar'},...stops.map(stop=>({assetId:forest.tile,stop}))];
+  const factions={badge:'Bốn phe',label:'địa hình phe của mỗi phe, hình trên ô và biểu tượng trên lá',cells:grounds.map(g=>({assetId:g.flag,steps:[{assetId:g.tile,label:''},{assetId:g.icon,label:g.label}],tag:g.faction}))};
+  const deck={badge:'Ví dụ: The Order',label:'bộ 12 lá theo địa hình, 6 lá Rừng và 2 lá mỗi địa hình còn lại',cells:grounds.map((g,i)=>({steps:[{assetId:g.icon,label:g.label}],tag:i?'2 lá':'6 lá',tone:i?'muted':'good'}))};
+  const reach={label:'đi qua hai ô Rừng: Thủ vệ Rừng cần 1 lần đi, Thủ vệ Núi cần 2 lần',cells:[],trails:[{assetId:forest.icon,label:'Thủ vệ Rừng',tiles:path(undefined,1),cost:'1 lần đi',tone:'good'},{assetId:mountain.icon,label:'Thủ vệ Núi',tiles:path(1,2),cost:'2 lần đi',tone:'muted'}]};
+  const camp={badge:'Ví dụ: The Order, Thủ vệ Núi',label:'phe Rừng dùng Thủ vệ Núi: xây trại được ở ô Rừng, không xây được ở ô Núi',cells:[],trails:[forest,mountain].map((g,i)=>({assetId:g.icon,label:'Ô\u00a0'+g.label,tiles:[{assetId:g.tile,pieceAssetId:i?'portrait-boar':'camp-orange'}],cost:i?'Không xây được':'Xây được trại',tone:i?'bad':'good'}))};
+  const fallen={label:'một lá Núi của The Order và một lá Núi của The Council cùng ngã xuống thì thua',cells:[...[grounds[0],grounds[2]].map(g=>({assetId:g.flag,steps:[{assetId:mountain.icon,label:'Lá Núi'}],tag:'Ngã xuống',tone:'muted'})),{assetId:'pile-fallen',steps:[{assetId:mountain.icon,label:'2/2'}],tag:'Thua',tone:'bad'}]};
+  return {lead:rich('Địa hình trên lá Thủ vệ giúp bạn đi xa. Địa hình phe cho biết bạn được xây trại ở đâu.'),
+    overview:[
+      {text:rich('Có bốn loại địa hình. Mỗi phe có một địa hình phe cố định.'),scene:factions},
+      {text:rich('Trong một lần [di chuyển|DI_CHUYEN], [Thủ vệ đang hoạt động|THU_VE_DANG_HOAT_DONG] đi được nhiều ô liền nhau có cùng địa hình với lá đó. Đó là [hành lang|HANH_LANG].'),
+        key:rich('Trước khi chọn Thủ vệ, hãy nhìn đường bạn cần đi trên bản đồ. Lá có địa hình trùng với đường đó giúp tiết kiệm [điểm hành động|HANH_DONG_AP].'),scene:reach},
+      {text:rich('Bạn chỉ [xây trại|XAY_TRAI] được ở ô có địa hình phe, dù Thủ vệ đang hoạt động có địa hình nào.'),scene:camp}],
+    // In the order of the rule's lines.
+    scenes:[factions,deck,reach,camp,fallen]};
+};
+
 const figure=(id,value,max,assetId,label,dangerAt)=>({id,value,max,assetId,label,...(dangerAt?{dangerAt}:{})});
 // One made-up moment of a game. Its figures agree with each other in all three pictures.
 const example=[figure('mech',7,20,'mech','Cơ giáp',19),figure('wall',12,34,'wall','Tường',31),figure('pollution',22,30,'pollution','Ô nhiễm',25),figure('factory',1,3,'factory','Nhà máy',3)];
@@ -50,6 +73,7 @@ export function screenGuide(rich,{critterMoon=false,solo=false}={}){
         {mark:3,text:rich('[Dấu phục hồi|DAU_PHUC_HOI]: số nhà máy đã được phục hồi / tổng số dấu.')},
         {mark:4,text:rich('Thủ vệ đã [ngã xuống|THU_VE_NGA_XUONG], đếm theo địa hình. Khi có 2 lá cùng địa hình, '+everyone+' thua.')}],
       legend:{title:'Trên các ô',items:[
+        ...grounds.map(g=>({assetId:g.tile,text:rich('Ô '+g.label+', [địa hình phe|DIA_HINH] của '+g.faction+'.')})),
         {assetId:'portrait-boar',text:rich('Thủ lĩnh của mỗi phe. Trong lượt của bạn, bấm Thủ lĩnh để chọn hành động.')},
         {assetId:'camp-orange',text:rich('[Trại|TRAI_VA_TRAI_KHOI_DAU], theo màu phe.')},
         {assetId:'mech',text:rich('Cơ giáp, có thể gây [sát thương|XUC_XAC_SAT_THUONG] khi bạn hành động ở gần.')},
@@ -61,13 +85,13 @@ export function screenGuide(rich,{critterMoon=false,solo=false}={}){
         {assetId:'furnace',text:rich('Lò nung, nơi ô nhiễm [phát tán|PHAT_TAN_O_NHIEM] ra.')},
         {assetId:'core-active',text:rich('[Lõi|LOI_VA_CONG], đích đến của mọi phe.')}]}},
     {id:'faction',title:'Thẻ phe',scene:{kind:'faction',label:'Một thẻ phe với năm phần',flagAssetId:'faction-flag-order',assetId:'portrait-boar',name:'The Order',color:'orange',
-      metrics:[figure('hp',3,undefined,'hud-hp','Sinh lực'),figure('support',1,2,'hud-support','Ủng hộ'),figure('camp',2,6,'camp-orange','Trại'),figure('breach',1,6,'breach-orange','Dấu đục lỗ')],
+      metrics:[figure('hp',3,undefined,'hud-hp','Sinh lực'),figure('breach',1,6,'breach-orange','Dấu đục lỗ'),figure('support',1,2,'hud-support','Ủng hộ'),figure('camp',2,6,'camp-orange','Trại')],
       defender:{label:'Ristol',habitatAssetId:'habitat-forest-maple-r6',ap:4,abilityAssetId:'ability-reveal'},
       items:[['item-maps',true],['item-rockets',false],['item-bread',true],['item-potions',false],...(critterMoon?[['critter-bee',true]]:[])].map(([assetId,available])=>({assetId,available})),
       piles:[['pile-deck',6],['pile-hand',3],['pile-used',2],['pile-fallen',1]].map(([assetId,count])=>({assetId,count}))},
       items:[
         {mark:1,text:rich('Chân dung Thủ lĩnh. Bấm để tìm Thủ lĩnh đó trên bản đồ.')},
-        {mark:2,text:rich('[Sinh lực|SAT_THUONG_VA_SINH_LUC], [ủng hộ|UNG_HO], [trại|TRAI_VA_TRAI_KHOI_DAU] và dấu [đục lỗ|DUC_LO_TUONG]. Nền cam là bất lợi, nền xanh lá là đã đủ.')},
+        {mark:2,text:rich('[Sinh lực|SAT_THUONG_VA_SINH_LUC], dấu [đục lỗ|DUC_LO_TUONG], [ủng hộ|UNG_HO] và [trại|TRAI_VA_TRAI_KHOI_DAU]. Nền cam là bất lợi, nền xanh lá là đã đủ.')},
         {mark:3,text:rich('[Thủ vệ đang hoạt động|THU_VE_DANG_HOAT_DONG]: địa hình, [điểm hành động|HANH_DONG_AP] còn lại và loại kỹ năng. Bấm để xem lá.')},
         {mark:4,text:rich('[Vật phẩm|DUNG_VAT_PHAM]'+(critterMoon?' và [Linh trùng|LINH_TRUNG]':'')+'. Viền đậm màu phe nghĩa là có thể dùng; hình mờ là chưa có.')},
         {mark:5,text:rich('Bộ bài, Tay bài, Đã dùng và Đã ngã xuống. Bấm để xem lá. Trên điện thoại để ngang, thẻ chỉ hiện một chồng; bấm vào đó để mở đủ các tab.')}],

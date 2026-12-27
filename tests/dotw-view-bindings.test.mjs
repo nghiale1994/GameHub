@@ -75,9 +75,9 @@ test('visible terrain and edge deltas update only the supplied projection during
 });
 
 class TestElement {
-  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.attributes={};this.style={values:{},setProperty(k,v){this.values[k]=v;}};this.className='';this.classList={add:n=>{this.className=[...new Set([...this.className.split(/\s+/).filter(Boolean),n])].join(' ');},remove:n=>{this.className=this.className.split(/\s+/).filter(x=>x!==n).join(' ');}};this.hidden=false;this.disabled=false;this.open=false;this._text='';this.listeners=new Map();}
+  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.attributes={};this.style={values:{},setProperty(k,v){this.values[k]=v;}};this.className='';this.classList={add:n=>{this.className=[...new Set([...this.className.split(/\s+/).filter(Boolean),n])].join(' ');},remove:n=>{this.className=this.className.split(/\s+/).filter(x=>x!==n).join(' ');},toggle:(n,on)=>this.classList[on?'add':'remove'](n)};this.hidden=false;this.disabled=false;this.open=false;this._text='';this.listeners=new Map();}
   get textContent(){return this._text+this.children.map(n=>n.textContent).join('');}set textContent(v){this._text=String(v);this.children=[];}
-  append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this._text='';this.children=nodes;}setAttribute(k,v){this.attributes[k]=String(v);}addEventListener(k,v){this.listeners.set(k,v);}remove(){}close(){this.open=false;}showModal(){this.open=true;}
+  append(...nodes){for(const n of nodes)if(n instanceof TestElement){if(n.parent)n.parent.children=n.parent.children.filter(x=>x!==n);n.parent=this;}this.children.push(...nodes);}replaceChildren(...nodes){this._text='';this.children=nodes;}setAttribute(k,v){this.attributes[k]=String(v);}addEventListener(k,v){this.listeners.set(k,v);}remove(){}close(){this.open=false;}showModal(){this.open=true;}
 }
 const all=(node,fn)=>[...(fn(node)?[node]:[]),...node.children.flatMap(n=>all(n,fn))];
 const hasClass=(node,cls)=>node.className.split(/\s+/).includes(cls);
@@ -145,7 +145,7 @@ test('DOTW hand fallback uses the approved deck/hand presentation assets',()=>{
 });
 
 import {dotwRelease} from '../packages/games/dotw/company-release.node.js';
-import {describeDotw,ruleGroups,critterMoonRules,flowExample} from '../src/games/dotw/0.1.0/entry.js';
+import {describeDotw,ruleGroups,critterMoonRules,flowExample,ruleTopics} from '../src/games/dotw/0.1.0/entry.js';
 import {dotwHistory} from '../src/games/dotw/0.1.0/history.js';
 import {mountDotwView as mountRelease,createRuleConcepts,createDotwViewBindings as createReleaseBindings} from '../src/games/dotw/0.1.0/view-bindings.js';
 test('DOTW UI-02/03 setup: faction claim, simultaneous camp drafts, public confirmation and first-player consensus',async t=>{
@@ -237,7 +237,7 @@ test('DOTW UI-02/03 setup: faction claim, simultaneous camp drafts, public confi
   assert.equal(all(menu(),n=>hasClass(n,'gh-menu-risk')).length,offers().filter(x=>basic.includes(x.kind)&&x.enabled&&x.randomness==='roll').length);
   await click(actor,'menu-close');assert.equal(menu().hidden,true);await click(actor,'tile-'+e.view(seat).state.world.board.pieces.find(p=>p.id===leaderId(seat)).tileId);assert.equal(menu().hidden,false);
   assert.equal(e.view('a').revision,beforeMenu);
-  await click(actor,'menu-actions');await click(actor,'menu-MOVE');assert.equal(menu().hidden,true);const goal=offers().find(x=>x.kind==='MOVE').targets[0].id;assert.equal(by(actor,'tile-'+goal).disabled,false);await click(actor,'cancel-action');assert.equal(by(actor,'tile-'+goal).disabled,true);assert.equal(e.view('a').revision,beforeMenu);
+  await click(actor,'menu-actions');await click(actor,'menu-MOVE');assert.equal(menu().hidden,true);assert.match(all(actor.root,n=>hasClass(n,'gh-action-hint'))[0].textContent,/ đi được nhiều ô (Rừng|Núi|Đồng bằng|Đầm lầy) liền nhau trong một lần di chuyển\.$/);const goal=offers().find(x=>x.kind==='MOVE').targets[0].id;assert.equal(by(actor,'tile-'+goal).disabled,false);await click(actor,'cancel-action');assert.equal(by(actor,'tile-'+goal).disabled,true);assert.equal(e.view('a').revision,beforeMenu);
   assert.equal(all(all(actor.root,n=>hasClass(n,'gh-roster'))[0],n=>n.dataset.action==='END_ACTIONS'||n.dataset.action?.startsWith('choice-')).length,0);
   await click(actor,'library-'+(actor===a?'a':'b'));const figure=all(dialog(actor),n=>hasClass(n,'gh-defender-figure')&&all(n,x=>hasClass(x,'gh-active-badge')).length===1);assert.equal(figure.length,1);assert.equal(all(dialog(actor),n=>hasClass(n,'gh-active-badge')).length,1);
   // The active Defender line opens the same viewer-safe library.
@@ -374,7 +374,7 @@ test('UI-03 release DOM: 37 equal cells, six shared-edge directions, dense slots
   for(const [id,text] of [['mech','21/20'],['wall','35/34'],['factory','4/3']]){assert.deepEqual(calm[id],[false,undefined],id);assert.equal(red[id][0],true,id);assert.ok(red[id][1].includes(text),id);}
   // A faction card explains its own figures and items the same way, for every player.
   const cards=all(root,n=>hasClass(n,'gh-faction-horizontal')).map(n=>n.dataset.actor);assert.equal(cards.length,4);
-  for(const id of cards)for(const [part,names] of [['metrics',['Sinh lực','Ủng hộ cho trại kế tiếp','Trại','Đục lỗ tường']],['items',['Bản đồ','Tên lửa','Bánh mì','Thuốc']]]){
+  for(const id of cards)for(const [part,names] of [['metrics',['Sinh lực','Đục lỗ tường','Ủng hộ cho trại kế tiếp','Trại']],['items',['Bản đồ','Tên lửa','Bánh mì','Thuốc']]]){
     all(root,n=>n.dataset.action==='card-info-'+part+'-'+id)[0].listeners.get('click')();const rows=all(root,n=>hasClass(n,'gh-hud-info-row')),title=n=>all(n,x=>x.tag==='strong')[0].textContent;
     assert.deepEqual(rows.map(title).filter(x=>part==='metrics'?x!=='Ủng hộ cho trại kế tiếp':!x.startsWith('Linh trùng')),names.filter(x=>x!=='Ủng hộ cho trại kế tiếp'));
     assert.ok(rows.every(r=>all(r,n=>n.tag==='p').length>=1));
@@ -528,7 +528,7 @@ test('rule reference: 56 linked concepts and one of Critter Moon, every used ID 
   const data=JSON.parse(await readFile(new URL('../src/games/dotw/0.1.0/rule-concepts.json',import.meta.url),'utf8')),ids=new Set(data.concepts.map(c=>c.id)),entry=await readFile(new URL('../src/games/dotw/0.1.0/entry.js',import.meta.url),'utf8');
   assert.equal(ids.size,57);assert.ok(ids.has('LINH_TRUNG'));const used=[...entry.matchAll(/'([A-Z]+(?:_[A-Z]+)+|THUOC)'/g)].map(m=>m[1]).filter(x=>!/^(MOVE|BUILD|HEAL|REGROUP|CLEAR|DESTROY|BREACH|GAIN|REWILD|INFILTRATE|USE|SKIP|END|SELECT|START)_/.test(x));assert.ok(used.length>25);assert.deepEqual(used.filter(x=>!ids.has(x)),[]);
   const withPictures=createRuleConcepts(data,JSON.parse(await readFile(new URL('../src/games/dotw/0.1.0/concept-overview-pack.json',import.meta.url),'utf8')),new URL('../src/games/dotw/0.1.0/',import.meta.url));
-  assert.deepEqual([...ids].filter(id=>!withPictures.overview(id)),[]);assert.match(String(withPictures.overview('LINH_TRUNG').url),/concept-overview-57\.png\?v=[a-f0-9]{10}$/);
+  assert.deepEqual([...ids].filter(id=>!withPictures.overview(id)),['DIA_HINH']);assert.throws(()=>createRuleConcepts(data,null,null,{DIA_HINH:{lead:[],overview:[],scenes:[]}}),/rule topic/);assert.match(String(withPictures.overview('LINH_TRUNG').url),/concept-overview-57\.png\?v=[a-f0-9]{10}$/);
   assert.equal(createRuleConcepts(null),null);assert.equal(createRuleConcepts(data).get('KHONG_CO'),null);assert.throws(()=>createRuleConcepts({...data,concepts:[{id:'A',title:'A',rules:[[{text:'x',conceptId:'B'}]]}]}));
 });
 
@@ -731,6 +731,14 @@ test('reveal abilities on screen: own decision, whose ability is still open, and
   assert.equal(h.at(-1).text,'An quay lại bước của Bình');assert.equal(h.at(-1).group,'Vòng 1 · Chọn và lật Thủ vệ');assert.equal(h.at(-2).tone,'undone');assert.equal(h.at(-2).text,'Bình bỏ qua kỹ năng '+skill('b'));
 });
 
+test('the history stands in the room bar on a wide page and with the guide elsewhere',async t=>{
+  const releaseBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),read=async f=>JSON.parse(await readFile(new URL(f,releaseBase),'utf8')),ruleConcepts=await read('rule-concepts.json'),pack=await read('asset-pack.json');
+  const e=dotwRelease.createEngine({members:['viewer','b'].map(id=>({id,displayName:id})),settings:{hardMachineCards:2},edition:'standard',randomIndex:({upperBound})=>upperBound-1}),slot=new TestElement('span'),media={matches:true,addEventListener(_,f){this.f=f;},removeEventListener(_,f){if(this.f===f)this.f=null;}},old=globalThis.matchMedia;globalThis.matchMedia=()=>media;t.after(()=>{globalThis.matchMedia=old;});
+  const m=testMount(t,e.view('viewer').state,describeDotw,mountRelease,{pack,ruleConcepts,setupLayout:true,base:releaseBase},[],{headerSlot:slot}),inside=node=>all(node,n=>n.dataset.action==='history').length;await m.view.refresh();
+  assert.deepEqual([inside(slot),inside(m.root)],[1,0]);media.matches=false;media.f();assert.deepEqual([inside(slot),inside(m.root)],[0,1]);media.matches=true;media.f();assert.deepEqual([inside(slot),inside(m.root)],[1,0]);
+  m.view.dispose();assert.equal(media.f,null);
+});
+
 test('the "Ván đấu" tab tells a round in two phases, links every rule it names and comes back from one',async t=>{
   const releaseBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),read=async f=>JSON.parse(await readFile(new URL(f,releaseBase),'utf8')),ruleConcepts=await read('rule-concepts.json'),pack=await read('asset-pack.json'),cardArtPack=await read('card-art-pack.json'),known=new Set(ruleConcepts.concepts.map(c=>c.id));
   for(const [edition,critters] of [['standard',false],['critter-moon',true]]){
@@ -739,16 +747,39 @@ test('the "Ván đấu" tab tells a round in two phases, links every rule it nam
       const m=testMount(t,e.view('viewer').state,describeDotw,mountRelease,{pack,cardArtPack:art,ruleConcepts,setupLayout:true,base:releaseBase});await m.view.refresh();
       const dialog=all(m.root,n=>n.tag==='dialog')[0],find=id=>all(dialog,n=>n.dataset.action===id)[0],press=b=>b.listeners.get('click')();
       assert.equal(all(dialog,n=>hasClass(n,'gh-flow-phase')).length,0);await press(find('help-game'));assert.equal(find('help-game').attributes['aria-selected'],'true');
-      const phases=all(dialog,n=>hasClass(n,'gh-flow-phase'));assert.equal(phases.length,2);assert.match(phases[0].textContent,/Lật Thủ vệ/);assert.match(phases[0].textContent,/Bước này rất quan trọng/);assert.match(phases[1].textContent,/Từng phe một/);{const kinds=all(phases[1],n=>hasClass(n,'gh-flow-kind'));assert.deepEqual(kinds.map(n=>all(n,x=>x.tag==='strong')[0].textContent),['Khởi động lại','Ô nhiễm','Cơ giáp','Xây dựng']);assert.deepEqual(imageIds(phases[1]).filter(x=>x.startsWith('card-machine-')).length,art?4:0);assert.ok(kinds.every(k=>imageIds(k).length===1));}
+      const phases=all(dialog,n=>hasClass(n,'gh-flow-phase'));assert.equal(phases.length,2);
+     assert.match(phases[0].textContent,/Lật Thủ vệ/);assert.match(phases[0].textContent,/Bước này rất quan trọng/);assert.match(phases[1].textContent,/Từng phe một/);{const kinds=all(phases[1],n=>hasClass(n,'gh-flow-kind'));assert.deepEqual(kinds.map(n=>all(n,x=>x.tag==='strong')[0].textContent),['Khởi động lại','Ô nhiễm','Cơ giáp','Xây dựng']);assert.deepEqual(imageIds(phases[1]).filter(x=>x.startsWith('card-machine-')).length,art?4:0);assert.ok(kinds.every(k=>imageIds(k).length===1));}
       const links=all(dialog,n=>hasClass(n,'gh-rule-link')).map(n=>n.dataset.action.slice(5));assert.ok(links.length>=20);assert.deepEqual(links.filter(id=>!known.has(id)),[]);assert.equal(links.includes('LINH_TRUNG'),critters);
       assert.equal(all(dialog,n=>hasClass(n,'gh-flow-scene')).length,4);assert.equal(all(dialog,n=>hasClass(n,'gh-flow-badge')).length,4);assert.equal(imageIds(dialog).filter(x=>x.startsWith('card-art-')).length,art?4:0);
-      await press(all(phases[0],n=>n.dataset.action==='rule-HANH_LANG')[0]);assert.equal(dialog.dataset.kind,'concept');await press(find('rule-back'));assert.equal(all(dialog,n=>hasClass(n,'gh-flow-phase')).length,2);
+      await press(all(phases[0],n=>n.dataset.action==='rule-HANH_LANG')[0]);assert.equal(dialog.dataset.kind,'concept');await press(find('rule-back'));assert.equal(all(dialog,n=>hasClass(n,'gh-flow-phase')).length,2);await press(all(phases[0],n=>n.dataset.action==='rule-DIA_HINH')[0]);assert.equal(dialog.dataset.kind,'concept');await press(find('rule-back'));
       assert.deepEqual(m.errors,[]);assert.deepEqual(m.commands,[]);
     });
   }
   // The example shows four real cards, one per faction.
   const catalog=JSON.parse(await readFile(new URL('../packages/games/dotw/content/defender-catalog-v1.json',import.meta.url),'utf8')),terrain={R:'forest-maple-r6',DB:'plains-rice-r6',DL:'wetland',N:'mountain'};
   for(const [faction,id,habitat,ap,label] of flowExample){const c=catalog.cards.find(c=>c.id===id);assert.deepEqual([c.factionId,'habitat-'+terrain[c.habitat],c.ap,c.abilityLabel],[faction,habitat,ap,label]);}
+});
+
+test('the terrain rule is told in steps with pictures in both tabs, and every mention of terrain in the help opens it',async t=>{
+  const releaseBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),read=async f=>JSON.parse(await readFile(new URL(f,releaseBase),'utf8')),ruleConcepts=await read('rule-concepts.json'),rule=ruleConcepts.concepts.find(c=>c.id==='DIA_HINH');
+  for(const edition of ['standard','critter-moon'])await t.test(edition,async t=>{
+    const e=dotwRelease.createEngine({members:['viewer','b'].map(id=>({id,displayName:id})),settings:{hardMachineCards:2},edition,randomIndex:({upperBound})=>upperBound-1});
+    const m=testMount(t,e.view('viewer').state,describeDotw,mountRelease,{pack:await read('asset-pack.json'),cardArtPack:await read('card-art-pack.json'),ruleConcepts,overviewPack:await read('concept-overview-pack.json'),topics:ruleTopics,setupLayout:true,base:releaseBase});await m.view.refresh();
+    const dialog=all(m.root,n=>n.tag==='dialog')[0],find=id=>all(dialog,n=>n.dataset.action===id)[0],press=b=>b.listeners.get('click')(),scenes=()=>all(dialog,n=>hasClass(n,'gh-flow-scene')).length,steps=()=>all(dialog,n=>hasClass(n,'gh-flow-words')).map(n=>n.textContent);
+    if(!dialog.open)await press(all(m.root,n=>n.dataset.action==='help')[0]);
+    // Nothing in the three help tabs says "địa hình" as plain text.
+    for(const tab of ['guide','game','screen']){await press(find('help-'+tab));const plain=all(dialog,n=>n.tag==='span'&&!n.children.length&&/địa hình/i.test(n.textContent)&&!hasClass(n,'gh-flow-tag')).map(n=>n.textContent);assert.deepEqual(plain,[],tab);assert.ok(all(dialog,n=>n.dataset.action==='rule-DIA_HINH').length,tab);}
+    await press(find('rule-DIA_HINH'));assert.equal(all(dialog,n=>n.tag==='h2')[0].textContent,'Địa hình và địa hình phe');
+    assert.equal(find('concept-overview').attributes['aria-selected'],'true');assert.equal(scenes(),3);assert.equal(steps().length,3);assert.equal(find('rule-DIA_HINH'),undefined);assert.ok(find('rule-THU_VE_NGA_XUONG'));
+    assert.deepEqual(all(dialog,n=>hasClass(n,'gh-flow-trail')).map(n=>all(n,x=>hasClass(x,'gh-flow-stop')).map(x=>x.textContent)),[['1'],['1','2'],[],[]]);
+    for(const id of ['terrain-forest','terrain-mountain','terrain-plains','terrain-wetland','habitat-forest-maple-r6','habitat-mountain','habitat-plains-rice-r6','habitat-wetland','camp-orange'])assert.ok(imageIds(dialog).includes(id),id);
+    // The second tab is the full rule, word for word, one picture a line.
+    await press(find('concept-detail'));assert.deepEqual(steps(),rule.rules.map(line=>line.map(r=>r.text).join('')));assert.equal(scenes(),rule.rules.length);assert.match(dialog.textContent,/6 lá trùng địa hình phe/);
+    await press(find('rule-HANH_LANG'));await press(find('rule-back'));assert.equal(find('concept-detail').attributes['aria-selected'],'true');await press(find('rule-back'));assert.equal(dialog.dataset.kind,'help');
+    assert.deepEqual(m.errors,[]);assert.deepEqual(m.commands,[]);
+  });
+  // The same holds for the rules and the cards themselves.
+  const runs=[...ruleConcepts.concepts.filter(c=>c.id!=='DIA_HINH').flatMap(c=>c.rules.flat()),...ruleConcepts.cards.abilities.flat()];assert.deepEqual(runs.filter(r=>!r.conceptId&&/địa hình/i.test(r.text)),[]);
 });
 
 test('the "Giao diện" tab numbers each part of the screen, matches its notes and sends nothing',async t=>{

@@ -534,3 +534,11 @@ Trạng thái: chờ user xem bản chạy.
 ## 27/12/2026 — Chuỗi di chuyển
 
 **USER_REQUEST / IMPLEMENTED_CANDIDATE.** Chọn Di chuyển một lần rồi đi từng ô, mỗi ô vẫn là một hành động riêng: 1 điểm hành động, xúc xắc, vật phẩm và một dòng lịch sử như trước. "Kết thúc chuỗi di chuyển", chọn hành động khác hoặc hết điểm hành động thì dừng. Quay lại được từng bước, cả sau khi kết thúc. Không đổi luật, engine hay giao thức; chuỗi chỉ nằm ở màn hình của người đang chơi. Bản đồ (vật phẩm) không nối thành chuỗi.
+
+## 27/12/2026 — Hướng dẫn ở đầu cột phải, giải thích địa hình
+
+**USER_DECISION (đồng ý A) / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.**
+- **Thay chỉ dẫn 24/12** (không để hướng dẫn cùng cột danh sách phe) và khung ngang 25/12: PC và máy tính bảng ngang có hướng dẫn ở đầu cột phải, "Lịch sử" lên thanh trên cùng. Điện thoại dọc và máy tính bảng dọc có thanh dính đáy. Điện thoại ngang giữ nguyên bố cục.
+- **Ít chữ hơn:** câu luật của hành động nằm sau tên hành động gạch chân; nguy cơ vẫn hiện ngay. Chỉ một nút tô đậm: nút chốt, Kết thúc chuỗi di chuyển, hoặc Kết thúc hành động khi hết điểm.
+- **Địa hình (user, 28/12/2026):** giải thích nằm trong khái niệm "Địa hình và địa hình phe", không nằm trong tab Ván đấu. Khái niệm này có bản Khái quát (3 bước) và Chi tiết (5 bước), mỗi bước một hình ghép từ asset của game, thay cho ảnh Khái quát số 07. Mọi chữ "địa hình" trong hướng dẫn, luật và lá bài đều mở khái niệm này. Tab Giao diện chỉ rõ bốn loại ô. Khi chọn Di chuyển, khung hướng dẫn nêu địa hình mà Thủ vệ đang hoạt động đi được xa. Vẫn dùng một từ "địa hình" cho ô, phe và lá.
+- **Thẻ phe (user yêu cầu cùng ngày):** bốn bộ đếm thành hai dòng ngang hai dòng vật phẩm: sinh lực và đục lỗ, rồi ủng hộ và trại. Thủ vệ đang hoạt động nằm trọn một dòng bên dưới. Điện thoại ngang vẫn mỗi phe một dải, chỉ đổi thứ tự số.

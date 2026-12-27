@@ -170,3 +170,9 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - Vòng sáng tìm vị trí nhận thêm `markerId` cho động cơ; chỉ hiện ở máy của người bấm.
 - `rich()` tách chữ "thua" trong "cả nhóm / bạn (sẽ) thua" thành đoạn `tone:'loss'`; giao diện vẽ đỏ đậm (`gh-tone-word`).
 - `chains`: các hành động đi thành chuỗi (`MOVE`). `createActionSession({chainKinds})` giữ hành động đang chọn sau mỗi lệnh; `snapshot().chain={kind,steps}`. Câu hỏi giữa chừng hoặc hết điểm hành động chỉ làm chuỗi tạm nghỉ, trả lời hoặc quay lại thì chuỗi tiếp tục.
+
+### 27/12/2026 — Vị trí hướng dẫn và gợi ý địa hình
+
+- `gh-game-head` là khối đầu cột phải (`min-width:901px`), thanh dính đáy (màn hình dọc), hoặc như trước (điện thoại ngang). Nút `history` do `placeHistory()` chuyển giữa `headerSlot` và khung hướng dẫn theo `matchMedia`.
+- `actionMenu.hints[kind]`: câu gợi ý thay cho `description` khi chọn hành động; ẩn khi đang đi trong chuỗi. `actionMenu.spent`: hết điểm hành động, nút Kết thúc hành động được tô đậm (`data-main`).
+- `ruleTopics` (entry.js) gắn `terrainTopic()` của `screen-guide.js` vào khái niệm `DIA_HINH`: `overview` là các bước ngắn, `scenes` là một hình cho mỗi dòng luật trong `rule-concepts.json`; số hình phải bằng số dòng, nếu không game báo lỗi khi nạp. Khái niệm có topic thì không dùng ảnh Khái quát. `rich()` tự nối link cho chữ "địa hình" chưa có link. Cảnh `trails` vẽ các ô kèm kết quả.

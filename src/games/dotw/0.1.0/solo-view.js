@@ -23,7 +23,7 @@ export function soloFlow(rich,example,critterMoon){
   return {lead:rich('Ván Solo là một chuỗi lượt. Mỗi lượt chỉ một phe hành động, và bạn chọn phe đó bằng lá [Thủ vệ|THU_VE_DANG_HOAT_DONG] mình dùng.'),phases:[
     {title:'Phần 1: Chọn Thủ vệ',who:rich('Bạn giữ lá của cả hai phe trong một [Tay bài|RUT_THU_VE] chung.'),steps:[
       {text:rich('Chọn 1 [Thủ vệ|THU_VE_DANG_HOAT_DONG] trong Tay bài chung. Phe của lá đó hành động lượt này. Không thể đổi lá sau khi chốt.'),
-        key:rich('Hai phe không cần luân phiên: một phe có thể đi nhiều lượt liền. Thủ vệ được chọn quyết định cách [di chuyển|DI_CHUYEN] theo [hành lang|HANH_LANG], số [điểm hành động|HANH_DONG_AP] và kỹ năng của phe đó.'),
+        key:rich('Hai phe không cần luân phiên: một phe có thể đi nhiều lượt liền. Thủ vệ được chọn quyết định phe đó [đi xa|HANH_LANG] trên [địa hình|DIA_HINH] nào, có bao nhiêu [điểm hành động|HANH_DONG_AP] và có kỹ năng gì.'),
         scene:{label:'Tay bài chung có lá của cả hai phe, chọn một lá',cells:[cell(order,card=>({card,tag:'Được chọn',tone:'good'})),cell(sect,card=>({card,tag:'Giữ lại',tone:'muted'}))]}},
       {text:rich('Nếu Tay bài chung không còn lá của một phe, bạn có thể dùng lá trên cùng [Bộ bài|RUT_THU_VE] của phe đó.')},
       {text:rich('[Kỹ năng khi lật|KY_NANG_KHI_LAT]: dùng hoặc bỏ qua ngay. [Kỹ năng duy trì|KY_NANG_DUY_TRI]: tự có hiệu lực tới khi phe đó dùng Thủ vệ mới, nên cả hai phe có thể cùng có kỹ năng duy trì.')}]},

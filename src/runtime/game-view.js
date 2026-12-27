@@ -86,6 +86,10 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   root.classList.add('gh-game');if(compactGuide)root.classList.add('gh-inline-guidance');
   const header=el('header','','gh-game-head'),phase=el('strong','Đang tải ván'),round=el('span'),status=el('span');header.append(phase,round,status);const historyButton=button('Lịch sử','history',()=>openHistory());historyButton.hidden=true;header.append(historyButton);
   const helpButton=button('?','help',()=>openHelp());helpButton.classList.add('gh-help-button');helpButton.title='Cách chơi';helpButton.setAttribute('aria-label','Cách chơi');helpButton.hidden=true;(context.headerSlot??header).append(helpButton);
+  // On a wide page the history stands in the room's top bar; elsewhere it stays with the guide.
+  const wide=compactGuide&&context.headerSlot&&typeof matchMedia==='function'?matchMedia('(min-width:901px) and (min-height:561px) and (min-device-width:501px) and (min-device-height:501px)'):null;
+  function placeHistory(){historyButton.classList.toggle('gh-history-top',wide.matches);if(wide.matches)context.headerSlot.append(historyButton);else header.append(historyButton);}
+  if(wide){placeHistory();wide.addEventListener?.('change',placeHistory);}
   const roster=el('aside','','gh-roster'),rosterRows=el('div'),rosterTabs=el('div','','gh-library-tabs');const rosterTitle=el('h2','Người chơi');roster.append(rosterTitle,rosterTabs,rosterRows);let rosterMode='defenders';
   const guide=el(compactGuide?'div':'aside','','gh-guide'),guideBody=el('div','','gh-guide-body'),eventBox=el('div','','gh-event'),feedback=el('p','','gh-feedback');eventBox.setAttribute('role','status');feedback.setAttribute('role','status');if(!compactGuide)guide.append(el('h2','Hướng dẫn'));if(compactGuide){const live=el('div','','gh-guide-live');live.append(eventBox,feedback);header.append(live,guide);guide.append(guideBody);}else guide.append(guideBody,eventBox,feedback);
   const mapShell=el('section','','gh-map-shell'),map=el('div','','gh-map');mapShell.setAttribute('aria-label','Bàn cờ');const hud=el('div','','gh-map-hud');hud.hidden=true;mapShell.append(hud,map);
@@ -357,25 +361,35 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   function helpTip(tip){
     const box=el('section','','gh-help-tip'),list=el('ul');for(const line of [...tip.lines,...(context.ping?array(tip.pingLines):[])])list.append(appendRuns(el('li'),line));box.append(el('h3',tip.title),list);return box;
   }
+  const icon=(parent,id,cls)=>addImage(parent,id,cls);
+  function drawScene(scene){
+    const figure=el('div','','gh-flow-scene'),row=el('div','','gh-flow-cells');figure.setAttribute('role','img');figure.setAttribute('aria-label',(scene.badge??'Ví dụ')+': '+scene.label);if(scene.chain)figure.classList.add('gh-flow-chain');figure.append(el('span',scene.badge??'Ví dụ','gh-flow-badge'));if(array(scene.trails).length)figure.append(...scene.trails.map(drawTrail));else figure.append(row);
+    for(const c of scene.cells){
+      const cell=el('div','','gh-flow-cell');if(c.tone)cell.dataset.tone=c.tone;const head=el('div','','gh-flow-head');icon(head,c.assetId,'gh-flow-flag');icon(head,c.markerAssetId,'gh-flow-marker');cell.append(head);
+      if(c.card){const card=el('div','','gh-flow-card');card.dataset.face=c.card.down?'down':'up';if(c.card.down)icon(card,c.card.down,'gh-flow-back');else{const facts=el('div','','gh-flow-facts'),ap=el('span','','gh-flow-ap');icon(ap,'hud-ap','gh-icon');ap.append(el('span',String(c.card.ap)));facts.append(ap);icon(facts,c.card.habitatAssetId,'gh-icon');card.append(facts);icon(card,c.card.assetId,'gh-flow-art');}cell.append(card);}
+      if(c.skill){const skill=el('div','','gh-flow-skill');icon(skill,c.skill.assetId,'gh-icon');skill.append(el('span',c.skill.label));cell.append(skill);}
+      for(const s of array(c.steps)){const step=el('div','','gh-flow-step');icon(step,s.assetId,'gh-icon');step.append(el('span',s.label));cell.append(step);}
+      if(c.tag)cell.append(el('strong',c.tag,'gh-flow-tag'));row.append(cell);
+    }
+    if(scene.end)row.append(el('div',scene.end,'gh-flow-end'));return figure;
+  }
+  // The same tiles walked with two different cards: what each one costs.
+  function drawTrail(t){
+    const line=el('div','','gh-flow-trail'),who=el('div','','gh-flow-trail-who'),tiles=el('div','','gh-flow-trail-tiles'),cost=el('strong',t.cost,'gh-flow-tag');line.dataset.tone=t.tone??'';icon(who,t.assetId,'gh-icon');who.append(el('span',t.label));
+    for(const x of t.tiles){const hex=el('div','','gh-screen-hex'),on=el('div','','gh-screen-parts');icon(hex,x.assetId,'gh-screen-ground');icon(on,x.pieceAssetId,'gh-screen-part');if(x.stop)on.append(el('span',String(x.stop),'gh-flow-stop'));hex.append(on);tiles.append(hex);}
+    line.append(who,tiles,cost);return line;
+  }
+  function kindList(kinds){const list=el('div','','gh-flow-kinds');for(const k of kinds){const row=el('div','','gh-flow-kind'),text=el('div');icon(row,k.assetId,'gh-flow-kind-art');text.append(el('strong',k.label),appendRuns(el('p'),k.text));row.append(text);list.append(row);}return list;}
+  // Numbered steps, each with its words and, beside them, a picture. selfId: the rule being read, never linked to itself.
+  function flowSteps(steps,selfId=null){
+    const list=el('ol','','gh-flow-steps');
+    for(const step of steps){const item=el('li'),words=el('div','','gh-flow-words');words.append(appendRuns(el('p'),step.text,selfId));if(step.key)words.append(appendRuns(el('p','','gh-flow-key'),step.key,selfId));item.append(words);if(step.kinds)item.append(kindList(step.kinds));if(step.scene)item.append(drawScene(step.scene));list.append(item);}
+    return list;
+  }
   // How a game goes: phases, their steps, and a small example picture made of the game's own icons.
   function gameFlow(game){
-    const icon=(parent,id,cls)=>addImage(parent,id,cls);
-    function drawScene(scene){
-      const figure=el('div','','gh-flow-scene'),row=el('div','','gh-flow-cells');figure.setAttribute('role','img');figure.setAttribute('aria-label','Ví dụ: '+scene.label);if(scene.chain)figure.classList.add('gh-flow-chain');figure.append(el('span','Ví dụ','gh-flow-badge'),row);
-      for(const c of scene.cells){
-        const cell=el('div','','gh-flow-cell');if(c.tone)cell.dataset.tone=c.tone;const head=el('div','','gh-flow-head');icon(head,c.assetId,'gh-flow-flag');icon(head,c.markerAssetId,'gh-flow-marker');cell.append(head);
-        if(c.card){const card=el('div','','gh-flow-card');card.dataset.face=c.card.down?'down':'up';if(c.card.down)icon(card,c.card.down,'gh-flow-back');else{const facts=el('div','','gh-flow-facts'),ap=el('span','','gh-flow-ap');icon(ap,'hud-ap','gh-icon');ap.append(el('span',String(c.card.ap)));facts.append(ap);icon(facts,c.card.habitatAssetId,'gh-icon');card.append(facts);icon(card,c.card.assetId,'gh-flow-art');}cell.append(card);}
-        if(c.skill){const skill=el('div','','gh-flow-skill');icon(skill,c.skill.assetId,'gh-icon');skill.append(el('span',c.skill.label));cell.append(skill);}
-        for(const s of array(c.steps)){const step=el('div','','gh-flow-step');icon(step,s.assetId,'gh-icon');step.append(el('span',s.label));cell.append(step);}
-        if(c.tag)cell.append(el('strong',c.tag,'gh-flow-tag'));row.append(cell);
-      }
-      if(scene.end)row.append(el('div',scene.end,'gh-flow-end'));return figure;
-    }
-    function kindList(kinds){const list=el('div','','gh-flow-kinds');for(const k of kinds){const row=el('div','','gh-flow-kind'),text=el('div');icon(row,k.assetId,'gh-flow-kind-art');text.append(el('strong',k.label),appendRuns(el('p'),k.text));row.append(text);list.append(row);}return list;}
     return [appendRuns(el('p','','gh-help-lead'),game.lead),...game.phases.map(phase=>{
-      const section=el('section','','gh-flow-phase'),list=el('ol','','gh-flow-steps');
-      for(const step of phase.steps){const item=el('li'),words=el('div','','gh-flow-words');words.append(appendRuns(el('p'),step.text));if(step.key)words.append(appendRuns(el('p','','gh-flow-key'),step.key));item.append(words);if(step.kinds)item.append(kindList(step.kinds));if(step.scene)item.append(drawScene(step.scene));list.append(item);}
-      section.append(el('h3',phase.title),appendRuns(el('p','','gh-flow-who'),phase.who),list);return section;
+      const section=el('section','','gh-flow-phase');section.append(el('h3',phase.title),appendRuns(el('p','','gh-flow-who'),phase.who),flowSteps(phase.steps));return section;
     }),appendRuns(el('p','','gh-help-note'),game.end)];
   }
   // Every rule by group, with a search over names and full wording, accents optional.
@@ -394,27 +408,32 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     return [search,...groups.map(g=>g.node),none];
   }
   // Two tabs: the approved picture, then the full wording. A picture is art only;
-  // every rule it names is a text link beside it.
+  // every rule it names is a text link beside it. A topic has steps with small
+  // pictures in both tabs instead; its second tab is still the full wording.
   function renderConcept(){
     const view=ruleHistory.at(-1),concept=view&&concepts.get(view.id);if(!concept)return;
-    const picture=concepts.overview?.(view.id)??null,tab=picture?view.tab:'detail';
+    const topic=concepts.topic?.(view.id)??null,picture=topic?null:concepts.overview?.(view.id)??null,tab=topic||picture?view.tab:'detail';
     modal.dataset.kind='concept';modalTitle.textContent=concept.title;modal.setAttribute('aria-label',concept.title);ruleBack.hidden=ruleHistory.length<2&&!ruleReturn;
     const nodes=[];
-    if(picture){
+    if(topic||picture){
       const bar=el('div','','gh-concept-tabs');bar.setAttribute('role','tablist');
       for(const [id,label] of [['overview','Khái quát'],['detail','Chi tiết']]){const b=button(label,'concept-'+id,()=>showConceptTab(id));b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===tab));b.tabIndex=id===tab?0:-1;b.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault?.();showConceptTab(id==='overview'?'detail':'overview');});bar.append(b);}
       nodes.push(bar);
     }
     if(tab==='overview'){
       const links=(label,ids)=>appendRuns(el('p','','gh-concept-links'),[{text:label},...ids.flatMap((id,i)=>[...(i?[{text:' · '}]:[]),{text:concepts.get(id).title,conceptId:id}])],concept.id);
-      const related=[...new Set(concept.rules.flat().map(r=>r.conceptId).filter(id=>id&&id!==concept.id&&!picture.shared.includes(id)))];
-      if(picture.shared.length>1)nodes.push(links('Trong hình này: ',picture.shared));
-      if(picture.note)nodes.push(el('p',picture.note,'gh-concept-note'));
-      const figure=el('div','','gh-concept-picture'),img=document.createElement('img');figure.style.setProperty('aspect-ratio',picture.width+'/'+(picture.height-picture.cropTop));
-      img.alt='Minh họa '+concept.title+'. Tab Chi tiết có đủ quy tắc bằng chữ.';img.draggable=false;img.dataset.asset=picture.assetId;img.style.setProperty('top',-picture.cropTop/(picture.height-picture.cropTop)*100+'%');
-      img.addEventListener('error',()=>{figure.replaceChildren(el('p','Không tải được hình. Mời xem tab Chi tiết.'));figure.style.setProperty('aspect-ratio','auto');});img.src=picture.url;figure.append(img);nodes.push(figure);
+      const related=[...new Set(concept.rules.flat().map(r=>r.conceptId).filter(id=>id&&id!==concept.id&&!picture?.shared.includes(id)))];
+      if(topic)nodes.push(appendRuns(el('p','','gh-rule-text'),topic.lead,concept.id),flowSteps(topic.overview,concept.id));
+      else{
+        if(picture.shared.length>1)nodes.push(links('Trong hình này: ',picture.shared));
+        if(picture.note)nodes.push(el('p',picture.note,'gh-concept-note'));
+        const figure=el('div','','gh-concept-picture'),img=document.createElement('img');figure.style.setProperty('aspect-ratio',picture.width+'/'+(picture.height-picture.cropTop));
+        img.alt='Minh họa '+concept.title+'. Tab Chi tiết có đủ quy tắc bằng chữ.';img.draggable=false;img.dataset.asset=picture.assetId;img.style.setProperty('top',-picture.cropTop/(picture.height-picture.cropTop)*100+'%');
+        img.addEventListener('error',()=>{figure.replaceChildren(el('p','Không tải được hình. Mời xem tab Chi tiết.'));figure.style.setProperty('aspect-ratio','auto');});img.src=picture.url;figure.append(img);nodes.push(figure);
+      }
       if(related.length)nodes.push(links('Khái niệm liên quan: ',related));
-    }else nodes.push(...concept.rules.map(line=>appendRuns(el('p','','gh-rule-text'),line,concept.id)));
+    }else if(topic)nodes.push(flowSteps(concept.rules.map((text,i)=>({text,scene:topic.scenes[i]})),concept.id));
+    else nodes.push(...concept.rules.map(line=>appendRuns(el('p','','gh-rule-text'),line,concept.id)));
     modalBody.replaceChildren(...nodes);
   }
   // A concept that shares a picture opens at its own part of it.
@@ -432,7 +451,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
       // Opened from a card or a note: keep that text, its tab and its position.
       ruleReturn=modal.open?{kind:modal.dataset.kind,title:modalTitle.textContent,label:modal.getAttribute?.('aria-label')??modalTitle.textContent,nodes:[...modalBody.children],scroll:modalBody.scrollTop??0,focus:document.activeElement}:null;
     }
-    const seen=ruleHistory.findIndex(x=>x.id===id);if(seen>=0)ruleHistory.length=seen+1;else ruleHistory.push({id,tab:concepts.overview?.(id)?'overview':'detail',scroll:{overview:null,detail:null}});
+    const seen=ruleHistory.findIndex(x=>x.id===id);if(seen>=0)ruleHistory.length=seen+1;else ruleHistory.push({id,tab:concepts.topic?.(id)||concepts.overview?.(id)?'overview':'detail',scroll:{overview:null,detail:null}});
     renderConcept();if(!modal.open)modal.showModal();placeConcept();
   }
   // Leaving a rule returns to the text it was opened from, never to the board.
@@ -615,7 +634,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     const undoButton=()=>button(model.undoLabel??'Quay lại','undo',()=>void session.undo(),!can);
     const pieceActions=compactGuide&&!snap.busy&&!auth.terminal&&!auth.pendingChoice&&!setup&&!model.parallelPlacement&&!privateHand&&array(model.board?.pieces).some(p=>p.id===model.actionMenu?.pieceId)?model.actionMenu:null;
     if(!pieceActions||menuLevel&&!['root','actions','items',...pieceActions.items.map(i=>i.id)].includes(menuLevel))menuLevel=null;menuAnchor=null;
-    historyButton.hidden=!model.machineLibrary;historyButton.disabled=snap.busy&&!historyView;historyButton.textContent=located?'Về lịch sử':'Lịch sử';helpButton.hidden=!model.help;choicePrompt=null;
+    historyButton.hidden=!model.machineLibrary||!!setup;historyButton.disabled=snap.busy&&!historyView;historyButton.textContent=located?'Về lịch sử':'Lịch sử';helpButton.hidden=!model.help;choicePrompt=null;
     root.dataset.revision=String(snap.authoritative.revision);root.dataset.phase=setup?'setup':model.parallelPlacement?'setup-placement':snap.busy?'resolving':auth.terminal?'terminal':model.setupPlacement?'setup-placement':'play';
     phase.textContent=setup?'Chọn phe':auth.terminal&&!snap.busy&&model.ending?'Ván đã kết thúc':visual.phase??'';round.textContent=visual.round??'';
     status.textContent=compactGuide&&snap.currentEvent?'':snap.busy?'Đang xử lý':snap.sending?'Đang gửi':auth.terminal?(model.ending?'':'Kết thúc'):setup?(setupRenderer?'':'Chọn công khai'):model.status??'';
@@ -767,14 +786,15 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
           if((own||auth.canUndo===true)&&!snap.staged){if(auth.canUndo===true)guideBody.append(undoButton());else guideBody.append(el('span','Bước trước đã chốt, không quay lại được.','gh-undo-note'));}
         }else if(active&&!privateHand){
           const onMap=array(active.targets).some(t=>mapIds.has(t.id)),chain=snap.chain?.kind===active.kind&&snap.chain.steps?chains[active.kind]:null;
-          guideBody.append(appendRuns(el('p'),[{text:active.label,conceptId:model.kindConcepts?.[active.kind]},{text:' — '+(chain?chain.progress(snap.chain.steps):onMap?'Chọn mục tiêu hợp lệ trên bàn cờ.':'Chọn mục tiêu.')}]));
+          guideBody.append(appendRuns(el('p'),[{text:active.label,conceptId:model.kindConcepts?.[active.kind]},{text:' — '+(chain?chain.progress(snap.chain.steps):onMap?'Chọn mục tiêu đang sáng.':'Chọn mục tiêu.')}]));
           const cost=costChange(active.costs,model.balances);if(cost)guideBody.append(el('span',cost,'gh-cost'));
-          const risk=guideRisk(active,model);
-          // The linked name already opens the full rule, so the forecast gets the room.
-          if(active.description&&!(risk&&concepts?.get(model.kindConcepts?.[active.kind])))guideBody.append(el('span',active.description,'gh-action-description'));
+          guideRisk(active,model);
+          const hint=model.actionMenu?.hints?.[active.kind];if(hint){if(!chain)guideBody.append(appendRuns(el('span','','gh-action-hint'),hint));}
+          // The linked name already opens the full rule; the guide keeps to what this step needs.
+          else if(active.description&&!concepts?.get(model.kindConcepts?.[active.kind]))guideBody.append(el('span',active.description,'gh-action-description'));
           for(const t of array(active.targets).filter(t=>!mapIds.has(t.id))){const text=formatCosts(t.costs,resourceLabel),b=button(t.label+(text?' · '+text:''),'target-'+t.id,()=>session.chooseTarget(t.id),!can);costIcons(b,t.costs);guideBody.append(b);}
           if(!snap.staged){
-            guideBody.append(button(chain?chain.end:'Bỏ chọn','cancel-action',()=>session.cancelSelection(),!can));
+            const leave=button(chain?chain.end:'Bỏ chọn','cancel-action',()=>session.cancelSelection(),!can);if(chain)leave.dataset.main='true';guideBody.append(leave);
             if(chain)guideBody.append(auth.canUndo===true?undoButton():el('span','Bước trước đã chốt, không quay lại được.','gh-undo-note'));
           }
         }else if(actionMenu){
@@ -783,6 +803,8 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
           else if(!snap.staged)guideBody.append(el('p',pieceActions?pieceActions.prompt:offers.length?'Chọn hành động.':model.waiting&&!auth.world?.phase?.active?model.waiting:auth.world?.phase?.active&&auth.world.phase.active!==viewer?model.waiting??'Chờ '+nameFor(auth.world.phase.active,rows)+' hành động.':'Bạn có thể quay lại bước trước.'));
           for(const a of offers){
             const summary=a.target==='none'?formatCosts(a.costs,resourceLabel):'',named=model.offerLabels?.[a.kind],b=button(named??a.label+(summary?' · '+summary:''),a.kind,()=>array(model.instantOffers).includes(a.kind)?confirmAction(a.kind):session.chooseAction(a.kind),!can);
+            // One button stands out: ending the turn, once nothing is left to spend.
+            if(a.kind==='END_ACTIONS'&&pieceActions?.spent)b.dataset.main='true';
             if(a.kind!=='END_ACTIONS'||!snap.staged)guideBody.append(b);
           }
           if(!snap.staged){if(auth.canUndo===true)guideBody.append(undoButton());else if(pieceActions)guideBody.append(el('span','Chưa có bước nào để quay lại trong lượt này.','gh-undo-note'));}
@@ -969,7 +991,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   let wasHost=context.host;
   const unwatch=context.players?.watch(()=>{if(disposed)return;const snap=session.snapshot();if(snap.authoritative){lastRender='';render(snap);}if(wasHost!==context.host){wasHost=context.host;if(modal.open&&modal.dataset.kind==='end')openEnding();}});
   session.start();
-  function dispose(){if(disposed)return;disposed=true;unwatch?.();session.dispose();document.removeEventListener?.('keydown',onKey);document.removeEventListener?.('pointerdown',onPress);if(typeof window!=='undefined'){window.removeEventListener('resize',placeMenu);window.removeEventListener('scroll',placeMenu,true);}if(locateTimer!==null)clearTimeout(locateTimer);if(modal.open)modal.close();helpButton.remove();stylesheet.remove();root.classList.remove('gh-game','gh-inline-guidance');root.replaceChildren();context.signal?.removeEventListener?.('abort',dispose);}
+  function dispose(){if(disposed)return;disposed=true;unwatch?.();wide?.removeEventListener?.('change',placeHistory);session.dispose();document.removeEventListener?.('keydown',onKey);document.removeEventListener?.('pointerdown',onPress);if(typeof window!=='undefined'){window.removeEventListener('resize',placeMenu);window.removeEventListener('scroll',placeMenu,true);}if(locateTimer!==null)clearTimeout(locateTimer);if(modal.open)modal.close();helpButton.remove();stylesheet.remove();root.classList.remove('gh-game','gh-inline-guidance');root.replaceChildren();context.signal?.removeEventListener?.('abort',dispose);}
   context.signal?.addEventListener?.('abort',dispose,{once:true});if(context.signal?.aborted)dispose();
   return Object.freeze({dispose,refresh:session.refresh,snapshot:session.snapshot});
 }
