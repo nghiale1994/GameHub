@@ -190,7 +190,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     if(horizontal){const slot=el('div','','gh-faction-marker'),label=p.goalAssetId?'Đã vào Lõi':p.firstPlayerAssetId?'Người đi đầu':'';if(label){slot.title=label;slot.setAttribute('role','img');slot.setAttribute('aria-label',label);addImage(slot,p.goalAssetId??p.firstPlayerAssetId,'gh-faction-marker-art');}identity.append(slot);}
     else if(p.goalAssetId){const goal=el('span','','gh-goal');goal.setAttribute('aria-label','Hoàn thành');addImage(goal,p.goalAssetId,'gh-metric-art');row.append(goal);}
   }
-  function illustration(item,c,cls){const img=imageFor(c.assetId,cls);if(img){img.decoding='async';img.alt=c.faceLabel??c.label;item.append(img);}}
+  function illustration(item,c,cls){const img=imageFor(c.assetId,cls);if(img){img.loading='lazy';img.decoding='async';img.alt=c.faceLabel??c.label;item.append(img);}}
   // Picture with its badge, name, then the numbered steps in the order played.
   function illustratedFace(item,c){
     item.classList.add('gh-illustrated-card');item.dataset.family=c.family??'';

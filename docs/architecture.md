@@ -122,3 +122,7 @@ packages/games/dotw/passive-sources.js compiles optional flow.passiveBindings an
 - **`deploy.cmd`** thay `setup-relay.cmd` (đã xóa): đưa trạm lên khi trạm đổi, commit, push, chờ GitHub thử và phát, mở trang. Push lên `main` nay tự phát trang; phép thử hỏng thì trang cũ giữ nguyên.
 - **Kiểm chứng:** 366/366 đạt trên bản sao sạch; bản tiêu chuẩn 318 bước giống hệt trước. Trình duyệt, hai thẻ: trao quyền, đóng thẻ chủ phòng, nhận quyền, mở lại ván cũ, cỡ 375 và 1280. Tự chuyển và chủ phòng im lặng: phép thử tự động. `deploy.cmd`: thử với kho Git giả trên máy và Wrangler giả. Bằng chứng: lưu trên máy phát triển.
 - **Còn lại:** chạy thật lần đầu với tài khoản của user; thử điện thoại thật.
+
+## Giữ ảnh trên máy người chơi
+
+`src/sw.js` giữ ảnh đã tải trong kho `gamehub-pictures-1` của trình duyệt. Địa chỉ ảnh có `?v=` là 10 ký tự đầu của SHA-256, nên ảnh đổi thì địa chỉ đổi và bản cũ bị bỏ. Chỉ giữ byte khớp mã đó. Trang, mã và dữ liệu không đi qua kho này, nên bản mới vẫn hiện như trước. Trình duyệt không cho dùng kho thì ảnh vẫn tải bình thường.

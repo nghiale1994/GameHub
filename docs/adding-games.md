@@ -22,3 +22,7 @@ Hub đưa cho `mount` trong `context`:
 - `host` và `restart` đổi khi quyền chủ phòng đổi: đọc lại mỗi lần dùng, đừng giữ bản sao.
 
 Đây là thông tin của phòng, chỉ để hiển thị. Luật chơi không được phụ thuộc vào nó.
+
+## Ảnh giới thiệu
+
+`media` trong `src/catalog/games.json` là tùy chọn. `cover` hiện trong danh sách game; `shots` hiện ở trang game, mỗi hình có `thumb` và `caption`. Tệp là WebP trong `src/catalog/media/<game>/`: bìa 960x540, hình 1600x900, hình nhỏ 240x135. `sha256` phải khớp tệp, nếu không bản dựng dừng lại.

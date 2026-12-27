@@ -519,3 +519,10 @@ Trạng thái: chờ user xem bản chạy.
 - **Phe vào Lõi:** lá trên tay nằm dưới lá đang hoạt động; kỹ năng duy trì của phe đó còn tới hết ván.
 - **Quy ước tạm:** trong Solo có Critter Moon, mỗi phe giữ Linh trùng riêng và chỉ dùng khi phe đó hành động hoặc đang xử lý kỹ năng khi lật.
 - **Không cần kết nối:** phòng một người không mở relay; ván lưu trong trình duyệt.
+
+## 27/12/2026 — Giữ ảnh trên máy, tải khi cần, ảnh giới thiệu game
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE / VISUAL_ACCEPTANCE_PENDING.**
+- Ảnh có mã nội dung trong địa chỉ và được `sw.js` giữ lại; mã và dữ liệu không giữ, tránh trộn hai bản.
+- Hình lá bài trong hộp dài chỉ tải khi cuộn tới. Trang game chỉ tải hình lớn đang xem.
+- Ảnh giới thiệu là ảnh chụp từ ván thật, không vẽ mới: DOTW 6 hình, Mạch Nước 4 hình.

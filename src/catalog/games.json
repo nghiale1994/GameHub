@@ -21,7 +21,69 @@
           "minPlayers": 1,
           "maxPlayers": 1
         }
-      ]
+      ],
+      "media": {
+        "cover": {
+          "file": "media/dotw/cover.webp",
+          "sha256": "2d2e213315d4403b24cb3eb220eccc02ab146563c68d8c27f5fe80e2e6c962e8"
+        },
+        "shots": [
+          {
+            "file": "media/dotw/board.webp",
+            "sha256": "640bb357f2238400fae0357d3994afa7b460f4c3121bf33ef9eff9e712cc2bcd",
+            "thumb": {
+              "file": "media/dotw/board-s.webp",
+              "sha256": "d8c5cb0c6755a13ce783f06f4fae92d1e0560ade4623b0a5d6c3c7b523a5d7a2"
+            },
+            "caption": "Bốn phe thú rừng cùng giữ một bản đồ 37 ô, cùng thắng hoặc cùng thua."
+          },
+          {
+            "file": "media/dotw/factions.webp",
+            "sha256": "58a997d78ee8f96113342763b73ece5ab2ab711438512c34fccf868479ef5b5d",
+            "thumb": {
+              "file": "media/dotw/factions-s.webp",
+              "sha256": "4bcb6b92b5b21e3cf310951137da73316e42f21d321de7032ddba65949f00660"
+            },
+            "caption": "Mỗi người chọn một phe và Thủ lĩnh có điểm mạnh riêng."
+          },
+          {
+            "file": "media/dotw/hand.webp",
+            "sha256": "140822fc37fac48b93c1cdcfdef568efad519cc9f1bd8c5bf7bb1b0cfed010b1",
+            "thumb": {
+              "file": "media/dotw/hand-s.webp",
+              "sha256": "b241c11e540b14ce4f3c08fcbfe9135aa6a3609ffae71bc2c123f37b9596a76c"
+            },
+            "caption": "Mỗi vòng, bạn chọn kín một Thủ vệ từ Tay bài. Lá đó cho điểm hành động và một kỹ năng."
+          },
+          {
+            "file": "media/dotw/dice.webp",
+            "sha256": "c0acdd5881dff7b41df1e57b59830460c30c56ed8f7712481cb63e294b608bb2",
+            "thumb": {
+              "file": "media/dotw/dice-s.webp",
+              "sha256": "d4124c2b1e3c4c721c4aa5bc9f2508e5d052487569d331184d47edd3ddae7bfe"
+            },
+            "caption": "Hành động khi có cơ giáp ở cùng ô hoặc ô kề thì phải tung xúc xắc sát thương."
+          },
+          {
+            "file": "media/dotw/machine.webp",
+            "sha256": "2d64a8485dfbdab98388baadaf757d8a8588a7e4f74de282b2948c9e4b03e79e",
+            "thumb": {
+              "file": "media/dotw/machine-s.webp",
+              "sha256": "7bdab111e7bc0096777d56d8d9b4cbba9f343d2d9cb12af325358654fbb21234"
+            },
+            "caption": "Sau mỗi lượt, phe người máy lật một lá để phản công."
+          },
+          {
+            "file": "media/dotw/factories.webp",
+            "sha256": "b3cfcf740da10278ab3b81d46bbcc8bf364c65b352398a6af914735905889f4a",
+            "thumb": {
+              "file": "media/dotw/factories-s.webp",
+              "sha256": "ba851d8be4ad62214cd3757dfc91f1921d08b87ee229451fd46609d560aabdd5"
+            },
+            "caption": "Nhà máy mới làm phe người máy mạnh lên, mỗi lá một kiểu."
+          }
+        ]
+      }
     },
     {
       "title": "Mạch Nước",
@@ -36,7 +98,51 @@
         }
       ],
       "description": "Game chiến thuật hợp tác nguyên bản: phục hồi các ô dự án, nối hai hồ chứa và chống bão trong tối đa 5 vòng.",
-      "status": "available"
+      "status": "available",
+      "media": {
+        "cover": {
+          "file": "media/waterline/cover.webp",
+          "sha256": "5c5ba1b277b8542f7d418bde9943aef3b4b167bd86e4fd96c73c53879523e4d3"
+        },
+        "shots": [
+          {
+            "file": "media/waterline/board.webp",
+            "sha256": "d5cc8c89b13dc7448571f24c6bde7153aba78fbf441609cd9e4d4751dfc792b7",
+            "thumb": {
+              "file": "media/waterline/board-s.webp",
+              "sha256": "2b137e52f644f5f0b533e8c7e2cf5e3923f42ed67ccf5900b2aea298359616cc"
+            },
+            "caption": "Sửa các ô dự án để nối hai hồ chứa."
+          },
+          {
+            "file": "media/waterline/roles.webp",
+            "sha256": "f0dfc931bfd7df3c29b2c1d439cf22f82afaae005cb864faee80fcccf83a7f75",
+            "thumb": {
+              "file": "media/waterline/roles-s.webp",
+              "sha256": "6650078cd99a8a3573f4b32bce3fe10d7c2d29130269e821fafeb4dc9a80488a"
+            },
+            "caption": "Mỗi người chọn kín một chuyên môn."
+          },
+          {
+            "file": "media/waterline/turn.webp",
+            "sha256": "f844dbb2d7276041dd00d302f0d31d44d98fee5fbb4d886581f26268a44c7ec3",
+            "thumb": {
+              "file": "media/waterline/turn-s.webp",
+              "sha256": "2eea829695aff171f8b05589ffe181d3cf0e19803fccd5c6bc20dde19ca754df"
+            },
+            "caption": "Cả đội lần lượt hành động. Hết mỗi vòng, bão làm hỏng thêm vài ô."
+          },
+          {
+            "file": "media/waterline/won.webp",
+            "sha256": "336cbb3525239b8b4091fbae85fa2f87cd3dcdccce63949a29b5c48248585570",
+            "thumb": {
+              "file": "media/waterline/won-s.webp",
+              "sha256": "0d02f6d285e6ad665c53ab23178c0ea9c740571f4c4a6b45008a42343d454c9a"
+            },
+            "caption": "Nối được hai hồ và ổn định đủ số ô thì cả đội thắng."
+          }
+        ]
+      }
     }
   ]
 }

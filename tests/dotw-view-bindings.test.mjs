@@ -520,7 +520,7 @@ test('rule reference: 56 linked concepts and one of Critter Moon, every used ID 
   const data=JSON.parse(await readFile(new URL('../src/games/dotw/0.1.0/rule-concepts.json',import.meta.url),'utf8')),ids=new Set(data.concepts.map(c=>c.id)),entry=await readFile(new URL('../src/games/dotw/0.1.0/entry.js',import.meta.url),'utf8');
   assert.equal(ids.size,57);assert.ok(ids.has('LINH_TRUNG'));const used=[...entry.matchAll(/'([A-Z]+(?:_[A-Z]+)+|THUOC)'/g)].map(m=>m[1]).filter(x=>!/^(MOVE|BUILD|HEAL|REGROUP|CLEAR|DESTROY|BREACH|GAIN|REWILD|INFILTRATE|USE|SKIP|END|SELECT|START)_/.test(x));assert.ok(used.length>25);assert.deepEqual(used.filter(x=>!ids.has(x)),[]);
   const withPictures=createRuleConcepts(data,JSON.parse(await readFile(new URL('../src/games/dotw/0.1.0/concept-overview-pack.json',import.meta.url),'utf8')),new URL('../src/games/dotw/0.1.0/',import.meta.url));
-  assert.deepEqual([...ids].filter(id=>!withPictures.overview(id)),[]);assert.match(String(withPictures.overview('LINH_TRUNG').url),/concept-overview-57\.png$/);
+  assert.deepEqual([...ids].filter(id=>!withPictures.overview(id)),[]);assert.match(String(withPictures.overview('LINH_TRUNG').url),/concept-overview-57\.png\?v=[a-f0-9]{10}$/);
   assert.equal(createRuleConcepts(null),null);assert.equal(createRuleConcepts(data).get('KHONG_CO'),null);assert.throws(()=>createRuleConcepts({...data,concepts:[{id:'A',title:'A',rules:[[{text:'x',conceptId:'B'}]]}]}));
 });
 

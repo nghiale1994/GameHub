@@ -6,11 +6,14 @@ const keys = (value, expected) => object(value) && Object.keys(value).length ===
 const label = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 500;
 const integer = value => Number.isSafeInteger(value) && value > 0;
 
+const picture = (value, extra = []) => keys(value, ['file', 'sha256', ...extra]) && typeof value.file === 'string' && /^media\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(value.file) && typeof value.sha256 === 'string' && /^[a-f0-9]{64}$/.test(value.sha256);
+const media = value => keys(value, ['cover', 'shots']) && picture(value.cover) && Array.isArray(value.shots) && value.shots.length > 0 && value.shots.every(shot => picture(shot, ['thumb', 'caption']) && picture(shot.thumb) && label(shot.caption));
+
 export function validateCatalog(input) {
   if (!keys(input, ['schemaVersion', 'games']) || input.schemaVersion !== 1 || !Array.isArray(input.games)) throw new Error('Invalid catalog schema');
   const ids = new Set();
   for (const game of input.games) {
-    if (!keys(game, ['id', 'title', 'description', 'status', 'modes']) || typeof game.id !== 'string' || !GAME_ID.test(game.id) || ids.has(game.id) || !label(game.title) || !label(game.description) || !states.has(game.status) || !Array.isArray(game.modes) || !game.modes.length) throw new Error('Invalid game metadata');
+    if (!keys(game, ['id', 'title', 'description', 'status', 'modes', ...(Object.hasOwn(game ?? {}, 'media') ? ['media'] : [])]) || Object.hasOwn(game, 'media') && !media(game.media) || typeof game.id !== 'string' || !GAME_ID.test(game.id) || ids.has(game.id) || !label(game.title) || !label(game.description) || !states.has(game.status) || !Array.isArray(game.modes) || !game.modes.length) throw new Error('Invalid game metadata');
     ids.add(game.id);
     const modes = new Set();
     for (const mode of game.modes) {

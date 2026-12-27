@@ -1,5 +1,6 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
+- **Unreleased pictures:** The game list shows a cover for each game and a game's page has a row of pictures to look through. Pictures are kept on the device after the first download, and card pictures in long lists load only when they come into view.
 - **Unreleased Machine side:** The Machine tab of the player list tells what the last card did, which kinds of card are left with the figures they would reach, and points at the furnace and both engines.
 - **Unreleased help:** A new tab explains the screen with numbered examples. How to lose moved to the first tab, pings to the new one, and the round tab names the four kinds of Machine card.
 - **Unreleased Machine piles:** Every tab of the Machine and Factory cards counts exactly the cards it lists, used ones included; a card being resolved is named in a note.

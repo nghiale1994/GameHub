@@ -15,6 +15,8 @@ for (const release of runtime.releases) {
 for (const game of catalog.games) {
   if (game.status === 'available' && !runtime.releases.some(release => release.gameId === game.id)) throw new Error(`Available game has no runtime release: ${game.id}`);
 }
+const pictures = catalog.games.flatMap(game => game.media ? [game.media.cover, ...game.media.shots.flatMap(shot => [shot, shot.thumb])] : []);
+for (const { file, sha256 } of pictures) if (createHash('sha256').update(await readFile(join(root, 'src/catalog', file))).digest('hex') !== sha256) throw new Error('Catalog picture hash mismatch: ' + file);
 // The host's browser runs the rules, so the site carries exactly the package files that
 // hub/host-worker.js reaches, and nothing else from packages/.
 async function packageFiles() {
@@ -37,16 +39,17 @@ export function connectionFile(relay) {
   if (relay !== null && !RELAY.test(relay)) throw new Error('The relay address must look like wss://gamehub-relay.your-name.workers.dev');
   return JSON.stringify({ relay }) + '\n';
 }
-export const sources = [...packages, 'index.html', 'app.webmanifest', 'assets/site.css', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png', 'catalog/games.json', 'hub/app.js', 'hub/build-info.js', 'hub/contracts.js', 'hub/full-screen.js', 'hub/room-runtime.js', 'hub/room-client.js', 'hub/room-channel.js', 'hub/room-players.js', 'hub/pack.js', 'hub/relay-link.js', 'hub/seat-token.js', 'hub/hosted-rooms.js', 'hub/host-worker.js', 'hub/room-host.js', 'hub/room-store.js', 'hub/room-service.js', 'hub/lobby-policies.js', 'hub/connection.json', 'runtime/releases.json', 'runtime/board-motion.js', 'runtime/presentation.js', 'runtime/action-session.js', 'runtime/game-view.js', 'runtime/game-view.css', 'runtime/asset-pack.js', 'runtime/board-layout.js', ...runtime.releases.flatMap(release => release.files)];
+export const sources = [...packages, 'index.html', 'sw.js', 'app.webmanifest', 'assets/site.css', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png', 'catalog/games.json', ...pictures.map(picture => 'catalog/' + picture.file), 'hub/app.js', 'hub/game-media.js', 'hub/build-info.js', 'hub/contracts.js', 'hub/full-screen.js', 'hub/room-runtime.js', 'hub/room-client.js', 'hub/room-channel.js', 'hub/room-players.js', 'hub/pack.js', 'hub/relay-link.js', 'hub/seat-token.js', 'hub/hosted-rooms.js', 'hub/host-worker.js', 'hub/room-host.js', 'hub/room-store.js', 'hub/room-service.js', 'hub/lobby-policies.js', 'hub/connection.json', 'runtime/releases.json', 'runtime/board-motion.js', 'runtime/presentation.js', 'runtime/action-session.js', 'runtime/game-view.js', 'runtime/game-view.css', 'runtime/asset-pack.js', 'runtime/board-layout.js', ...runtime.releases.flatMap(release => release.files)];
 export const outputs = [...sources, '.nojekyll', 'build.json', 'manifest.json'];
 const allowedDirs = new Set(outputs.flatMap(file => file.split('/').slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('/'))));
 
 /** Puts the build id behind every script, style and data address, so a browser that kept
- * files of an older build asks again. Pictures keep their address: they rarely change. */
+ * files of an older build asks again. Pictures carry their own hash instead (asset-pack.js),
+ * and sw.js keeps one address, as browsers look for its newer version there. */
 export function stamp(name, text, { id, number }) {
   if (name.endsWith('.js')) return text
     .replace(/(\b(?:from|import)\s*\(?\s*')(\.{1,2}\/[^'?]+\.js(?:on)?)'/g, `$1$2?v=${id}'`)
-    .replace(/(\bnew URL\(')([^'?]+\.(?:js|css|json))'(?=,\s*import\.meta\.url\))/g, (all, start, path) => path.endsWith('build.json') ? all : `${start}${path}?v=${id}'`);
+    .replace(/(\bnew URL\(')([^'?]+\.(?:js|css|json))'(?=,\s*import\.meta\.url\))/g, (all, start, path) => /(?:build\.json|\/sw\.js)$/.test(path) ? all : `${start}${path}?v=${id}'`);
   if (name === 'index.html') return text
     .replace(/((?:href|src)="\.\/[^"?]+\.(?:js|css))"/g, `$1?v=${id}"`)
     .replace('<meta name="build" content="">', `<meta name="build" content="${[id, number].filter(Boolean).join(' ')}">`);

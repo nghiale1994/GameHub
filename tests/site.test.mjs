@@ -108,7 +108,7 @@ test('every script, style and data address carries the build id, so one page nev
   for (const name of outputs.filter(x => x.endsWith('.js'))) {
     const code = await readFile(join(dist, name), 'utf8');
     for (const [, url] of code.matchAll(/\b(?:from|import)\s*\(?\s*'(\.[^']+)'/g)) assert.ok(url.endsWith('?v=' + id), name + ' ' + url);
-    for (const [, url] of code.matchAll(/new URL\('([^']+\.(?:js|css|json)[^']*)',\s*import\.meta\.url\)/g)) assert.ok(url.endsWith('?v=' + id) || url === '../build.json', name + ' ' + url);
+    for (const [, url] of code.matchAll(/new URL\('([^']+\.(?:js|css|json)[^']*)',\s*import\.meta\.url\)/g)) assert.ok(url.endsWith('?v=' + id) || url === '../build.json' || url === '../sw.js', name + ' ' + url);
   }
   assert.equal(stamp('a.js', "import x from './b.js';new URL('./w.js', import.meta.url);'./text.js'", { id: 'q' }), "import x from './b.js?v=q';new URL('./w.js?v=q', import.meta.url);'./text.js'");
 });

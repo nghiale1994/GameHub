@@ -1,6 +1,7 @@
 import { findInvitation, parseRoute, validateCatalog } from './contracts.js';
 import { keepFresh, versionLabel } from './build-info.js';
 import { openedFromIcon, screenButton } from './full-screen.js';
+import { gameCover, gameGallery } from './game-media.js';
 import { createPlayers } from './room-players.js';
 import { createRoomClient, getSeat, saveSeat, clearSeat as clearTabSeat, invitationUrl, prepareRoomRuntime } from './room-client.js';
 
@@ -63,7 +64,8 @@ function renderCatalog(catalog) {
   for (const game of catalog.games) {
     const card = element('article', '', 'game-card');
     card.dataset.gameId = game.id;
-    const content = element('div', '', 'game-card-content');
+    const content = element('div', '', 'game-card-content'), cover = gameCover(game, `#/game/${game.id}`);
+    if (cover) card.append(cover);
     content.append(element('h2', game.title), element('p', game.description), element('p', statusLabels[game.status], 'status'), link('Mở trang game →', `#/game/${game.id}`, 'button'));
     card.append(content); list.append(card);
   }
@@ -243,8 +245,13 @@ function savedRooms(game) {
 }
 
 async function renderGame(game, signal) {
-  const items = [backLink(), element('h1', game.title), element('p', game.description, 'intro')];
-  const panels = new Map();
+  const version = element('p', '', 'game-version'); version.hidden = true;
+  const items = [backLink(), element('h1', game.title), version, element('p', game.description, 'intro')];
+  // Pictures beside the way in, or above it where there is no room for two columns.
+  const gallery = gameGallery(game), page = element('div', '', 'game-page'), play = element('div', '', 'game-play'), panels = new Map();
+  if (gallery) page.append(gallery);
+  page.append(play); items.push(page);
+  const saved = savedRooms(game); if (saved) play.append(saved);
   for (const mode of game.modes) {
     const panel = element('section', '', 'mode-panel');
     const heading = element('h2', mode.label);
@@ -253,10 +260,8 @@ async function renderGame(game, signal) {
     const playerCount = mode.minPlayers === mode.maxPlayers ? mode.minPlayers + ' người' : mode.minPlayers + '–' + mode.maxPlayers + ' người';
     const note = element('p', 'Chưa mở tạo phòng.');
     panel.append(heading, element('p', playerCount + ' · ' + statusLabels[mode.availability]), note);
-    panels.set(mode.id, { panel, note }); items.push(panel);
+    panels.set(mode.id, { panel, note }); play.append(panel);
   }
-  const version = element('p', '', 'game-version'); version.hidden = true; items.splice(2, 0, version);
-  const saved = savedRooms(game); if (saved) items.splice(4, 0, saved);
   replace(game.title, items, true);
   try {
     const capabilities = await rooms.capabilities(signal);
@@ -577,6 +582,8 @@ function render(catalog) {
   replace('Không tìm thấy', [backLink(), element('h1', 'Không tìm thấy game hoặc trang này.')], true);
 }
 
+// Only a convenience: without it pictures are downloaded as usual.
+navigator.serviceWorker?.register(new URL('../sw.js', import.meta.url)).catch(() => {});
 keepFresh({ inRoom: () => parseRoute(location.hash).kind === 'room' });
 const fullScreen = screenButton(); if (fullScreen) homeNav.after(fullScreen);
 try {
