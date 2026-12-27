@@ -79,13 +79,16 @@
 .dotw-release .gh-map-burial{position:absolute;bottom:0;right:0;grid-template-columns:repeat(2,auto)}
 .dotw-release .gh-burial-heading{grid-column:1/-1;justify-self:center;width:clamp(.85rem,2.2cqw,1.25rem);height:clamp(.85rem,2.2cqw,1.25rem);object-fit:contain}
 .dotw-release .gh-map-rewild{position:absolute;bottom:0;left:0}
-/* White on red: the next card can lose the game. */
-.dotw-release .gh-metric-danger{font-weight:800}.dotw-release .gh-metric-danger>span:last-child{padding:0 .28em;border-radius:.3rem;background:#b3261e;color:#fff}.dotw-release .gh-metric-danger .gh-metric-max{color:inherit}
-/* Faction card: white on orange for bad news, white on green when enough to act. */
-.dotw-release .gh-faction-horizontal .gh-metric[data-alert]{color:#fff;font-weight:800;border-radius:.3rem;padding:0 .24rem 0 .14rem}
-.dotw-release .gh-faction-horizontal .gh-metric[data-alert] .gh-metric-art{background:#fffaf0;border-radius:.2rem}
-.dotw-release .gh-metric[data-alert=warn]{background:#c2540a}
-.dotw-release .gh-metric[data-alert=ready]{background:#1f7a45}
+/* Alerts: pale fill, dark edge, dark words, so every icon stays clear on the fill.
+   Red: the next card can lose the game, or no action points are left. Orange: bad news. Green: enough to act.
+   The edge is an inset shadow, which takes no room. */
+.dotw-release{--gh-alert-fill:#fde0dc;--gh-alert-edge:#b3261e;--gh-alert-ink:#8c1d18}
+.dotw-release [data-alert=warn]{--gh-alert-fill:#fdebd3;--gh-alert-edge:#c2540a;--gh-alert-ink:#8a3a05}
+.dotw-release [data-alert=ready]{--gh-alert-fill:#dcf1e1;--gh-alert-edge:#1f7a45;--gh-alert-ink:#14532d}
+.dotw-release :is(.gh-metric-danger,.gh-metric[data-alert],.gh-hud-info-value[data-danger],.gh-hud-info-value[data-alert],.gh-side-figure[data-risk]){border-radius:.3rem;background:var(--gh-alert-fill);color:var(--gh-alert-ink);box-shadow:inset 0 0 0 1.5px var(--gh-alert-edge)}
+.dotw-release :is(.gh-metric-danger,.gh-metric[data-alert]){font-weight:800}.dotw-release .gh-metric-danger .gh-metric-max{color:inherit}
+.dotw-release .gh-perimeter-hud .gh-metric-danger{padding:.04em .2em .04em .1em;margin:-.04em -.1em -.04em -.1em}
+.dotw-release .gh-faction-horizontal .gh-metric[data-alert]{padding:0 .24rem 0 .14rem}
 .dotw-release .gh-compact-slots .gh-hex-overlays{position:absolute;inset:0;width:100%;height:100%;margin:0;display:block;pointer-events:none}
 .dotw-release .gh-compact-slots .gh-cell-top,.dotw-release .gh-compact-slots .gh-cell-bottom,.dotw-release .gh-compact-slots .gh-cell-organizers{position:absolute;display:flex;align-items:center;justify-content:center;gap:1px;pointer-events:none}
 .dotw-release .gh-compact-slots .gh-cell-top{top:11%;left:33%;width:34%;height:23%}
@@ -376,6 +379,7 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
 .dotw-release .gh-defender-facts,.dotw-release .gh-defender-ap{display:inline-flex;align-items:center}
 .dotw-release .gh-defender-facts{gap:.55rem;font-size:var(--gh-text);font-weight:700;line-height:1}
 .dotw-release .gh-defender-ap{gap:.15rem;font-variant-numeric:tabular-nums}
+.dotw-release .gh-defender-ap.gh-metric-danger{padding:.1rem .24rem .1rem .14rem}.dotw-release .gh-faction-horizontal .gh-revealed-card.gh-defender-lines .gh-metric-danger .gh-icon{width:1rem;height:1rem}
 .dotw-release .gh-faction-horizontal .gh-revealed-card.gh-defender-lines .gh-icon{width:1.2rem;height:1.2rem}
 /* The side whose turn it is carries this dot on its roster tab. */
 .dotw-release .gh-turn-dot{display:inline-block;width:.72rem;height:.72rem;margin-left:.4rem;border:1.5px solid #fff;border-radius:50%;background:#f7b500;box-shadow:0 0 0 1px #8a5b00;vertical-align:-.04rem}
@@ -395,10 +399,7 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
 .dotw-release .gh-info-hit:focus-visible{outline:2px solid #1b5a49;outline-offset:-1px}
 .dotw-release .gh-hud-info-row[data-muted=true] :is(.gh-hud-info-art,.gh-hud-info-value){filter:grayscale(1);opacity:.6}
 .dotw-release .gh-hud-info-row .gh-hud-info-alert{font-weight:700;color:#123f31}
-.dotw-release .gh-hud-info-row .gh-hud-info-danger{font-weight:700;color:#a0372c}.dotw-release .gh-hud-info-value[data-danger]{padding:.05rem .4rem;border-radius:.35rem;background:#b3261e;color:#fff}
-.dotw-release .gh-hud-info-value[data-alert]{padding:.05rem .4rem;border-radius:.35rem;color:#fff}
-.dotw-release .gh-hud-info-value[data-alert=warn]{background:#c2540a}
-.dotw-release .gh-hud-info-value[data-alert=ready]{background:#1f7a45}
+.dotw-release .gh-hud-info-row .gh-hud-info-danger{font-weight:700;color:#a0372c}.dotw-release .gh-hud-info-value:is([data-danger],[data-alert]){padding:.05rem .4rem}
 .dotw-release .gh-dialog[data-kind=hud]{width:min(94vw,560px)}
 .dotw-release .gh-hud-info-lead{display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem}
 .dotw-release .gh-hud-info-lead p{margin:0;font-size:var(--gh-text);line-height:1.4}
@@ -796,7 +797,6 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
 .dotw-release .gh-side-name{display:flex;flex-direction:column;min-width:0;white-space:nowrap}.dotw-release .gh-side-count{color:#4c5a50}
 .dotw-release .gh-side-forecasts{display:grid;gap:.15rem;justify-items:end}.dotw-release .gh-side-forecast{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.1rem .4rem;text-align:right}
 .dotw-release .gh-side-figure{display:inline-flex;align-items:center;gap:.2rem;padding:0 .25rem;border-radius:.3rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.dotw-release .gh-side-figure .gh-icon{width:1.2rem;height:1.2rem;object-fit:contain}
-.dotw-release .gh-side-figure[data-risk]{background:#b3261e;color:#fff}.dotw-release .gh-side-figure[data-risk] .gh-icon{background:#fff;border-radius:.2rem}
 .dotw-release .gh-side-actions{display:flex;flex-wrap:wrap;gap:.35rem}.dotw-release .gh-side-actions .gh-button{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;flex:1 1 auto;width:auto;margin:0;min-height:2.2rem;padding:.2rem .6rem;text-align:center}.dotw-release .gh-side-actions .gh-icon{width:1.3rem;height:1.3rem;object-fit:contain}
 .dotw-release .gh-dialog[data-kind=machine-kind]{width:min(94vw,560px)}.dotw-release .gh-dialog[data-kind=machine-kind] .gh-side-forecasts{justify-items:start;margin:.3rem 0 .8rem}.dotw-release .gh-dialog[data-kind=machine-kind] .gh-side-forecast{justify-content:flex-start;text-align:left}.dotw-release .gh-side-lead{margin:0}
 /* A phone held sideways: four small tiles with a count; pressing one tells the rest. */
@@ -806,7 +806,7 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
  .dotw-release .gh-roster .gh-side-kind{grid-template-columns:auto minmax(0,1fr);gap:.2rem;padding:.12rem .2rem;min-height:2.2rem;align-items:center}.dotw-release .gh-roster .gh-side-kind .gh-side-art{width:1.7rem;height:1.7rem}
  .dotw-release .gh-roster .gh-side-kind :is(.gh-side-forecasts,.gh-side-name>strong){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.dotw-release .gh-roster .gh-side-kind{position:relative}
  .dotw-release .gh-roster .gh-side-count{line-height:1.1;font-weight:700}
- .dotw-release .gh-roster .gh-side-kind[data-risk] .gh-side-count{padding:.05rem .2rem;border-radius:.3rem;background:#b3261e;color:#fff}.dotw-release .gh-roster .gh-side-kind[data-risk=loss] .gh-side-count::after{content:' · thua'}.dotw-release .gh-roster .gh-side-kind[data-risk] .gh-side-name{white-space:normal}
+ .dotw-release .gh-roster .gh-side-kind[data-risk] .gh-side-count{padding:.05rem .2rem;border-radius:.3rem;background:var(--gh-alert-fill);color:var(--gh-alert-ink);box-shadow:inset 0 0 0 1.5px var(--gh-alert-edge)}.dotw-release .gh-roster .gh-side-kind[data-risk=loss] .gh-side-count{padding:0;background:none;box-shadow:none}.dotw-release .gh-roster .gh-side-kind[data-risk=loss] .gh-side-count::after{content:' · thua'}.dotw-release .gh-roster .gh-side-kind[data-risk] .gh-side-name{white-space:normal}
  .dotw-release .gh-roster .gh-side-card>.gh-side-art{width:2.4rem;height:2.4rem}.dotw-release .gh-roster .gh-side-actions .gh-button{min-height:1.9rem;padding:.1rem .35rem;font-size:.78rem}
 }
 .dotw-release .gh-tone-word[data-tone=loss]{color:#b3261e;font-weight:800}

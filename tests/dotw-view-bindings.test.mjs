@@ -498,6 +498,9 @@ test('approved card faces, turn dot, two-row Defender button, and rules that ret
   // Name before the dash; then habitat, action points left and the ability type.
   const card=describeDotw(state,'viewer').roster[0].revealedCard,line=by('active-defender-viewer');assert.equal(line.children.length,2);assert.equal(line.children[0].textContent,card.label.split(/\s[-–—]\s/)[0]);assert.ok(!/[-–—]/.test(line.children[0].textContent));
   assert.equal(line.children[1].textContent,String(state.world.extra.publicResources.viewer.ap));assert.deepEqual(imageIds(line),['status-active-run',card.habitatAssetId,'hud-ap',card.cardFace.activation.endsWith('_REVEAL')?'ability-reveal':'ability-ongoing']);assert.match(line.title,/ · \d điểm hành động · (Khi lật|Duy trì)$/);
+  // White on red as soon as no action points are left, and only then.
+  for(const left of [0,1]){const next=structuredClone(state);next.world.extra.publicResources.viewer.ap=left;await mounted.change(next);const ap=all(by('active-defender-viewer'),n=>hasClass(n,'gh-defender-ap'))[0];assert.equal(ap.textContent,String(left));assert.equal(hasClass(ap,'gh-metric-danger'),left===0);}
+  await mounted.change(state);
   // The faction card never repeats ongoing skill text under the active Defender button.
   {const cards=all(root,n=>hasClass(n,'gh-faction-horizontal'));assert.equal(cards.length,2);assert.ok(cards.every(r=>!all(r,n=>hasClass(n,'gh-ongoing')).length));}
   // Terrain art is fitted per master and the groove is geometry, never a PNG margin.

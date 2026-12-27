@@ -176,7 +176,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   // Two rows: the running figure and short name, then habitat, action points left and ability type.
   function defenderLines(card,c){
     const f=c.cardFace,type=f.abilityType==='reveal'?'Khi lật':'Duy trì',facts=el('span','','gh-defender-facts'),ap=el('span','','gh-defender-ap');card.classList.add('gh-defender-lines');
-    addImage(facts,c.habitatAssetId,'gh-icon');addImage(ap,'hud-ap','gh-icon');ap.append(el('span',String(c.apLeft??f.ap)));facts.append(ap);addImage(facts,f.abilityAssetId,'gh-icon');const name=el('span','','gh-defender-name');addImage(name,'status-active-run','gh-icon');name.append(el('span',c.shortLabel));card.append(name,facts);
+    addImage(facts,c.habitatAssetId,'gh-icon');addImage(ap,'hud-ap','gh-icon');ap.append(el('span',String(c.apLeft??f.ap)));if((c.apLeft??f.ap)===0)ap.classList.add('gh-metric-danger');facts.append(ap);addImage(facts,f.abilityAssetId,'gh-icon');const name=el('span','','gh-defender-name');addImage(name,'status-active-run','gh-icon');name.append(el('span',c.shortLabel));card.append(name,facts);
     const words=['Đang hoạt động',c.habitatLabel,(c.apLeft??f.ap)+' điểm hành động',type].filter(Boolean).join(' · ');card.title=(card.title||c.label)+' · '+words;card.setAttribute('aria-label',card.title);
   }
   function rosterDetails(row,p,body=row,identity=row,compactDetail=null,openActive=null,openActiveDisabled=false){
