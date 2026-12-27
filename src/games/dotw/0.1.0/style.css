@@ -60,6 +60,11 @@
 .dotw-release .gh-custom-setup .dotw-setup-controls button{width:auto;margin:0;min-height:42px;text-align:center}.dotw-release .gh-custom-setup .dotw-setup-primary{background:#23635d;color:white;font-weight:700;border-color:#23635d}.dotw-setup-feedback{color:#8e4525;font-weight:600}
 .dotw-release .gh-custom-setup button:focus-visible{outline:3px solid #1c6656;outline-offset:2px}
 @media(max-width:640px){.dotw-setup-factions{grid-template-columns:1fr}.dotw-setup-faction{padding:.6rem}.dotw-setup-people{grid-template-columns:repeat(2,minmax(0,1fr))}.dotw-setup-person{flex-wrap:wrap;padding:.4rem}.dotw-setup-person .dotw-setup-avatar{display:none}.dotw-setup-portrait{width:64px;height:64px}.dotw-setup-footer{align-items:stretch;flex-direction:column}.dotw-setup-controls{flex-wrap:wrap}.dotw-setup-controls button{flex:1}}
+/* The bar with the choice and its buttons stays at the foot of the screen while the factions scroll. */
+.dotw-setup-footer{position:sticky;bottom:0;z-index:4;padding:.6rem .8rem calc(.6rem + env(safe-area-inset-bottom));border-top:2px solid #23635d;box-shadow:0 -.3rem .7rem rgb(40 50 40/.18)}
+.dotw-setup-footer>.dotw-setup-feedback{flex:1 0 100%;margin:0}
+.dotw-release .gh-custom-setup :is(.dotw-setup-leader-button,.dotw-setup-vote,.dotw-setup-preview-link){scroll-margin-bottom:9rem}
+@media(max-width:640px),(max-height:560px),(orientation:landscape) and (max-device-width:500px),(orientation:landscape) and (max-device-height:500px){.dotw-setup-footer{flex-flow:row wrap;align-items:center;gap:.3rem .6rem;padding:.4rem .6rem calc(.4rem + env(safe-area-inset-bottom))}.dotw-setup-footer>div:first-child{flex:1 1 8rem}.dotw-setup-footer p{margin:0;line-height:1.25}.dotw-setup-footer>.dotw-setup-controls{flex:0 1 auto}}
 .dotw-release[data-phase=setup-placement] .gh-guide .gh-button[data-action=confirm-initial-camp]{background:#23635d;color:white;font-weight:700;text-align:center}
 
 /* UI-03: same board dimensions throughout setup, play, and animation. */

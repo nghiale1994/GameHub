@@ -292,6 +292,8 @@ export function createDotwSetupRenderer(){
     const people=el('div','','dotw-setup-people');
     for(const p of participants){const row=el('div','','dotw-setup-person'),o=options.find(x=>x.id===p.selected);row.dataset.actor=p.actorId;row.dataset.selected=String(p.selected!==null);addImage(row,o?.flagAssetId,'dotw-setup-flag');addImage(row,o?.assetId,'dotw-setup-avatar');const text=el('div');text.append(el('strong',name(rows,p.actorId)+(p.actorId===viewerId&&!solo?' (Bạn)':'')),el('span',solo&&o?o.leaderLabel:o?`${o.factionLabel} · ${o.leaderLabel}`:'Chưa chọn phe'));if(isOffline(p.actorId))text.append(el('span','Mất kết nối','gh-seat-offline'));row.append(text);people.append(row);}
     panel.append(people);
+    // The bar stays in view at the foot of the screen, so messages about the choice go into it.
+    let bar;
     if(selecting){
       const offer=getAction(actions.select),legal=new Set((offer?.targets??[]).map(t=>t.id)),grid=el('div','','dotw-setup-factions');
       for(const [factionId,leaders] of groups){
@@ -310,7 +312,7 @@ export function createDotwSetupRenderer(){
       if(mine||solo&&participants.some(p=>p.selected!==null)){const clear=getAction(actions.clear);controls.append(button('Bỏ lựa chọn',actions.clear,async()=>{if(await chooseAction(actions.clear)){draft=null;editing=false;refresh();}},!can||!clear?.enabled));}
       if(setup.ready&&editing&&firstPlayer)controls.append(button('Quay lại chọn người đi đầu','setup-back-vote',()=>{draft=null;editing=false;refresh();},!can));
       if(setup.ready&&!firstPlayer){const start=getAction(actions.finalize);if(start?.enabled){const b=button('Chốt và thiết lập bàn',actions.finalize,async()=>{if(await chooseAction(actions.finalize))await commit();},!can);b.classList.add('dotw-setup-primary');controls.append(b);}else summary.append(el('p','Tất cả đã chọn phe. Chờ chủ phòng thiết lập bàn.'));}
-      footer.append(controls);panel.append(footer);
+      footer.append(controls);panel.append(footer);bar=footer;
     }else{
       const vote=getAction('VOTE_FIRST_PLAYER'),legal=new Set((vote?.targets??[]).map(t=>t.id)),ownVote=firstPlayer.votes.find(v=>v.actorId===viewerId)?.candidateId,grid=el('div','','dotw-setup-votes');
       for(const p of participants){const o=options.find(x=>x.id===p.selected),voters=firstPlayer.votes.filter(v=>v.candidateId===p.actorId),b=button('',`first-player-${p.actorId}`,()=>chooseTarget('VOTE_FIRST_PLAYER',p.actorId),!can||!vote?.enabled||!legal.has(p.actorId));b.classList.add('dotw-setup-vote');b.setAttribute('aria-pressed',String(ownVote===p.actorId));addImage(b,o?.flagAssetId,'dotw-setup-flag');addImage(b,o?.assetId,'dotw-setup-portrait');b.append(el('strong',name(rows,p.actorId)+(p.actorId===viewerId?' (Bạn)':'')),el('span',o?.factionLabel??''),el('span',`${voters.length}/${participants.length} phiếu`));if(voters.length)b.append(el('small',voters.map(v=>name(rows,v.actorId)).join(', ')));if(firstPlayer.firstActorId===p.actorId){addImage(b,'first-player','dotw-setup-flag');b.append(el('span','Đã thống nhất','dotw-setup-chip'));}grid.append(b);}
@@ -318,9 +320,9 @@ export function createDotwSetupRenderer(){
       const footer=el('div','','dotw-setup-footer'),summary=el('div');summary.append(el('strong',firstPlayer.firstActorId?`${name(rows,firstPlayer.firstActorId)} sẽ đi đầu`:'Đang chờ thống nhất'),el('p',firstPlayer.firstActorId?'Chờ chủ phòng chốt và thiết lập bàn.':'Bạn có thể đổi phiếu trước khi thiết lập bàn.'));footer.append(summary);
       const controls=el('div','','dotw-setup-controls');controls.append(button('Đổi phe / Thủ lĩnh','setup-edit-faction',()=>{editing=true;draft=null;refresh();},!can));const start=getAction(actions.finalize);
       if(start?.enabled){const b=button('Chốt và thiết lập bàn',actions.finalize,async()=>{if(await chooseAction(actions.finalize))await commit();},!can);b.classList.add('dotw-setup-primary');controls.append(b);}
-      footer.append(controls);panel.append(footer);
+      footer.append(controls);panel.append(footer);bar=footer;
     }
-    if(snap.error){const messages={STALE_REVISION:'Lựa chọn vừa thay đổi. Hãy kiểm tra lại.',OPTION_TAKEN:solo?'Phe này đã được chọn.':'Phe này đã được người chơi khác chọn.',RECEIPT_UNKNOWN:'Chưa nhận được xác nhận từ phòng. Hãy thử gửi lại.',READ_FAILED:'Mất kết nối. Đang thử kết nối lại…'};const note=el('p',messages[snap.error]??'Chưa thực hiện được lựa chọn. Hãy thử lại.','dotw-setup-feedback');note.setAttribute('role','status');panel.append(note);if(snap.pending&&snap.error==='RECEIPT_UNKNOWN')panel.append(button('Gửi lại lựa chọn','setup-retry',()=>retry(),snap.sending));}
+    if(snap.error){const messages={STALE_REVISION:'Lựa chọn vừa thay đổi. Hãy kiểm tra lại.',OPTION_TAKEN:solo?'Phe này đã được chọn.':'Phe này đã được người chơi khác chọn.',RECEIPT_UNKNOWN:'Chưa nhận được xác nhận từ phòng. Hãy thử gửi lại.',READ_FAILED:'Mất kết nối. Đang thử kết nối lại…'};const note=el('p',messages[snap.error]??'Chưa thực hiện được lựa chọn. Hãy thử lại.','dotw-setup-feedback');note.setAttribute('role','status');bar.append(note);if(snap.pending&&snap.error==='RECEIPT_UNKNOWN')bar.append(button('Gửi lại lựa chọn','setup-retry',()=>retry(),snap.sending));}
     root.append(panel);
   };
 }
