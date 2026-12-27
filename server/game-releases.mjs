@@ -4,8 +4,8 @@ import { lobbyPolicies } from './lobby-policies.mjs';
 import { validateCatalog, validateReleaseManifest } from '../src/hub/contracts.js';
 import { waterlineRelease } from '../packages/games/waterline/authority.js';
 
-import { dotwRelease } from '../packages/games/dotw/company-release.node.js';
-export const productReleases=Object.freeze([waterlineRelease,dotwRelease]);
+import { dotwRelease, dotwSoloRelease } from '../packages/games/dotw/company-release.node.js';
+export const productReleases=Object.freeze([waterlineRelease,dotwRelease,dotwSoloRelease]);
 export async function createProductRoomService(options={}){
   const catalog=validateCatalog(JSON.parse(await readFile(new URL('../src/catalog/games.json',import.meta.url),'utf8')));
   const manifest=validateReleaseManifest(JSON.parse(await readFile(new URL('../src/runtime/releases.json',import.meta.url),'utf8')));

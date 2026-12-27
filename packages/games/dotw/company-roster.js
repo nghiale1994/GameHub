@@ -46,6 +46,8 @@ export const companyPendingAbilities=Object.freeze([]);
 export const companyRevealTargetPredicate='dotw-board-ability-reveal-has-target';
 // Player-facing reason when a reveal ability is passed over without a question.
 const noTargetReasons=Object.freeze({'strange-reflection':'không có Thủ vệ đang hoạt động nào của người chơi khác.','mystic-mending':'không có người chơi nào đang bị thương.','mushroom-trip':'không có ô liền kề hợp lệ.',solitude:'không có ô trống hợp lệ.','rain-of-rust':'không có cơ giáp trên bàn.','defend-the-commune':'không có cơ giáp ở ô có trại.','controlled-burn':'không có ô nhiễm ở ô Rừng.','crop-rotation':'không có ô nhiễm ở ô Đồng bằng.',gather:'không nhận thêm được, vì đã có vật phẩm của địa hình đang đứng.','tree-friends':'thủ lĩnh không đứng ở ô Rừng, hoặc ủng hộ và sinh lực đã đầy.','tidings-from-afar':'thủ lĩnh không đứng ở rìa bản đồ.','repair-study':'không có tường nào đã đục lỗ.','give-item':'không còn người chơi khác để nhận vật phẩm.','kitchen-duty':'không còn lá Thủ vệ nào để đưa vào Đã dùng.','mech-meltdown':'không có ô nào có từ 2 cơ giáp.','ballistic-breach':'không còn tường chưa đục hoặc đã hết dấu đục lỗ.','mining-blast':'không có cơ giáp ở ô Núi.',tunnels:'thủ lĩnh không đứng ở ô Núi.','sharp-shooter':'không có cơ giáp ở ô liền kề.',ambush:'không có cơ giáp ở ô của thủ lĩnh.','witch-s-whirlpool':'không có cơ giáp ở ô Đầm lầy.','write-manifesto':'thủ lĩnh không đứng ở trại, hoặc ủng hộ đã đầy.','friendly-fungi':'thủ lĩnh không đứng ở ô Đầm lầy, hoặc ủng hộ đã đầy.'});
+/** One person plays both factions, so wording about players is about factions. */
+export const dotwSoloText=text=>text.replace(/người chơi|người(?= (?:nhận|hồi))/g,'phe');
 export const companyAbilityQuery=id=>name('active-'+id);
 /** The ongoing ability that lets this player ignore ranged damage right now, or null. */
 export function companyRangedShield({state,actorId,resolve}){
@@ -95,7 +97,10 @@ export function bindCompanyDotwRoster({definition,policy,bindings,piecesForLeade
   const catalog=catalogFor(edition);
   const d=copyJson(definition),b=copyJson(bindings);
   need(d.gameId==='dotw'&&d.content.gameId==='dotw'&&typeof piecesForLeader==='function'&&typeof policy.handlers==='function'&&typeof b.automaticProgram==='string','INVALID_COMPANY_ROSTER_DOMAIN');
-  need(Object.keys(b).every(k=>['automaticProgram','beforeSelectionProgram','afterRevealProgram','beforeActionProgram','initialPlacement'].includes(k)),'INVALID_COMPANY_ROSTER_BINDINGS');
+  need(Object.keys(b).every(k=>['automaticProgram','beforeSelectionProgram','afterRevealProgram','beforeActionProgram','initialPlacement','solo'].includes(k)),'INVALID_COMPANY_ROSTER_BINDINGS');
+  // Solo: one person holds the cards of both factions as one hand, and a faction's active
+  // card stays until that faction plays a new one.
+  const solo=b.solo===true;
   const source=d.programs.programs,peekKey='dotwCompanyPeek',reflectKey='dotwReflection';
   const machineLane=machineDeckSequence===undefined?null:d.deckSequences?.find(x=>x.id===machineDeckSequence);
   need(machineDeckSequence===undefined||machineLane,'DOTW_MACHINE_SEQUENCE_REQUIRED');
@@ -118,7 +123,7 @@ export function bindCompanyDotwRoster({definition,policy,bindings,piecesForLeade
       const extra=extras.length?copyJson(extraBalancesForLeader({factionId:f.id,leaderId:l.id})):{};
       need(extra&&Object.keys(extra).length===extras.length&&extras.every(k=>Object.hasOwn(extra,k)),'DOTW_EXTRA_BALANCES_REQUIRED');
       profiles.push({optionId:l.id,group:f.id,balances:{...extra,...Object.fromEntries(Object.keys(resources).map(k=>[k,0]))},pieces:copyJson(piecesForLeader({factionId:f.id,leaderId:l.id})),
-        zones:[zone('deck','count',true),zone('hand','owner'),zone('active','public'),zone('used','count')],deals:[{from:'deck',to:'hand',count:3}]});
+        zones:[zone('deck','count',true),zone('hand',solo?'public':'owner'),zone('active','public'),zone('used','count')],deals:solo?[]:[{from:'deck',to:'hand',count:3}]});
     }
   }
   need(!d.setup.shared.zones.some(z=>z.id==='burial'),'DOTW_BURIAL_ZONE_COLLISION');
@@ -174,8 +179,8 @@ export function bindCompanyDotwRoster({definition,policy,bindings,piecesForLeade
   need(!d.content.collections.cards.some(c=>byCard.has(c.id)),'COMPANY_CARD_COLLISION');
   d.content.collections={...d.content.collections,factions,leaders,cards:[...d.content.collections.cards,...cards]};
   d.setup.profiles=profiles;d.triggerIds.push(reveal);
-  programs[name('round-open')]=[apply(name('expire-active')),...(b.beforeSelectionProgram?[call(b.beforeSelectionProgram)]:[])];
-  programs[name('activate')]=[apply(name('activate-cards')),...(b.afterRevealProgram?[call(b.afterRevealProgram)]:[])];
+  programs[name('round-open')]=[...(solo?[]:[apply(name('expire-active'))]),...(b.beforeSelectionProgram?[call(b.beforeSelectionProgram)]:[])];
+  programs[name('activate')]=[...(solo?[apply(name('expire-active'))]:[]),apply(name('activate-cards')),...(b.afterRevealProgram?[call(b.afterRevealProgram)]:[])];
   programs[name('before-action')]=[apply(name('peek-machine')),...(b.beforeActionProgram?[call(b.beforeActionProgram)]:[])];
   programs[name('automatic')]=[{op:'branch',predicate:name('draw-machine'),then:b.automaticProgram}];
   d.programs.programs={...source,...programs};
@@ -194,6 +199,8 @@ export function bindCompanyDotwRoster({definition,policy,bindings,piecesForLeade
     // candidates keep their result; different ones are a different draw, never a conflict.
     const keyed=c=>(slot,candidates)=>{let h=2166136261;for(const ch of JSON.stringify(candidates))h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;return c.sample(slot+'-'+h.toString(36),candidates);};
     const z=(s,a)=>assignment(s,a).zones;
+    // In solo there are no two people to name, only two factions.
+    const person=(s,a)=>solo?factionIds.get(assignment(s,a).group).label:env.members.find(m=>m.id===a).displayName;
     const ownCard=(s,a,id)=>{need(s.identity.cards[id]?.ownerId===a&&byCard.has(s.identity.cards[id].definitionId),'DOTW_WRONG_DEFENDER_OWNER');return byCard.get(s.identity.cards[id].definitionId);};
     function set(c,a,r,value){
       const result=env.resourceRules.set(c.state.accounts,[{actorId:a,resourceId:r,value}]);c.state.accounts=result.accounts;
@@ -222,17 +229,21 @@ export function bindCompanyDotwRoster({definition,policy,bindings,piecesForLeade
       need(activeActors(s).includes(a)&&Number.isSafeInteger(amount)&&amount>=1&&amount<=3,'INVALID_DOTW_DAMAGE');
       const total=s.accounts[a].damage+amount;
       if(total<=3){set(c,a,'damage',total);return;}
-      const zone=z(s,a),burial=s.identity.sharedZones.burial,hand=s.zones[zone.hand],count=hand.length;
+      const burial=s.identity.sharedZones.burial;
+      // The solo hand is shared: any card in it may be the one that falls.
+      const both=solo?s.phase.order.flatMap(b=>s.zones[z(s,b).hand].map(id=>({b,id}))):null;
+      const drawn=both?.length>1?keyed(c)('company-fallen-'+s.rng.ordinal++,both.map(x=>x.id).sort()):both?.[0]?.id,fallen=both?.find(x=>x.id===drawn);
+      const from=fallen?.b??a,zone=z(s,from),hand=s.zones[zone.hand],count=solo?both.length:hand.length;
       let cardId;
       if(count){
-        for(const card of hand)ownCard(s,a,card);
-        const result=count===1?rules(s).move(s.zones,{from:zone.hand,to:burial,cardId:hand[0]}):rules(s).chooseRandom(s.zones,{from:zone.hand,to:burial,slot:'company-fallen-'+s.rng.ordinal++,sample:keyed(c)});
+        for(const card of hand)ownCard(s,from,card);
+        const result=solo?{zones:rules(s).move(s.zones,{from:zone.hand,to:burial,cardId:fallen.id}).zones,cardId:fallen.id}:count===1?rules(s).move(s.zones,{from:zone.hand,to:burial,cardId:hand[0]}):rules(s).chooseRandom(s.zones,{from:zone.hand,to:burial,slot:'company-fallen-'+s.rng.ordinal++,sample:keyed(c)});
         cardId=result.cardId;reveals(c);
         pub(c.emit,'CARD_RANDOM_SELECTED',{actorId:a,count,method:count===1?'only':'random',displaySource:'hand'});
         s.zones=result.zones;
       }else cardId=draw(c,a,burial);
-      const card=ownCard(s,a,cardId);
-      pub(c.emit,'CARD_MOVED',{actorId:a,cardId,from:count?zone.hand:zone.deck,to:burial,displayDestination:'fallen',label:card.label,habitat:card.habitat});
+      const card=ownCard(s,from,cardId);
+      pub(c.emit,'CARD_MOVED',{actorId:from,cardId,from:count?zone.hand:zone.deck,to:burial,displayDestination:'fallen',label:card.label,habitat:card.habitat});
       set(c,a,'damage',0);
       if(s.zones[burial].filter(id=>byCard.get(s.identity.cards[id].definitionId).habitat===card.habitat).length>=2){
         const result=env.phaseRules.finish(s.phase,'two-fallen-same-habitat');s.phase=result.cycle;c.lock('terminal');pub(c.emit,result.event.kind,result.event.payload);
@@ -259,7 +270,7 @@ export function bindCompanyDotwRoster({definition,policy,bindings,piecesForLeade
         pub(c.emit,'MACHINE_CARD_PEEKED',{actorId:s.phase.active,card:machineCardView(s,cardId)});
       },
       [name('activate-cards')]:c=>{const s=c.state;for(const {actorId,selected} of s.extra.dotwDigitalFlow.selection.participants){ownCard(s,actorId,selected);const zone=z(s,actorId);s.zones=rules(s).move(s.zones,{from:zone.hand,to:zone.active,cardId:selected}).zones;pub(c.emit,'CARD_MOVED',{actorId,cardId:selected,from:zone.hand,to:zone.active});}},
-      [name('expire-active')]:c=>{const s=c.state;if(moon)s.extra[reflectKey]=null;for(const a of s.phase.order){const zone=z(s,a);for(const cardId of [...s.zones[zone.active]]){s.zones=rules(s).move(s.zones,{from:zone.active,to:zone.used,cardId}).zones;pub(c.emit,'CARD_MOVED',{actorId:a,cardId,from:zone.active,to:zone.used});}}},
+      [name('expire-active')]:c=>{const s=c.state,turning=solo?s.extra.dotwDigitalFlow.selection.participants.map(p=>p.actorId):s.phase.order;if(moon&&(!solo||turning.includes(s.extra[reflectKey]?.actorId)))s.extra[reflectKey]=null;if(solo)for(const a of s.phase.order)if(!turning.includes(a))set(c,a,'ap',0);for(const a of turning){const zone=z(s,a);for(const cardId of [...s.zones[zone.active]]){s.zones=rules(s).move(s.zones,{from:zone.active,to:zone.used,cardId}).zones;pub(c.emit,'CARD_MOVED',{actorId:a,cardId,from:zone.active,to:zone.used});}}},
       [name('gain-owner-item')]:c=>gain(c,owner(c),factionItem(c.state,owner(c))),
       [name('gain-items')]:c=>{for(const item of c.args.items)gain(c,owner(c),item);},
       [name('gain-all')]:c=>{for(const a of activeActors(c.state))gain(c,a,c.args.item);},
@@ -274,16 +285,16 @@ export function bindCompanyDotwRoster({definition,policy,bindings,piecesForLeade
       },
       [name('gain-chosen')]:c=>{need(selected(c)!==factionItem(c.state,owner(c)),'INVALID_DOTW_ITEM');gain(c,owner(c),selected(c));},
       [name('give')]:c=>{const a=owner(c),target=selected(c);need(target!==a&&activeActors(c.state).includes(target),'INVALID_DOTW_TEAMMATE');gain(c,target,factionItem(c.state,a));},
-      [name('reveal-skipped')]:c=>pub(c.emit,'DOTW_REVEAL_SKIPPED',{actorId:owner(c),abilityId:c.args.abilityId,label:catalog.cards.find(x=>x.abilityId===c.args.abilityId).abilityLabel,reason:noTargetReasons[c.args.abilityId]}),
-      [name('comrade')]:c=>{const s=c.state,a=owner(c);draw(c,a,z(s,a).hand);pub(c.emit,'ROSTER_HAND_DRAWN',{actorId:a,count:1});const order=s.phase.order,index=order.indexOf(a),next=[...order.slice(index),...order.slice(0,index)];if(index!==0){s.phase=env.phaseRules.reorder(s.phase,next);pub(c.emit,'TURN_ORDER_CHANGED',{order:next});}},
+      [name('reveal-skipped')]:c=>pub(c.emit,'DOTW_REVEAL_SKIPPED',{actorId:owner(c),abilityId:c.args.abilityId,label:catalog.cards.find(x=>x.abilityId===c.args.abilityId).abilityLabel,reason:solo?dotwSoloText(noTargetReasons[c.args.abilityId]):noTargetReasons[c.args.abilityId]}),
+      [name('comrade')]:c=>{const s=c.state,a=owner(c);draw(c,a,z(s,a).hand);pub(c.emit,'ROSTER_HAND_DRAWN',{actorId:a,count:1});if(solo)return;const order=s.phase.order,index=order.indexOf(a),next=[...order.slice(index),...order.slice(0,index)];if(index!==0){s.phase=env.phaseRules.reorder(s.phase,next);pub(c.emit,'TURN_ORDER_CHANGED',{order:next});}},
       [name('kitchen')]:c=>{const s=c.state,a=owner(c),zone=z(s,a),id=selected(c);if(id==='top'){need(!s.zones[zone.hand].length,'DOTW_KITCHEN_HAND_NOT_EMPTY');draw(c,a,zone.used);}else{ownCard(s,a,id);s.zones=rules(s).move(s.zones,{from:zone.hand,to:zone.used,cardId:id}).zones;}pub(c.emit,'CARD_MOVED',{actorId:a,from:id==='top'?zone.deck:zone.hand,to:zone.used,count:1});gain(c,a,'item-bread');},
       [name('draw-up-to')]:c=>{const s=c.state,a=owner(c),zone=z(s,a),count=c.args.count;need(Number.isSafeInteger(count)&&count>=0&&count<=12,'INVALID_DOTW_DRAW_COUNT');let drawn=0;while(drawn<count&&(s.zones[zone.deck].length||s.zones[zone.used].length)){draw(c,a,zone.hand);drawn++;}if(drawn)pub(c.emit,'ROSTER_HAND_DRAWN',{actorId:a,count:drawn});},
       [name('damage')]:c=>{const a=resolveEffectArgs(c.args,{binding:c.binding,memory:c.state.rng.values});damage(c,a.actorId,a.amount);}
     };
     const choices={
-      [name('give-target')]:({state,binding})=>({ownerId:binding.actorId,options:activeActors(state).filter(a=>a!==binding.actorId).map(a=>({id:a,label:env.members.find(m=>m.id===a).displayName}))}),
+      [name('give-target')]:({state,binding})=>({ownerId:binding.actorId,options:activeActors(state).filter(a=>a!==binding.actorId).map(a=>({id:a,label:person(state,a)}))}),
       [name('reflect-target')]:({state,binding})=>({ownerId:binding.actorId,options:lendable(state,binding.actorId).map(a=>{const c=activeCard(state,a);return {id:a,label:c.abilityLabel+' · '+c.ap+' điểm hành động'};})}),
-      [name('mend-target')]:({state,binding})=>({ownerId:binding.actorId,options:hurt(state).map(a=>({id:a,label:env.members.find(m=>m.id===a).displayName}))}),
+      [name('mend-target')]:({state,binding})=>({ownerId:binding.actorId,options:hurt(state).map(a=>({id:a,label:person(state,a)}))}),
       [name('other-item')]:({state,binding})=>({ownerId:binding.actorId,options:Object.entries(items).filter(([id])=>id!==factionItem(state,binding.actorId)).map(([id,label])=>({id,label}))}),
       [name('kitchen-target')]:({state,binding})=>{const a=binding.actorId,zone=z(state,a);return {ownerId:a,options:state.zones[zone.hand].length?state.zones[zone.hand].map(id=>({id,label:ownCard(state,a,id).label})):state.zones[zone.deck].length||state.zones[zone.used].length?[{id:'top',label:'Lá đầu bộ bài'}]:[]};}
     };

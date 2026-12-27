@@ -3,7 +3,7 @@
 import { randomToken, sha256, toHex } from '../packages/engine/sha256.js';
 import { createReferenceRandomIndex, createReferenceSeed } from '../packages/engine/reference-rng.js';
 import { waterlineRelease } from '../packages/games/waterline/authority.js';
-import { createDotwRelease, DOTW_VERSION } from '../packages/games/dotw/company-release.js';
+import { createDotwRelease, createDotwSolo, DOTW_VERSION } from '../packages/games/dotw/company-release.js';
 import { createRoomServiceWith } from './room-service.js';
 import { lobbyPolicies } from './lobby-policies.js';
 import { createRoomHost } from './room-host.js';
@@ -23,7 +23,7 @@ async function boot() {
   const pack = 'games/dotw/' + DOTW_VERSION + '/';
   const [catalog, { relay }, assets, cards] = await Promise.all([read('catalog/games.json'), read('hub/connection.json'), read(pack + 'asset-pack.json'), read(pack + 'card-art-pack.json')]);
   const createRoomService = createRoomServiceWith({ randomToken, sha256, toHex, createSeed: createReferenceSeed, createRandomIndex: createReferenceRandomIndex });
-  const service = createRoomService({ catalog, policies: lobbyPolicies, presence: 'connections', releases: [waterlineRelease, createDotwRelease(assets, cards)] });
+  const service = createRoomService({ catalog, policies: lobbyPolicies, presence: 'connections', releases: [waterlineRelease, createDotwRelease(assets, cards), createDotwSolo(assets, cards)] });
   return createRoomHost({ service, store: createRoomStore(), relay, newKey: () => randomToken(32), lock, local: text => postMessage(text) });
 }
 const ready = boot();

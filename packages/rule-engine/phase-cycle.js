@@ -5,10 +5,12 @@ const int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
 const distinct=a=>Array.isArray(a)&&new Set(a).size===a.length;
 const fail=code=>{throw new RuleError(code);};
 /** Configured round/turn stages. Optional permanent retirement changes
- * scheduling, not membership. Only an explicit domain outcome ends all-retired. */
-export function createPhaseCycle({roundPhases,turnPhases,maxRounds,participation=false}){
+ * scheduling, not membership. Only an explicit domain outcome ends all-retired.
+ * With singleTurnRounds a round is one turn of the first eligible actor: whoever leads the
+ * order when the round stages end takes it, and nobody has to alternate. */
+export function createPhaseCycle({roundPhases,turnPhases,maxRounds,participation=false,singleTurnRounds=false}){
   const rounds=copyJson(roundPhases), turns=copyJson(turnPhases);
-  if(!Array.isArray(rounds)||!Array.isArray(turns)||typeof participation!=='boolean')fail('INVALID_PHASE_SCHEMA');
+  if(!Array.isArray(rounds)||!Array.isArray(turns)||typeof participation!=='boolean'||typeof singleTurnRounds!=='boolean')fail('INVALID_PHASE_SCHEMA');
   const all=[...rounds,...turns];
   if(!turns.length||!(maxRounds===null||int(maxRounds,1,10000))||!all.every(p=>p&&Object.keys(p).sort().join(',')==='id,undoOnEnter'&&id(p.id)&&['allow','lock'].includes(p.undoOnEnter))||!distinct(all.map(p=>p.id)))fail('INVALID_PHASE_SCHEMA');
   const roundMax=maxRounds??Number.MAX_SAFE_INTEGER;
@@ -20,7 +22,7 @@ export function createPhaseCycle({roundPhases,turnPhases,maxRounds,participation
     const prior=participation?c.roundStartTurnNumber:(c.round-1)*c.order.length;
     if(c.kind==='ended'){
       if(c.active!==null||c.phaseId!==null||c.phaseIndex!==null||!id(c.outcome))return false;
-      if(c.outcome==='round-limit')return c.round===maxRounds&&eligible(c).length>0&&eligible(c).every(x=>c.completed.includes(x))&&c.turnNumber===prior+c.completed.length;
+      if(c.outcome==='round-limit')return c.round===maxRounds&&eligible(c).length>0&&(singleTurnRounds?c.completed.length===1:eligible(c).every(x=>c.completed.includes(x)))&&c.turnNumber===prior+c.completed.length;
       return !participation||[prior+c.completed.length,prior+c.completed.length+1].includes(c.turnNumber);
     }
     if(!['round','turn'].includes(c.kind)||!int(c.phaseIndex,0,stages(c).length-1)||c.phaseId!==stages(c)[c.phaseIndex].id||c.outcome!==null)return false;
@@ -41,7 +43,7 @@ export function createPhaseCycle({roundPhases,turnPhases,maxRounds,participation
     if(c.phaseIndex+1<list.length)return enter(c,c.kind,c.phaseIndex+1,c.active);
     if(c.kind==='round'){if(c.turnNumber===Number.MAX_SAFE_INTEGER)fail('TURN_NUMBER_OVERFLOW');c.turnNumber++;return enter(c,'turn',0,remaining[0]);}
     c.completed.push(c.active);
-    const next=remaining.find(x=>!c.completed.includes(x));if(next){if(c.turnNumber===Number.MAX_SAFE_INTEGER)fail('TURN_NUMBER_OVERFLOW');c.turnNumber++;return enter(c,'turn',0,next);}
+    const next=singleTurnRounds?undefined:remaining.find(x=>!c.completed.includes(x));if(next){if(c.turnNumber===Number.MAX_SAFE_INTEGER)fail('TURN_NUMBER_OVERFLOW');c.turnNumber++;return enter(c,'turn',0,next);}
     if(c.round===maxRounds)return end(c,'round-limit');
     if(c.round===Number.MAX_SAFE_INTEGER||c.turnNumber===Number.MAX_SAFE_INTEGER)fail('TURN_NUMBER_OVERFLOW');c.round++;c.completed=[];if(participation)c.roundStartTurnNumber=c.turnNumber;if(rounds.length)return enter(c,'round',0,null);c.turnNumber++;return enter(c,'turn',0,remaining[0]);
   }

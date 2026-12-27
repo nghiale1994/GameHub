@@ -179,10 +179,12 @@ function createRoomForm(game, mode, policy, signal) {
   const form = element('form', '', 'room-form');
   const displayName = playerName();
   const capacity = element('select');
+  // Alone there is no one to tell apart and nothing to wait for: the game opens at once.
+  const alone = mode.maxPlayers === 1;
   for (let i = mode.minPlayers; i <= mode.maxPlayers; i++) {
     const option = element('option', String(i)); option.value = String(i); capacity.append(option);
   }
-  form.append(field('Tên người chơi', displayName), field('Số người', capacity));
+  if (alone) displayName.value = 'Bạn'; else form.append(field('Tên người chơi', displayName), field('Số người', capacity));
   const editions = policy.editions ?? [];
   if (editions.length) {
     // One choice, read out loud with its note; what cannot be played yet stays visible but locked.
@@ -206,7 +208,7 @@ function createRoomForm(game, mode, policy, signal) {
     }
     form.append(field(setting.label, input)); inputs.set(setting.id, input);
   }
-  const btn = button('Tạo phòng', 'submit'); const message = feedback();
+  const btn = button(alone ? 'Tạo ván Solo' : 'Tạo phòng', 'submit'); const message = feedback();
   form.append(btn, message);
   submitTask(form, btn, message, signal, async () => {
     if (!canStoreSeat()) throw new Error('Session storage unavailable');
@@ -216,6 +218,9 @@ function createRoomForm(game, mode, policy, signal) {
       settings: Object.fromEntries([...inputs].map(([key, input]) => [key, Number(input.value)])) }, signal);
     if (signal.aborted) return;
     saveSeat(result.receipt.roomId, result.seatToken);
+    // A failed start is not lost: the page of the room offers it again.
+    if (alone) await rooms.start({ roomId: result.receipt.roomId, seatToken: result.seatToken }, signal).catch(() => {});
+    if (signal.aborted) return;
     location.hash = '/room/' + result.receipt.roomId + '.' + result.inviteSecret;
   });
   return form;
@@ -228,12 +233,12 @@ function savedRooms(game) {
   if (!list.length) return null;
   const panel = element('section', '', 'mode-panel saved-rooms'), items = element('ul');
   for (const room of list) {
-    const row = element('li'), open = button('Mở lại'), label = room.name + (room.host ? ' (Chủ phòng)' : '') + ' · ' + new Date(room.at).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
-    open.className = 'button secondary'; open.setAttribute('aria-label', 'Mở lại phòng: ' + label);
+    const row = element('li'), open = button(room.solo ? 'Tiếp tục ván' : 'Mở lại'), label = (room.solo ? 'Ván Solo' : room.name + (room.host ? ' (Chủ phòng)' : '')) + ' · ' + new Date(room.at).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+    open.className = 'button secondary'; open.setAttribute('aria-label', (room.solo ? 'Tiếp tục ' : 'Mở lại phòng: ') + label);
     open.addEventListener('click', () => { saveSeat(room.roomId, room.seatToken); location.hash = '/room/' + room.roomId + '.' + room.inviteSecret; });
     row.append(element('span', label), open); items.append(row);
   }
-  panel.append(element('h2', 'Phòng gần đây'), items);
+  panel.append(element('h2', list.some(room => room.solo) ? 'Ván và phòng gần đây' : 'Phòng gần đây'), items);
   return panel;
 }
 
@@ -261,7 +266,7 @@ async function renderGame(game, signal) {
       if (!policy || mode.availability === 'planned') continue;
       if (policy.gameVersion) { version.textContent = 'Phiên bản game ' + versionLabel(policy.gameVersion); version.hidden = false; }
       const { panel, note } = panels.get(mode.id);
-      note.textContent = policy.playable ? rooms.hosted ? 'Ván chạy trên trình duyệt của người tạo phòng. Chủ phòng giữ trang mở tới khi chơi xong.' : 'Có bản chơi thử cục bộ.' : 'Phòng chờ thử nghiệm cục bộ. Chưa có bản chơi.';
+      note.textContent = policy.playable ? rooms.hosted ? mode.maxPlayers === 1 ? 'Bạn điều khiển hai phe. Ván chạy và tự lưu ngay trên trình duyệt này.' : 'Ván chạy trên trình duyệt của người tạo phòng. Chủ phòng giữ trang mở tới khi chơi xong.' : 'Có bản chơi thử cục bộ.' : 'Phòng chờ thử nghiệm cục bộ. Chưa có bản chơi.';
       panel.append(createRoomForm(game, mode, policy, signal));
     }
   } catch (error) { if (rooms.hosted && !signal.aborted) for (const { note } of panels.values()) note.textContent = errorText(error); }
@@ -294,7 +299,8 @@ function showLobby(catalog, route, result, signal) {
   const roomId = route.roomId;
   const seatToken = getSeat(roomId);
   const game = catalog.games.find(g => g.id === result.snapshot.gameId);
-  const title = (game?.title ?? result.snapshot.gameId) + ' — Phòng chờ';
+  const alone = result.snapshot.capacity === 1;
+  const title = (game?.title ?? result.snapshot.gameId) + (alone ? ' — Ván Solo' : ' — Phòng chờ');
   const members = element('ol', '', 'members');
   const occupied = element('p', '', 'occupancy');
   const note = element('p', '', 'feedback'); note.setAttribute('role', 'status');
@@ -337,7 +343,8 @@ function showLobby(catalog, route, result, signal) {
   }).catch(() => {});
   settings.append(element('h2', 'Thiết lập'), fieldList);
   const panel = element('section', '', 'mode-panel');
-  panel.append(element('h2', 'Người chơi'), occupied, members, confirmText, settings, field('Link mời', invite), copy, updates, start, note);
+  if (alone) panel.append(settings, updates, start, note);
+  else panel.append(element('h2', 'Người chơi'), occupied, members, confirmText, settings, field('Link mời', invite), copy, updates, start, note);
   panel.append(leave, leaveMessage);
   replace(title, [backLink(), element('h1', title), panel], true);
   function mountGame() {
@@ -350,27 +357,28 @@ function showLobby(catalog, route, result, signal) {
     version.title = 'Phiên bản game ' + versionLabel(latest.gameVersion);
     // The room's own window: the same for every game.
     const dialog = element('dialog', '', 'players-dialog'), dialogList = element('ol', '', 'members'), dialogText = feedback(), shut = button('Đóng');
-    dialog.setAttribute('aria-label', 'Người chơi trong phòng'); shut.addEventListener('click', () => dialog.close());
-    dialog.append(element('h2', 'Người chơi'), dialogList, dialogText, element('p', 'Chủ phòng chuyển quyền thì ván, bài và chỗ ngồi giữ nguyên.', 'players-note'), shut);
-    const people = button('Người chơi'); people.className = 'button secondary room-players';
+    dialog.setAttribute('aria-label', alone ? 'Ván Solo' : 'Người chơi trong phòng'); shut.addEventListener('click', () => dialog.close());
+    if (alone) dialog.append(element('h2', 'Ván Solo'), dialogText, element('p', rooms.hosted ? 'Ván tự lưu trên trình duyệt này. Mở lại bằng nút Tiếp tục ván ở trang game.' : 'Ván giữ trên máy chủ cục bộ tới khi máy chủ tắt.', 'players-note'), shut);
+    else dialog.append(element('h2', 'Người chơi'), dialogList, dialogText, element('p', 'Chủ phòng chuyển quyền thì ván, bài và chỗ ngồi giữ nguyên.', 'players-note'), shut);
+    const people = button(alone ? 'Ván' : 'Người chơi'); people.className = 'button secondary room-players';
     people.addEventListener('click', () => { dialogText.textContent = ''; dialogList.replaceChildren(...rows(dialogText)); dialog.showModal(); });
     const back = link('←', '#/', 'back'); back.append(element('span', ' Game', 'back-name')); back.setAttribute('aria-label', 'Danh sách game');
     const full = screenButton({ short: true, signal });
     const controls = [back, element('h1', game?.title ?? latest.gameId), headerSlot, version, people, ...(full ? [full] : []), dialog];
     {
-      const close = button('Đóng phòng');
+      const close = button(alone ? 'Bỏ ván' : 'Đóng phòng');
       let awake = null, wasHost = isHost();
       signal.addEventListener('abort', players.watch(list => {
         const online = list.filter(p => p.status === 'online').length, host = isHost();
-        people.replaceChildren(element('span', 'Người chơi ', 'people-word'), online + '/' + list.length); people.setAttribute('aria-label', people.textContent); people.dataset.status = online < list.length ? 'offline' : 'online';
+        if (!alone) people.replaceChildren(element('span', 'Người chơi ', 'people-word'), online + '/' + list.length); people.setAttribute('aria-label', alone ? 'Ván Solo' : people.textContent); people.dataset.status = online < list.length ? 'offline' : 'online';
         close.hidden = !host;
         if (host !== wasHost) { wasHost = host; dialogText.textContent = ''; }
-        if (host && rooms.hosted && !awake) { awake = new AbortController(); keepAwake(AbortSignal.any([signal, awake.signal])); }
+        if (host && rooms.hosted && !alone && !awake) { awake = new AbortController(); keepAwake(AbortSignal.any([signal, awake.signal])); }
         if (!host) { awake?.abort(); awake = null; }
         if (dialog.open) dialogList.replaceChildren(...rows(dialogText));
       }), { once: true });
       close.addEventListener('click', async () => {
-        if (!window.confirm('Đóng phòng sẽ kết thúc ván cho tất cả người chơi. Tiếp tục?')) return;
+        if (!window.confirm(alone ? 'Bỏ ván sẽ xóa ván này, không mở lại được. Tiếp tục?' : 'Đóng phòng sẽ kết thúc ván cho tất cả người chơi. Tiếp tục?')) return;
         close.disabled = true;
         try {
           await rooms.leave({ roomId, seatToken }, signal);
@@ -426,7 +434,7 @@ function showLobby(catalog, route, result, signal) {
     latest = snapshot;
     occupied.textContent = snapshot.members.length + '/' + snapshot.capacity + ' người đã giữ chỗ';
     const host = isHost();
-    start.hidden = !host; leave.textContent = host ? 'Đóng phòng' : 'Rời phòng';
+    start.hidden = !host; leave.textContent = alone ? 'Bỏ ván' : host ? 'Đóng phòng' : 'Rời phòng';
     // Redrawn only when it says something new, so that a button is not replaced under a finger.
     const seen = JSON.stringify([snapshot.capacity, players.list()]);
     if (seen !== members.dataset.seen) {
@@ -440,6 +448,7 @@ function showLobby(catalog, route, result, signal) {
     else if (loadFailed) note.textContent = 'Không tải được game. Hãy tải lại trang.';
     else if (snapshot.status === 'playing') { note.textContent = 'Đang mở ván…'; mountGame(); }
     else if (!full) note.textContent = 'Đang chờ đủ người.';
+    else if (alone) note.textContent = 'Có thể bắt đầu.';
     else note.textContent = snapshot.playable ? (host ? 'Đã đủ người. Có thể bắt đầu.' : 'Đã đủ người. Chờ chủ phòng bắt đầu.') : 'Đã đủ người. Game chưa có bản chơi.';
   }
   update(result.snapshot);
@@ -461,7 +470,7 @@ function showLobby(catalog, route, result, signal) {
     finally { starting = false; if (!signal.aborted && !stopped) update(latest); }
   });
   leave.addEventListener('click', async () => {
-    if (isHost() && !window.confirm('Đóng phòng sẽ đưa tất cả thành viên ra ngoài. Tiếp tục?')) return;
+    if (isHost() && !window.confirm(alone ? 'Bỏ ván này?' : 'Đóng phòng sẽ đưa tất cả thành viên ra ngoài. Tiếp tục?')) return;
     leave.disabled = true;
     try {
       await rooms.leave({ roomId, seatToken }, signal);
@@ -495,8 +504,11 @@ async function renderRoom(catalog, route, signal) {
   const heading = element('h1', 'Phòng chơi');
   replace('Phòng chơi', [backLink(), heading, element('p', 'Chưa thể vào phòng.')], true);
   if (!route.roomId) return;
+  // A solo game has one seat, kept by this browser: a new tab goes straight back to it.
+  const own = !getSeat(route.roomId) && (rooms.seats?.(route.roomId) ?? []).find(seat => seat.solo);
+  if (own) saveSeat(route.roomId, own.seatToken);
   watchConnection(route.roomId, signal);
-  if (rooms.hosted) main.lastElementChild.textContent = 'Đang nối tới phòng…';
+  if (rooms.hosted) main.lastElementChild.textContent = own || rooms.hosting?.(route.roomId) ? 'Đang mở ván…' : 'Đang nối tới phòng…';
   for (;;) {
     try { await rooms.capabilities(signal, route.roomId); break; }
     catch (error) {

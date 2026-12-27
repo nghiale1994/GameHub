@@ -9,7 +9,8 @@ const PRIVATE = new Set(['create', 'transfer', 'adopt']);
  * browser (`local`) and the guests that arrive through the relay. A change is stored here
  * and sent to the relay before anyone hears of it: neither a reload nor another host ever
  * takes back something a guest has seen. While the relay is out of reach nothing moves,
- * because another player may already be the host. */
+ * because another player may already be the host. A room for one person never uses the relay:
+ * nobody can join it or take it over, so it plays on without a connection. */
 export function createRoomHost({ service, store, relay, newKey, local, lock = async () => () => {}, openLink = createRelayLink, now = Date.now,
   leaveGrace = 4000, claimPatience = 6000 }) {
   const rooms = new Map(); // roomId -> { key, link, up, guests: Map(connection -> seat), release, v, waiting }
@@ -40,8 +41,10 @@ export function createRoomHost({ service, store, relay, newKey, local, lock = as
     rooms.delete(roomId); service.forget(roomId); moved.add(roomId);
     enqueue(async () => { await store.delete(roomId, room.key); room.release(); });
   }
-  function attach(roomId, key, take = null) {
+  const NO_LINK = { send() {}, close() {}, nudge() {} };
+  function attach(roomId, key, take = null, alone = false) {
     const room = { key, release: () => {}, guests: new Map(), own: null, v: now(), link: null, up: false, over: null, waiting: new Set(), state: null };
+    if (alone) { room.alone = room.up = true; room.link = NO_LINK; tell({ s: roomId, state: 'up' }); return room; }
     let taking = take;
     room.link = openLink({ relay, roomId, as: 'host', hello: () => taking ? '!take ' + taking + ' ' + key : '!claim ' + key,
       onState(state, code) {
@@ -68,7 +71,7 @@ export function createRoomHost({ service, store, relay, newKey, local, lock = as
     return room;
   }
   async function backup(roomId, room) {
-    if (!room.up || rooms.get(roomId) !== room) return;
+    if (!room.up || room.alone || rooms.get(roomId) !== room) return;
     const seats = service.seats(roomId).map(s => s.tokenDigest).join(',');
     room.link.send('!save ' + seats + ' ' + await pack(service.save(roomId)));
   }
@@ -84,7 +87,7 @@ export function createRoomHost({ service, store, relay, newKey, local, lock = as
     const release = await lock(roomId);
     if (!release) throw new RoomError('ROOM_OPEN_ELSEWHERE');
     try { service.restore(saved.room); } catch (error) { release(); throw error; }
-    const room = attach(roomId, saved.key); room.release = release; rooms.set(roomId, room);
+    const room = attach(roomId, saved.key, null, saved.room.capacity === 1); room.release = release; rooms.set(roomId, room);
     // Someone else may have become the host while this browser was closed.
     await decided(room);
     if (room.over === LINK_END.MOVED) { drop(roomId, room); throw new RoomError('HOST_MOVED'); }
@@ -133,7 +136,7 @@ export function createRoomHost({ service, store, relay, newKey, local, lock = as
     if (a === 'transfer') return { ok: offer(d, room) };
     if (room && d.seatToken && a !== 'join' && a !== 'leave') present(d.roomId, room, source, service.seatOf(d.roomId, d.seatToken));
     const ok = service[a](d), roomId = a === 'create' ? ok.receipt.roomId : d.roomId;
-    if (a === 'create') { room = attach(roomId, newKey()); room.release = await lock(roomId) || (() => {}); rooms.set(roomId, room); room.own = ok.receipt.sessionId; service.connection(roomId, room.own, true); }
+    if (a === 'create') { room = attach(roomId, newKey(), null, ok.snapshot.capacity === 1); room.release = await lock(roomId) || (() => {}); rooms.set(roomId, room); room.own = ok.receipt.sessionId; service.connection(roomId, room.own, true); }
     if (ok.status === 'closed') {
       room.link.send('!end'); rooms.delete(roomId); room.release(); await store.delete(roomId, room.key);
       return { ok, v: now() };

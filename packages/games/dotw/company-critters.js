@@ -37,17 +37,17 @@ export function bindCompanyCritters({definition,policy,bindings}){
     const h=policy.handlers(env),group=(s,a)=>s.identity.assignments.find(x=>x.actorId===a).group;
     const location=(s,t)=>s.board.cells[t]!==undefined&&s.board.cells[t].terrainId!=='core',count=(s,t,id)=>s.board.cells[t].counters[id];
     const near=(s,t)=>env.topology.neighbors(t).map(e=>e.to).filter(x=>location(s,x)),label=id=>env.topology.tile(id).label;
-    const leader=(s,a)=>s.board.pieces.find(p=>p.definitionId==='organizer'&&p.ownerId===a),person=a=>env.members.find(m=>m.id===a).displayName;
+    const leader=(s,a)=>s.board.pieces.find(p=>p.definitionId==='organizer'&&p.ownerId===a),person=(s,a)=>bindings.solo?d.content.collections.factions.find(f=>f.id===group(s,a)).label:env.members.find(m=>m.id===a).displayName;
     const players=s=>s.phase.order.filter(a=>!s.phase.retired?.includes(a)&&location(s,leader(s,a)?.tileId));
     const holding=(s,id)=>env.topology.tileIds.filter(t=>location(s,t)&&count(s,t,id)>0);
     const beeTiles=(s,a)=>near(s,leader(s,a).tileId).filter(t=>count(s,t,'mech')===0);
     const held=(s,a)=>items.filter(i=>s.accounts[a][i]===1),missing=(s,a)=>items.filter(i=>s.accounts[a][i]===0);
     const first={coven:s=>holding(s,'pollution'),sect:s=>holding(s,'mech'),order:s=>players(s).filter(a=>beeTiles(s,a).length>0),council:s=>players(s).filter(a=>held(s,a).length>0&&missing(s,a).length>0)};
-    const tiles=(ids,data)=>ids.map(id=>({id,label:label(id),...(data?{data}:{})})),people=ids=>ids.map(id=>({id,label:person(id)})),goods=(ids,data)=>ids.map(id=>({id,label:companyItemLabel(id),data}));
+    const tiles=(ids,data)=>ids.map(id=>({id,label:label(id),...(data?{data}:{})})),people=(s,ids)=>ids.map(id=>({id,label:person(s,id)})),goods=(ids,data)=>ids.map(id=>({id,label:companyItemLabel(id),data}));
     const picked=b=>b.choice.option,options=fn=>({state,binding})=>({ownerId:binding.actorId,options:fn(state,binding)});
     const choices={
       [name('pollution-from')]:options(s=>tiles(first.coven(s))),[name('mech-from')]:options(s=>tiles(first.sect(s))),
-      [name('bee-player')]:options(s=>people(first.order(s))),[name('ant-player')]:options(s=>people(first.council(s))),
+      [name('bee-player')]:options(s=>people(s,first.order(s))),[name('ant-player')]:options(s=>people(s,first.council(s))),
       [name('pollution-to')]:options((s,b)=>tiles(near(s,picked(b).id),{from:picked(b).id})),[name('mech-to')]:options((s,b)=>tiles(near(s,picked(b).id),{from:picked(b).id})),
       [name('bee-tile')]:options((s,b)=>tiles(beeTiles(s,picked(b).id),{actorId:picked(b).id})),
       [name('ant-give')]:options((s,b)=>goods(held(s,picked(b).id),{actorId:picked(b).id})),

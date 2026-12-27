@@ -140,11 +140,11 @@ const editionLabels={'critter-moon':'Critter Moon'};
 const digitalFlowKey='dotwDigitalFlow';
 export function bindDotwDigitalFlowView(state,view){
   view=bindDotwRosterView(state,view);
-  const flow=state?.world?.extra?.[digitalFlowKey],placement=state?.world?.extra?.dotwSetupPlacement;
+  const solo=!!state?.solo,flow=state?.world?.extra?.[digitalFlowKey],placement=solo?view.setupPlacementView:state?.world?.extra?.dotwSetupPlacement;
   if(placement&&!flow){
     if(placement.stage){
-      const roster=(view.roster??[]).map(row=>{const p=placement.participants.find(x=>x.actorId===row.id);return p?{...row,firstPlayerAssetId:undefined,detail:p.remaining?'Đang chọn trại':'Đã chốt trại',detailTone:p.remaining?'pending':'done'}:row;});
-      return {...view,setupPlacement:true,parallelPlacement:placement,phase:placement.stage==='camp'?'Đặt trại khởi đầu':'Chọn người đi đầu',roster,instructions:'',hand:view.hand?{...view.hand,viewOnlyAllowed:true}:null};
+      const roster=(view.roster??[]).map(row=>{const p=placement.participants.find(x=>x.actorId===row.id);return p?{...row,firstPlayerAssetId:undefined,detail:p.remaining?solo?placement.stage==='camp'?'Chưa đặt trại':'':'Đang chọn trại':solo?'Đã đặt trại':'Đã chốt trại',detailTone:p.remaining?'pending':'done'}:row;});
+      return {...view,setupPlacement:true,parallelPlacement:placement,phase:placement.stage==='camp'?'Đặt trại khởi đầu':placement.stage==='hand'?'Rút tay bài đầu':'Chọn người đi đầu',roster,instructions:'',hand:view.hand?{...view.hand,viewOnlyAllowed:true}:null};
     }
     const roster=(view.roster??[]).map(row=>{const p=placement.participants.find(x=>x.actorId===row.id);return p?{...row,detail:[row.detail,`Đặt quân: ${p.total-p.remaining}/${p.total}`].filter(Boolean).join(' | '),detailTone:p.remaining?'pending':'done'}:row;});
     const current=placement.current,actor=roster.find(r=>r.id===current?.actorId);
@@ -169,12 +169,12 @@ export function bindDotwDigitalFlowView(state,view){
     }));
     const withPassives=Array.isArray(flow.passives)?{...row,ongoing:[...(row.ongoing??[]).filter(p=>!String(p.id??'').startsWith('passive-')),...passives]}:row;
     if(state.world.phase?.retired?.includes(row.id))return {...withPassives,finished:true,detail:[row.detail,'Không còn lượt'].filter(Boolean).join(' | '),detailTone:'neutral',revealedCard:shown(row)};
-    return collecting&&selected?{...withPassives,detail:[row.detail,selected.status==='submitted'?'Đã chốt Thủ vệ':'Chưa chọn Thủ vệ'].filter(Boolean).join(' | '),detailTone:selected.status==='submitted'?'done':'pending'}:{...withPassives,revealedCard:shown(row)};
+    return collecting&&selected&&!solo?{...withPassives,detail:[row.detail,selected.status==='submitted'?'Đã chốt Thủ vệ':'Chưa chọn Thủ vệ'].filter(Boolean).join(' | '),detailTone:selected.status==='submitted'?'done':'pending'}:{...withPassives,revealedCard:shown(row)};
   });
   if(!collecting)return {...view,roster,hand:view.hand?{...view.hand,viewOnlyAllowed:true}:view.hand};
   // The base description supplies owned card art/labels from the redacted view.
   // Both the central action and modal use the same SELECT_CARD authority offer.
-  return {...view,roster,instructions:'Chọn Thủ vệ cho vòng này từ Tay bài. Lựa chọn giữ kín đến khi tất cả đã chốt.',
+  return {...view,roster,instructions:solo?view.handPrompt:'Chọn Thủ vệ cho vòng này từ Tay bài. Lựa chọn giữ kín đến khi tất cả đã chốt.',
     hand:view.hand?{...view.hand,actionKind:'SELECT_CARD',showInGuide:true,viewOnlyAllowed:true,commitInModal:true}:null};
 }
 export function reduceDotwDigitalFlowPresentation(state,event){
@@ -198,19 +198,19 @@ export function reduceDotwDigitalFlowPresentation(state,event){
   }
   if(event.kind==='RESOURCE_CHANGED'&&extra.publicResources?.[p.actorId]&&typeof p.resourceId==='string')extra.publicResources[p.actorId][p.resourceId]=p.after;
   if(event.kind==='DOTW_ABILITY_BORROWED')extra.dotwReflection={actorId:p.actorId,fromActorId:p.fromActorId,cardId:p.cardId,definitionId:p.definitionId};
-  if(event.kind==='DIGITAL_SELECTION_OPENED'&&extra.dotwReflection)extra.dotwReflection=null;
+  if(event.kind==='DIGITAL_SELECTION_OPENED'&&!state.solo&&extra.dotwReflection)extra.dotwReflection=null;
   if(event.kind==='DOTW_DIRECTION_CHANGED'&&extra.dotwCompanyBoard)extra.dotwCompanyBoard.machineDirection=p.direction;
   if(event.kind==='DECK_CARD_REVEALED'&&p.sequenceId==='machine-child')extra.machineChild=structuredClone(p);
   if(event.kind==='DECK_CARD_RESOLVED'&&p.sequenceId==='machine-child')extra.machineChild=null;
   if(event.kind==='DOTW_CORE_RESTORED'&&extra.dotwCompanyBoard)extra.dotwCompanyBoard.coreRestored=true;
   if(event.kind==='MACHINE_CARD_PEEKED'&&p.card?.id)extra.nextMachineCard=structuredClone(p.card);
-  if(event.kind==='DIGITAL_SELECTION_OPENED'||event.kind==='GAME_ENDED'||event.kind==='DECK_CARD_REVEALED'&&p.card?.id===extra.nextMachineCard?.id)extra.nextMachineCard=null;
+  if(event.kind==='DIGITAL_SELECTION_OPENED'&&!state.solo||event.kind==='GAME_ENDED'||event.kind==='DECK_CARD_REVEALED'&&p.card?.id===extra.nextMachineCard?.id)extra.nextMachineCard=null;
   if(event.kind==='SETUP_PLACEMENT_OPENED'&&Array.isArray(p.participants))extra.dotwSetupPlacement={current:p.current?structuredClone(p.current):null,participants:structuredClone(p.participants)};
   if(event.kind==='PIECE_PLACED'&&extra.dotwSetupPlacement){const row=extra.dotwSetupPlacement.participants.find(r=>r.actorId===p.ownerId);if(row&&row.remaining>0)row.remaining--;extra.dotwSetupPlacement.current=null;}
   if(event.kind==='SETUP_COMPLETED'&&extra.dotwSetupPlacement)extra.dotwSetupPlacement=null;
   if(event.kind==='DIGITAL_SELECTION_OPENED'&&Array.isArray(p.participants)){
-    const hadPassives=Array.isArray(extra[digitalFlowKey]?.passives);
-    extra[digitalFlowKey]={round:p.round,phase:'collecting',revealedCards:[],selection:{selectionId:p.selectionId,phase:'collecting',ready:false,participants:structuredClone(p.participants)},...(hadPassives?{passives:[]}:{})};
+    const kept=state.solo?extra[digitalFlowKey]:null,hadPassives=Array.isArray(extra[digitalFlowKey]?.passives);
+    extra[digitalFlowKey]={round:p.round,phase:'collecting',revealedCards:kept?.revealedCards??[],selection:{selectionId:p.selectionId,phase:'collecting',ready:false,participants:structuredClone(p.participants)},...(hadPassives?{passives:kept?.passives??[]}:{})};
     return state;
   }
   const flow=extra[digitalFlowKey],selection=flow?.selection;
@@ -226,7 +226,7 @@ export function reduceDotwDigitalFlowPresentation(state,event){
     const row=selection.participants.find(r=>r.actorId===p.actorId);if(row)row.selected=p.optionId;
   }
   if(event.kind==='SELECTION_REVEALED'&&Array.isArray(p.participants)){
-    selection.phase='revealed';selection.ready=true;selection.participants=p.participants.map(r=>({...r,status:'submitted'}));flow.revealedCards=Array.isArray(p.revealedCards)?structuredClone(p.revealedCards):[];
+    selection.phase='revealed';selection.ready=true;selection.participants=p.participants.map(r=>({...r,status:'submitted'}));flow.revealedCards=[...(state.solo?(flow.revealedCards??[]).filter(r=>!p.participants.some(x=>x.actorId===r.actorId)):[]),...(Array.isArray(p.revealedCards)?structuredClone(p.revealedCards):[])];
   }
   return state;
 }
@@ -277,33 +277,33 @@ const factionStrengths={order:'Đi xa, gom ủng hộ nhanh',sect:'Diệt cơ gi
 export function createDotwSetupRenderer(){
   let draft=null,editing=false;
   const name=(rows,id)=>rows.find(r=>r.id===id)?.name??'Người chơi';
-  return ({isOffline=()=>false,root,setup,firstPlayer,rows,viewerId,snap,can,actions,el,button,addImage,getAction,refresh,chooseTarget,chooseAction,commit,retry,openPreview,openHelp})=>{
+  return ({solo=false,isOffline=()=>false,root,setup,firstPlayer,rows,viewerId,snap,can,actions,el,button,addImage,getAction,refresh,chooseTarget,chooseAction,commit,retry,openPreview,openHelp})=>{
     const options=setup.options??[],participants=setup.participants??[],own=participants.find(p=>p.actorId===viewerId),mine=own?.selected??null;
     if(draft!==null&&draft===mine){draft=null;editing=false;}
     const groups=new Map();for(const o of options){const key=o.factionId??o.factionLabel??o.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o);}
     const selecting=!setup.ready||!firstPlayer||editing;
     const panel=el('section','','dotw-setup-panel');panel.dataset.step=selecting?'faction':'first-player';
-    const top=el('div','','dotw-setup-title');top.append(el('h2',selecting?'Chọn phe và Thủ lĩnh':'Chọn người đi đầu'),el('p',selecting?'Mỗi phe chỉ có một người chơi.':'Cả nhóm cần thống nhất cùng một người đi đầu.'));if(openHelp){const help=button('?','help',()=>openHelp());help.classList.add('gh-help-button');help.title='Cách chơi';help.setAttribute('aria-label','Cách chơi');top.append(help);}panel.append(top);
-    const progress=el('div','','dotw-setup-progress');progress.append(el('span',`${participants.filter(p=>p.selected!==null).length}/${participants.length} người đã chốt phe`),el('span',selecting?'Chọn phe':'Chọn người đi đầu'));panel.append(progress);
+    const top=el('div','','dotw-setup-title');top.append(el('h2',solo?'Chọn hai phe và Thủ lĩnh':selecting?'Chọn phe và Thủ lĩnh':'Chọn người đi đầu'),el('p',solo?'Bạn điều khiển cả hai phe, mỗi phe một Thủ lĩnh.':selecting?'Mỗi phe chỉ có một người chơi.':'Cả nhóm cần thống nhất cùng một người đi đầu.'));if(openHelp){const help=button('?','help',()=>openHelp());help.classList.add('gh-help-button');help.title='Cách chơi';help.setAttribute('aria-label','Cách chơi');top.append(help);}panel.append(top);
+    const progress=el('div','','dotw-setup-progress');progress.append(el('span',`${participants.filter(p=>p.selected!==null).length}/${participants.length} ${solo?'phe đã chốt':'người đã chốt phe'}`),el('span',selecting?'Chọn phe':'Chọn người đi đầu'));panel.append(progress);
     const people=el('div','','dotw-setup-people');
-    for(const p of participants){const row=el('div','','dotw-setup-person'),o=options.find(x=>x.id===p.selected);row.dataset.actor=p.actorId;row.dataset.selected=String(p.selected!==null);addImage(row,o?.flagAssetId,'dotw-setup-flag');addImage(row,o?.assetId,'dotw-setup-avatar');const text=el('div');text.append(el('strong',name(rows,p.actorId)+(p.actorId===viewerId?' (Bạn)':'')),el('span',o?`${o.factionLabel} · ${o.leaderLabel}`:'Chưa chọn phe'));if(isOffline(p.actorId))text.append(el('span','Mất kết nối','gh-seat-offline'));row.append(text);people.append(row);}
+    for(const p of participants){const row=el('div','','dotw-setup-person'),o=options.find(x=>x.id===p.selected);row.dataset.actor=p.actorId;row.dataset.selected=String(p.selected!==null);addImage(row,o?.flagAssetId,'dotw-setup-flag');addImage(row,o?.assetId,'dotw-setup-avatar');const text=el('div');text.append(el('strong',name(rows,p.actorId)+(p.actorId===viewerId&&!solo?' (Bạn)':'')),el('span',solo&&o?o.leaderLabel:o?`${o.factionLabel} · ${o.leaderLabel}`:'Chưa chọn phe'));if(isOffline(p.actorId))text.append(el('span','Mất kết nối','gh-seat-offline'));row.append(text);people.append(row);}
     panel.append(people);
     if(selecting){
       const offer=getAction(actions.select),legal=new Set((offer?.targets??[]).map(t=>t.id)),grid=el('div','','dotw-setup-factions');
       for(const [factionId,leaders] of groups){
         const box=el('section','','dotw-setup-faction');box.dataset.faction=factionId;
         const first=leaders[0],owner=leaders.find(o=>o.selectedBy)?.selectedBy,ownGroup=leaders.some(o=>o.id===mine),head=el('div','','dotw-setup-faction-head');
-        addImage(head,first.flagAssetId,'dotw-setup-flag');const title=el('div');const heading=el('div','','dotw-setup-faction-name');heading.append(el('h3',first.factionLabel??first.label));if(factionStrengths[factionId])heading.append(el('p','Điểm mạnh: '+factionStrengths[factionId],'dotw-setup-strength'));title.append(heading,el('span',owner?`${name(rows,owner)} đã chọn`:ownGroup?'Phe của bạn':'Còn trống'));head.append(title);box.append(head);
+        addImage(head,first.flagAssetId,'dotw-setup-flag');const title=el('div');const heading=el('div','','dotw-setup-faction-name');heading.append(el('h3',first.factionLabel??first.label));if(factionStrengths[factionId])heading.append(el('p','Điểm mạnh: '+factionStrengths[factionId],'dotw-setup-strength'));title.append(heading,el('span',owner?solo?'Đã chọn':`${name(rows,owner)} đã chọn`:ownGroup?'Phe của bạn':'Còn trống'));head.append(title);box.append(head);
         const pair=el('div','','dotw-setup-leaders');
         for(const o of leaders){const choice=el('div','','dotw-setup-leader'),selected=o.id===(draft??mine),b=button('',`faction-${o.id}`,()=>{draft=o.id;editing=true;refresh();},!can||!offer?.enabled||!legal.has(o.id)||!o.available);b.classList.add('dotw-setup-leader-button');b.dataset.option=o.id;b.setAttribute('aria-pressed',String(selected));b.setAttribute('aria-label',`${o.factionLabel} · ${o.leaderLabel}`);addImage(b,o.assetId,'dotw-setup-portrait');b.append(el('strong',o.leaderLabel??o.label));if(o.editionLabel)b.append(el('span',o.editionLabel,'dotw-setup-edition'));if(o.id===mine)b.append(el('span','Đã chốt','dotw-setup-chip'));else if(o.id===draft)b.append(el('span','Đang chọn','dotw-setup-chip'));choice.append(b);
           if(Array.isArray(o.previewCards)){const preview=button(`Bộ bài (${o.deckCount})`,`leader-info-${o.id}`,()=>openPreview(o),snap.busy);preview.classList.add('dotw-setup-preview-link');choice.append(preview);}pair.append(choice);}
         box.append(pair);grid.append(box);
       }
       panel.append(grid);
-      const footer=el('div','','dotw-setup-footer'),picked=options.find(o=>o.id===(draft??mine)),summary=el('div');summary.append(el('strong',picked?`${picked.factionLabel} · ${picked.leaderLabel}`:'Chọn một Thủ lĩnh'),el('p',draft&&!legal.has(draft)?'Lựa chọn không còn khả dụng. Hãy chọn Thủ lĩnh khác.':draft?'Chốt để giữ lựa chọn này.':mine?'Bạn đã chốt. Có thể đổi trước khi thiết lập bàn.':'Chưa chốt lựa chọn.'));footer.append(summary);
+      const footer=el('div','','dotw-setup-footer'),picked=options.find(o=>o.id===(draft??mine)),summary=el('div');summary.append(el('strong',picked?`${picked.factionLabel} · ${picked.leaderLabel}`:'Chọn một Thủ lĩnh'),el('p',draft&&!legal.has(draft)?'Lựa chọn không còn khả dụng. Hãy chọn Thủ lĩnh khác.':draft?'Chốt để giữ lựa chọn này.':mine?solo?'Đã đủ hai phe. Có thể bỏ lựa chọn để chọn lại.':'Bạn đã chốt. Có thể đổi trước khi thiết lập bàn.':'Chưa chốt lựa chọn.'));footer.append(summary);
       const controls=el('div','','dotw-setup-controls');
       const confirm=button('Chốt lựa chọn','setup-confirm-faction',async()=>{if(draft&&await chooseTarget(actions.select,draft)){draft=null;editing=false;refresh();}},!can||!draft||!legal.has(draft));confirm.classList.add('dotw-setup-primary');controls.append(confirm);
-      if(mine){const clear=getAction(actions.clear);controls.append(button('Bỏ lựa chọn',actions.clear,async()=>{if(await chooseAction(actions.clear)){draft=null;editing=false;refresh();}},!can||!clear?.enabled));}
+      if(mine||solo&&participants.some(p=>p.selected!==null)){const clear=getAction(actions.clear);controls.append(button('Bỏ lựa chọn',actions.clear,async()=>{if(await chooseAction(actions.clear)){draft=null;editing=false;refresh();}},!can||!clear?.enabled));}
       if(setup.ready&&editing&&firstPlayer)controls.append(button('Quay lại chọn người đi đầu','setup-back-vote',()=>{draft=null;editing=false;refresh();},!can));
       if(setup.ready&&!firstPlayer){const start=getAction(actions.finalize);if(start?.enabled){const b=button('Chốt và thiết lập bàn',actions.finalize,async()=>{if(await chooseAction(actions.finalize))await commit();},!can);b.classList.add('dotw-setup-primary');controls.append(b);}else summary.append(el('p','Tất cả đã chọn phe. Chờ chủ phòng thiết lập bàn.'));}
       footer.append(controls);panel.append(footer);
@@ -316,7 +316,7 @@ export function createDotwSetupRenderer(){
       if(start?.enabled){const b=button('Chốt và thiết lập bàn',actions.finalize,async()=>{if(await chooseAction(actions.finalize))await commit();},!can);b.classList.add('dotw-setup-primary');controls.append(b);}
       footer.append(controls);panel.append(footer);
     }
-    if(snap.error){const messages={STALE_REVISION:'Lựa chọn vừa thay đổi. Hãy kiểm tra lại.',OPTION_TAKEN:'Phe này đã được người chơi khác chọn.',RECEIPT_UNKNOWN:'Chưa nhận được xác nhận từ phòng. Hãy thử gửi lại.',READ_FAILED:'Mất kết nối. Đang thử kết nối lại…'};const note=el('p',messages[snap.error]??'Chưa thực hiện được lựa chọn. Hãy thử lại.','dotw-setup-feedback');note.setAttribute('role','status');panel.append(note);if(snap.pending&&snap.error==='RECEIPT_UNKNOWN')panel.append(button('Gửi lại lựa chọn','setup-retry',()=>retry(),snap.sending));}
+    if(snap.error){const messages={STALE_REVISION:'Lựa chọn vừa thay đổi. Hãy kiểm tra lại.',OPTION_TAKEN:solo?'Phe này đã được chọn.':'Phe này đã được người chơi khác chọn.',RECEIPT_UNKNOWN:'Chưa nhận được xác nhận từ phòng. Hãy thử gửi lại.',READ_FAILED:'Mất kết nối. Đang thử kết nối lại…'};const note=el('p',messages[snap.error]??'Chưa thực hiện được lựa chọn. Hãy thử lại.','dotw-setup-feedback');note.setAttribute('role','status');panel.append(note);if(snap.pending&&snap.error==='RECEIPT_UNKNOWN')panel.append(button('Gửi lại lựa chọn','setup-retry',()=>retry(),snap.sending));}
     root.append(panel);
   };
 }

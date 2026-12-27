@@ -13,8 +13,9 @@ export const passiveTriggerProvider='dotw-passive-jobs';
 /** Bind independent game-authored passives to revealed card instances and the
  * existing typed rule-query catalog. No underlying card powers are embedded.
  * Lifetime is derived from the actual round and zone, never a player toggle.
+ * With persistent sources (solo) a card lasts as long as it lies in its live zone.
  */
-export function compileDotwPassiveSources({definition,bindings,flowKey,baseQueries,borrowedCard=null}){
+export function compileDotwPassiveSources({definition,bindings,flowKey,baseQueries,borrowedCard=null,persistent=false}){
   const rows=copyJson(bindings),cards=definition.content?.collections?.cards,modifiers=definition.ruleQueries?.modifiers??[];
   need(Array.isArray(rows)&&rows.length>0&&rows.length<=512&&Array.isArray(cards)&&Array.isArray(modifiers)&&Array.isArray(definition.assetIds)&&Array.isArray(definition.triggerIds)&&obj(definition.programs?.programs)&&id(flowKey),'INVALID_DIGITAL_PASSIVES');
   const knownCards=new Set(cards.map(c=>c.id)),byModifier=new Map(modifiers.map(m=>[m.id,m]));
@@ -44,11 +45,12 @@ export function compileDotwPassiveSources({definition,bindings,flowKey,baseQueri
   // Original non-card query sources may coexist, but cannot spoof a reserved
   // passive modifier. Conditions for individual queries remain typed guards.
   need(baseQueries===undefined||obj(baseQueries)&&typeof baseQueries.sources==='function','INVALID_DIGITAL_PASSIVE_POLICY');
+  const liveZones=new Set(rows.flatMap(r=>r.liveZones));
   function active(state){
     const flow=state.extra?.[flowKey];
-    if(!state.identity||!state.phase||state.phase.kind==='ended'||flow?.selection?.phase!=='revealed'||flow.round!==state.phase.round)return [];
-    const result=[];
-    for(const {actorId,selected} of flow.selection.participants){
+    if(!state.identity||!state.phase||state.phase.kind==='ended'||!persistent&&(flow?.selection?.phase!=='revealed'||flow.round!==state.phase.round))return [];
+    const result=[],holders=persistent?state.identity.assignments.flatMap(a=>[...liveZones].filter(z=>Object.hasOwn(a.zones,z)).flatMap(z=>(state.zones[a.zones[z]]??[]).map(selected=>({actorId:a.actorId,selected})))):flow.selection.participants;
+    for(const {actorId,selected} of holders){
       const instance=state.identity.cards[selected],assignment=state.identity.assignments.find(a=>a.actorId===actorId);
       need(instance&&assignment,'INVALID_PASSIVE_SOURCE');
       for(const r of byCard.get(instance.definitionId)??[]){
@@ -68,7 +70,7 @@ export function compileDotwPassiveSources({definition,bindings,flowKey,baseQueri
   function project(state){
     return active(state).map(({sourceId,actorId,cardId,binding:r})=>({
       id:sourceId,actorId,cardId,label:r.label,scope:r.scope,
-      duration:'Có hiệu lực khi lá còn hoạt động, đến hết vòng hiện tại',
+      duration:persistent?'Có hiệu lực tới khi phe này dùng Thủ vệ mới':'Có hiệu lực khi lá còn hoạt động, đến hết vòng hiện tại',
       ...(r.assetId?{assetId:r.assetId}:{})
     }));
   }

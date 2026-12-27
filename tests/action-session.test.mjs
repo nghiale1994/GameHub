@@ -38,3 +38,8 @@ test('malformed committed receipt keeps the exact pending command for recovery',
   const s=createActionSession({context:{sessionId:'a',read:async()=>({view:{revision,state:{legalActions:[move],pendingChoice:null,canUndo:false}},events:[]}),submit:async command=>{commands.push(command);if(malformed){malformed=false;return {receipt:{status:'committed',commandId:command.commandId,revision:null}};}revision=1;return {receipt:{status:'committed',commandId:command.commandId,revision}};}},makeCommandId:()=> 'fixed'});
   await s.refresh();await s.chooseAction('MOVE');assert.equal(await s.chooseTarget('near'),false);assert.equal(s.snapshot().pending.commandId,'fixed');assert.equal(s.snapshot().canInteract,false);assert.equal(await s.retry(),true);assert.deepEqual(commands[0],commands[1]);assert.equal(s.snapshot().canInteract,true);s.dispose();
 });
+test('a solo seat answers for either of its two factions, never for anyone else',async()=>{
+  const {s,commands,setView}=fixture(),choice=ownerId=>({legalActions:[],solo:{viewerId:'a-1',actors:['a-1','a-2']},pendingChoice:{choiceId:'p-'+ownerId,ownerId,undo:'allow',options:[{id:'one'}]},canUndo:false});
+  setView(choice('b'));await s.refresh();assert.equal(await s.chooseChoice('one'),false);
+  setView(choice('a-2'));await s.refresh();assert.equal(await s.chooseChoice('one'),true);assert.equal(commands.length,1);assert.equal(commands[0].kind,'ANSWER_CHOICE');s.dispose();
+});

@@ -4,7 +4,7 @@
     {
       "id": "dotw",
       "title": "DOTW",
-      "description": "Defenders of the Wild · Multiplayer Alpha (kiểm thử nội bộ).",
+      "description": "Defenders of the Wild · Hợp tác 2–4 người hoặc chơi một mình (bản kiểm thử).",
       "status": "available",
       "modes": [
         {
@@ -17,7 +17,7 @@
         {
           "id": "solo",
           "label": "Solo",
-          "availability": "planned",
+          "availability": "available",
           "minPlayers": 1,
           "maxPlayers": 1
         }

@@ -5,7 +5,7 @@ import { createDotwMultiplayerAuthority } from './multiplayer-authority.js';
 
 // Check the exact composition the author supplies, not just the lobby option.
 // Neither a deck size nor a sampling/selection rule is inferred here.
-function validateDifficulty(configuration,settings){
+export function validateDifficulty(configuration,settings){
   const {definition:d,difficulty}=configuration??{};
   const need=(ok,code)=>{if(!ok)throw new RuleError(code);};
   need(difficulty&&Object.keys(difficulty).sort().join(',')==='hardCards,zone'&&typeof difficulty.zone==='string'&&Array.isArray(difficulty.hardCards)&&difficulty.hardCards.length>0&&new Set(difficulty.hardCards).size===difficulty.hardCards.length&&difficulty.hardCards.every(c=>typeof c==='string'),'INVALID_DOTW_DIFFICULTY_BINDING');
@@ -15,13 +15,18 @@ function validateDifficulty(configuration,settings){
   need(hard===settings.hardMachineCards,'DOTW_DIFFICULTY_MISMATCH');
 }
 
+export function requireRoomSettings(settings){
+  if(!settings||Object.keys(settings).join(',')!=='hardMachineCards'||!Number.isSafeInteger(settings.hardMachineCards)||settings.hardMachineCards<0||settings.hardMachineCards>7)throw new RuleError('INVALID_DOTW_ROOM_SETTINGS');
+}
+
 // Server-only composition. The author must supply a complete, independent
 // domain configuration for each permitted setting. No default deck recipe.
 export function createDotwMultiplayerRelease({version,domainForSettings}){
   if(typeof version!=='string'||!/^\d+\.\d+\.\d+$/.test(version)||typeof domainForSettings!=='function')throw new RuleError('INVALID_DOTW_RELEASE');
   return Object.freeze({gameId:'dotw',modeId:'multiplayer',version,
     createEngine({members,settings,edition,randomIndex=createReferenceRandomIndex(createReferenceSeed())}){
-      if(!Array.isArray(members)||members.length<2||members.length>4||!settings||Object.keys(settings).join(',')!=='hardMachineCards'||!Number.isSafeInteger(settings.hardMachineCards)||settings.hardMachineCards<0||settings.hardMachineCards>7)throw new RuleError('INVALID_DOTW_ROOM_SETTINGS');
+      if(!Array.isArray(members)||members.length<2||members.length>4)throw new RuleError('INVALID_DOTW_ROOM_SETTINGS');
+      requireRoomSettings(settings);
       const configuration=domainForSettings(copyJson(settings),randomIndex,edition??undefined);
       if(configuration?.definition?.version!==version)throw new RuleError('INVALID_DOTW_RELEASE_VERSION');
       validateDifficulty(configuration,settings);

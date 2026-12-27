@@ -1,5 +1,7 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
+- **Unreleased Defender icons:** On a phone held sideways the active Defender on a faction card shows the same icons as on a larger screen again; it takes its own line where its name would be cut.
+- **Unreleased solo:** One person can play two factions from one shared hand, with either edition. The game runs and is saved in the browser, needs no connection to other players, and can be continued later.
 - **Unreleased UI-03 candidate:** Even white grooves between all hexes, terrain art fitted per master; metal walls without brick lines (art approved 2026-12-25); faction cards no longer repeat the ongoing skill text.
 - **Unreleased limits:** What the Machine has on the board is shown against an allowed limit, and a loss says which limit was passed (31/30). A counter turns white on red as soon as one more card can lose the game: pollution 25/30, mechs 19/20, walls 31/34, factories 3/3.
 - **Unreleased critter skip:** After the reveal each player uses the critter or skips it, which can be undone, and the first turn starts by itself once everyone has decided.

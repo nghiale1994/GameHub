@@ -22,7 +22,9 @@ const reserved=x=>typeof x==='string'&&x.startsWith(prefix);
 export function createDotwMultiplayerAuthority({definition,policy,bindings}){
   const d=copyJson(definition),b=copyJson(bindings);
   need(d?.gameId==='dotw'&&d.content?.gameId==='dotw','INVALID_DOTW_GAME_ID');
-  need(exact(b,['handZone','selectableCards','revealTrigger','automaticProgram'],['emptyHand','beforeSelectionProgram','afterRevealProgram','beforeActionProgram','passiveBindings','initialPlacement','roster','autoEndActions','revealAbilities','revealActions'])&&id(b.handZone)&&distinct(b.selectableCards)&&b.selectableCards.length>0&&b.selectableCards.every(id)&&id(b.revealTrigger)&&Array.isArray(d.triggerIds)&&d.triggerIds.includes(b.revealTrigger)&&id(b.automaticProgram),'INVALID_DOTW_CONTENT_BINDINGS');
+  need(exact(b,['handZone','selectableCards','revealTrigger','automaticProgram'],['emptyHand','beforeSelectionProgram','afterRevealProgram','beforeActionProgram','passiveBindings','initialPlacement','roster','autoEndActions','revealAbilities','revealActions','solo'])&&id(b.handZone)&&distinct(b.selectableCards)&&b.selectableCards.length>0&&b.selectableCards.every(id)&&id(b.revealTrigger)&&Array.isArray(d.triggerIds)&&d.triggerIds.includes(b.revealTrigger)&&id(b.automaticProgram),'INVALID_DOTW_CONTENT_BINDINGS');
+  // Solo keeps the same content; one person sees the hands of both factions as one.
+  const solo=Object.hasOwn(b,'solo');need(!solo||b.solo===true&&b.emptyHand&&b.initialPlacement&&b.revealAbilities,'INVALID_DOTW_CONTENT_BINDINGS');
   const source=d.programs?.programs,cards=d.content?.collections?.cards;
   need(obj(source)&&Array.isArray(cards)&&cards.every(c=>obj(c)&&id(c.id)&&Array.isArray(c.abilities)&&c.abilities.every(a=>obj(a)))&&distinct(cards.map(c=>c.id))&&Array.isArray(d.setup?.profiles)&&d.setup.profiles.length>0,'INVALID_DOTW_CONTENT_BINDINGS');
   const byId=new Map(cards.map(c=>[c.id,c]));
@@ -30,7 +32,7 @@ export function createDotwMultiplayerAuthority({definition,policy,bindings}){
   need(b.selectableCards.every(c=>byId.has(c)),'UNKNOWN_DOTW_SELECTION_CARD');
   need([b.automaticProgram,...['beforeSelectionProgram','afterRevealProgram','beforeActionProgram'].filter(k=>Object.hasOwn(b,k)).map(k=>b[k])].every(p=>id(p)&&Object.hasOwn(source,p)),'UNKNOWN_DOTW_CONTENT_PROGRAM');
   need(!reserved(d.afterSetupProgram)&&Object.keys(source).every(p=>!reserved(p))&&Object.values(source).every(steps=>Array.isArray(steps)&&steps.every(s=>!reserved(s?.handler)&&[s?.program,s?.then,s?.else,...(Array.isArray(s?.programs)?s.programs:[])].every(p=>!reserved(p))))&&Array.isArray(d.actions)&&d.actions.every(a=>!reserved(a?.offer)&&!reserved(a?.program))&&Object.values(d.content.collections).every(entries=>Array.isArray(entries)&&entries.every(c=>Array.isArray(c?.abilities)&&c.abilities.every(a=>!reserved(a?.program)))),'RESERVED_DOTW_CONTENT_PROGRAM');
-  need(exact(d.phases,['roundPhases','turnPhases','maxRounds'],['participation'])&&canonicalJson(d.phases.roundPhases)===canonicalJson([phase('collect','lock'),phase('reveal','lock')])&&canonicalJson(d.phases.turnPhases)===canonicalJson([phase('act','allow'),phase('auto','lock')]),'INVALID_DOTW_MULTIPLAYER_PHASES');
+  need(exact(d.phases,['roundPhases','turnPhases','maxRounds'],['participation',...(solo?['singleTurnRounds']:[])])&&(!solo||d.phases.singleTurnRounds===true)&&canonicalJson(d.phases.roundPhases)===canonicalJson([phase('collect','lock'),phase('reveal','lock')])&&canonicalJson(d.phases.turnPhases)===canonicalJson([phase('act','allow'),phase('auto','lock')]),'INVALID_DOTW_MULTIPLAYER_PHASES');
   const roster=Object.hasOwn(b,'roster')?compileDotwRoster({definition:d,bindings:b}):null;
   // Keep the setup and retirement choices explicit in authored data. Do not
   // silently replace the author's phase or turn-order policy.
@@ -42,7 +44,7 @@ export function createDotwMultiplayerAuthority({definition,policy,bindings}){
   for(const profile of d.setup.profiles){
     need(Array.isArray(profile.zones),'INVALID_DOTW_HAND_ZONE');
     const hand=profile.zones.find(z=>z.id===b.handZone);
-    need(hand?.visibility==='owner','INVALID_DOTW_HAND_ZONE');
+    need(hand?.visibility===(solo?'public':'owner'),'INVALID_DOTW_HAND_ZONE');
     if(fallback){
       const draw=profile.zones.find(z=>z.id===fallback.drawZone),refill=profile.zones.find(z=>z.id===fallback.refill?.zone);
       // Count is visible, order is not. Refilling from a hidden existence zone
@@ -67,11 +69,12 @@ export function createDotwMultiplayerAuthority({definition,policy,bindings}){
   need(optional===null||obj(optional)&&Object.keys(optional).length>0&&Object.entries(optional).every(([cardId,a])=>selectable.has(cardId)&&exact(a,['use','skip','predicate','args','label','lock'])&&typeof a.lock==='boolean'&&[a.use,a.skip].every(p=>id(p)&&Object.hasOwn(source,p))&&id(a.predicate)&&obj(a.args)&&typeof a.label==='string'&&a.label.length>0),'INVALID_DOTW_REVEAL_ABILITIES');
   const fallbackProgram=prefix+'before-selection',fallbackActor=prefix+'fallback-actor',fallbackHandler=prefix+'draw-empty-hand',fallbackList=prefix+'hand-actors';
   if(fallback){
-    generated[fallbackProgram]=[...(b.beforeSelectionProgram?[call(b.beforeSelectionProgram)]:[]),{op:'each',list:fallbackList,program:fallbackActor}];
+    // In solo the deck only supplies a card once the player picks that source.
+    generated[fallbackProgram]=[...(b.beforeSelectionProgram?[call(b.beforeSelectionProgram)]:[]),...(solo?[]:[{op:'each',list:fallbackList,program:fallbackActor}])];
     generated[fallbackActor]=[{op:'apply',handler:fallbackHandler}];
   }
   need(!Object.hasOwn(d.setup,'deferCompletion'),'RESERVED_DOTW_SETUP_COMPLETION');
-  const placement=Object.hasOwn(b,'initialPlacement')?compileDotwSetupPlacement({definition:d,placement:b.initialPlacement,policy}):null;
+  const placement=Object.hasOwn(b,'initialPlacement')?compileDotwSetupPlacement({definition:d,placement:b.initialPlacement,policy,...(solo?{solo:{handZone:b.handZone,drawZone:b.emptyHand.drawZone,count:3}}:{})}):null;
   if(placement){d.setup.deferCompletion=true;d.afterSetupProgram=placement.root;Object.assign(generated,placement.programs);d.actions.push(...placement.actions);}
   else if(roster?.deferCompletion)d.setup.deferCompletion=true;
   d.programs.programs={...source,...generated};
@@ -92,6 +95,7 @@ export function createDotwMultiplayerAuthority({definition,policy,bindings}){
       projectExtra(ctx){const {[placement.key]:status,...extra}=ctx.state.extra,base=addRoster({...ctx,state:{...ctx.state,extra}});need(obj(base)&&!Object.hasOwn(base,placement.key),'DOTW_PLACEMENT_PROJECTION_COLLISION');return {...base,[placement.key]:placement.pending(status)&&ctx.state.phase?.kind!=='ended'?placement.project(ctx.state,ctx):null};}
     }:{}),
     digitalCardOptions:cardOptions,
+    ...(solo?{digitalDeckTop:({state,actorId})=>{const zones=assignment(state,actorId).zones;return [fallback.drawZone,...(fallback.refill?[fallback.refill.zone]:[])].some(z=>state.zones[zones[z]].length>0)?'deck-top-'+state.identity.assignments.findIndex(a=>a.actorId===actorId):null;}}:{}),
     digitalCardLabel:({state,actorId,cardId})=>ownCard(state,actorId,cardId).label,
     digitalCardPublicView:({state,actorId,cardId})=>{const c=ownCard(state,actorId,cardId);return {id:cardId,label:c.label,...(Object.hasOwn(c,'description')?{description:c.description}:{}),...(Object.hasOwn(c,'assetId')?{assetId:c.assetId}:{}),...(roster?.flagAssetId(c.id)?{flagAssetId:roster.flagAssetId(c.id)}:{}),...(roster?.habitatAssetId(c.id)?{habitatAssetId:roster.habitatAssetId(c.id)}:{})};},
     ...(optional?{digitalRevealAbility:({state,actorId,cardId})=>copyJson(optional[policy.digitalBorrowedCard?.({state,actorId})??ownCard(state,actorId,cardId).id]??null)}:{}),
@@ -102,7 +106,7 @@ export function createDotwMultiplayerAuthority({definition,policy,bindings}){
       const setup=placement?.handlers(env)??{},rosterHandlers=roster?.handlers()??{},combined={...h,...(roster?{triggers:{...h.triggers,...rosterHandlers.triggers},effects:{...h.effects,...rosterHandlers.effects}}:{}),...(placement?{lists:{...h.lists,...setup.lists},choices:{...h.choices,...setup.choices},offers:{...h.offers,...setup.offers},effects:{...h.effects,...rosterHandlers.effects,...setup.effects}}:{})};
       if(!fallback)return combined;
       return {...combined,lists:{...combined.lists,[fallbackList]:({state})=>state.phase.order.filter(actorId=>!state.phase.retired?.includes(actorId))},effects:{...combined.effects,[fallbackHandler]:({state,binding,emit,sample})=>{
-        const rules=env.getPrepared(state).cardRules,actorId=binding.iteration.value;
+        const rules=env.getPrepared(state).cardRules,actorId=solo?state.phase.order[0]:binding.iteration.value;
         if(state.phase.retired?.includes(actorId))return;
           const a=assignment(state,actorId),hand=a.zones[b.handZone],draw=a.zones[fallback.drawZone];
           // A nonempty hand never consults or exposes the top of its deck.
@@ -125,5 +129,5 @@ export function createDotwMultiplayerAuthority({definition,policy,bindings}){
       }}};
     }
   };
-  return createDotwDigitalAuthority({definition:d,policy:wrapped,flow:{collectPhase:'collect',revealPhase:'reveal',actionPhase:'act',automaticPhase:'auto',revealPrograms:[...revealPrograms.values()],automaticProgram:b.automaticProgram,...(optional?{openReveal:{use:[...new Set(Object.values(optional).map(a=>a.use))],skip:[...new Set(Object.values(optional).map(a=>a.skip))]}}:{}),...(placement?.simultaneous?{parallelSetup:true}:{}),...(fallback?{beforeSelectionProgram:fallbackProgram}:b.beforeSelectionProgram?{beforeSelectionProgram:b.beforeSelectionProgram}:{}),...(b.afterRevealProgram?{afterRevealProgram:b.afterRevealProgram}:{}),...(b.beforeActionProgram?{beforeActionProgram:b.beforeActionProgram}:{}),...(Object.hasOwn(b,'passiveBindings')?{passiveBindings:b.passiveBindings}:{}),...(Object.hasOwn(b,'autoEndActions')?{autoEndActions:b.autoEndActions}:{}),...(Object.hasOwn(b,'revealActions')?{revealActions:b.revealActions}:{})}});
+  return createDotwDigitalAuthority({definition:d,policy:wrapped,flow:{collectPhase:'collect',revealPhase:'reveal',actionPhase:'act',automaticPhase:'auto',revealPrograms:[...revealPrograms.values()],automaticProgram:b.automaticProgram,...(optional?{openReveal:{use:[...new Set(Object.values(optional).map(a=>a.use))],skip:[...new Set(Object.values(optional).map(a=>a.skip))]}}:{}),...(placement?.simultaneous?{parallelSetup:true}:{}),...(fallback?{beforeSelectionProgram:fallbackProgram}:b.beforeSelectionProgram?{beforeSelectionProgram:b.beforeSelectionProgram}:{}),...(b.afterRevealProgram?{afterRevealProgram:b.afterRevealProgram}:{}),...(b.beforeActionProgram?{beforeActionProgram:b.beforeActionProgram}:{}),...(Object.hasOwn(b,'passiveBindings')?{passiveBindings:b.passiveBindings}:{}),...(Object.hasOwn(b,'autoEndActions')?{autoEndActions:b.autoEndActions}:{}),...(Object.hasOwn(b,'revealActions')?{revealActions:b.revealActions}:{}),...(solo?{solo:{drawProgram:fallbackActor}}:{})}});
 }

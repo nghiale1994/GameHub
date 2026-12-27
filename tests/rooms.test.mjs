@@ -31,7 +31,8 @@ test('lobby supports exact 2, 3, 4 seats and server-only settings validation', (
   for (const capacity of [1, 5, 2.5, '2']) check('INVALID_CAPACITY', () => svc.create(input(capacity)));
   for (const value of [-1, 8, '3', 1.5]) check('INVALID_SETTINGS', () => svc.create({ ...input(), settings: { hardMachineCards: value } }));
   check('INVALID_SETTINGS', () => svc.create({ ...input(), settings: { hardMachineCards: 3, unexpected: 1 } }));
-  check('MODE_UNAVAILABLE', () => svc.create({ ...input(), modeId: 'solo', capacity: 1 }));
+  check('INVALID_CAPACITY', () => svc.create({ ...input(), modeId: 'solo', capacity: 2 }));
+  check('MODE_UNAVAILABLE', () => svc.create({ ...input(), modeId: 'unknown', capacity: 1 }));
   check('MODE_UNAVAILABLE', () => svc.create({ ...input(), gameId: 'unknown-game' }));
   check('INVALID_NAME', () => svc.create({ ...input(), displayName: ' ' }));
 });

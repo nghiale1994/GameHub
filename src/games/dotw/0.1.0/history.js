@@ -15,7 +15,7 @@ export function dotwHistory(events,state,{roster=[]}={}){
   const people=new Map(roster.map(r=>[r.id,r])),name=id=>people.get(id)?.name??'Người chơi',where=id=>tiles.has(id)?'ô '+(terrain[tiles.get(id).terrainId]??'bàn cờ'):'một ô';
   const faction=id=>arr(w.publicSelection?.participants).find(p=>p.actorId===id)?.group,campAsset=id=>people.get(id)?.metrics?.find(m=>String(m.id)==='camp')?.assetId??camps[faction(id)]??null;
   const entries=[],rounds=[];let loss=null,round=0,phase='setup',active=null,effect=null,open=new Map(),number=0,acted=false;
-  const group=()=>!round?'Thiết lập ván':'Vòng '+round+' · '+(phase==='act'?'Lượt của '+name(active):phase==='auto'?'Phe người máy phản công':'Chọn và lật Thủ vệ');
+  const solo=!!state?.solo,group=()=>!round?'Thiết lập ván':solo?'Lượt '+round+' · '+(phase==='act'?name(active):phase==='auto'?'Phe người máy phản công':'Chọn Thủ vệ'):'Vòng '+round+' · '+(phase==='act'?'Lượt của '+name(active):phase==='auto'?'Phe người máy phản công':'Chọn và lật Thủ vệ');
   function add(e,text,{asset=null,actor=null,side=null,details=[],at=[],tone=null,rank=0,key=null}={}){
     const machine=(side??(phase==='auto'?'machine':'defenders'))==='machine';
     const entry={id:String(++number),revision:e.revision,round,group:group(),side:phase==='setup'?'setup':machine?'machine':'defenders',actorAssetId:actor?people.get(actor)?.assetId??null:null,assetId:asset,text,details:[...details],tiles:[...new Set(at.filter(t=>tiles.has(t)))],tone,actor,filters:[...(machine?['machine']:[]),...(actor?['player-'+actor]:[])],rank,key,count:1};
@@ -52,11 +52,12 @@ export function dotwHistory(events,state,{roster=[]}={}){
       case 'PUBLIC_SELECTION_FINALIZED':for(const x of arr(p.participants))add(e,name(x.actorId)+' chơi '+x.label,{actor:x.actorId,asset:people.get(x.actorId)?.flagAssetId??null});break;
       case 'SETUP_BOARD_BUILT':add(e,'Dựng bàn cờ',{details:arr(p.order).length?['Thứ tự ngồi: '+p.order.map(name).join(', ')]:[]});break;
       case 'SETUP_CAMP_CONFIRMED':add(e,name(p.actorId)+' đặt trại khởi đầu ở '+where(p.tileId),{actor:p.actorId,asset:campAsset(p.actorId),at:[p.tileId]});break;
+      case 'SOLO_HAND_DEALT':add(e,'Rút tay bài đầu: '+arr(p.counts).map(x=>name(x.actorId)+' '+x.count+' lá').join(', '),{asset:'pile-hand'});break;
       case 'FIRST_PLAYER_VOTE_CHANGED':add(e,name(p.actorId)+' chọn '+name(p.candidateId)+' đi đầu',{actor:p.actorId,asset:'first-player'});break;
       case 'SELECTION_REVEALED':for(const x of arr(p.revealedCards)){const made=add(e,name(x.actorId)+' lật '+x.card.label,{actor:x.actorId,asset:x.card.habitatAssetId??'pile-hand',details:x.card.description?[x.card.description]:[]});made.head=undefined;made.rank=5;open.set(e.revision+':'+x.actorId,made);open.set('reveal:'+x.actorId,made);}break;
       case 'DOTW_REVEAL_SKIPPED':add(e,name(p.actorId)+' bỏ qua kỹ năng '+p.label,{actor:p.actorId,asset:'ability-reveal',details:['Lý do: '+p.reason]});break;
       case 'DIGITAL_REVEAL_USED':step(e,p.actorId,'dùng kỹ năng '+p.label,{rank:10,asset:'ability-reveal'});break;
-      case 'DIGITAL_REVEAL_DECLINED':add(e,name(p.actorId)+' bỏ qua kỹ năng '+p.label,{actor:p.actorId,asset:'ability-reveal',details:['Người chơi chọn không dùng kỹ năng này trong vòng.']});break;
+      case 'DIGITAL_REVEAL_DECLINED':add(e,name(p.actorId)+' bỏ qua kỹ năng '+p.label,{actor:p.actorId,asset:'ability-reveal',details:[solo?'Bạn chọn không dùng kỹ năng này.':'Người chơi chọn không dùng kỹ năng này trong vòng.']});break;
       case 'DIGITAL_REVEAL_ACTIONS_DECLINED':add(e,name(p.actorId)+' bỏ qua Linh trùng',{actor:p.actorId,asset:critterAssets[faction(p.actorId)]??null,details:['Vẫn dùng được trong lượt của mình.']});break;
       case 'DOTW_CRITTER_USED':step(e,p.actorId,'dùng '+p.label,{rank:10,asset:critterAssets[p.critter]??null});break;
       case 'DOTW_ABILITY_BORROWED':step(e,p.actorId,'mượn kỹ năng '+p.label+' của '+name(p.fromActorId),{rank:11,asset:'ability-reveal'});break;
@@ -109,11 +110,11 @@ export function dotwHistory(events,state,{roster=[]}={}){
       case 'CARD_MOVED':if(p.displayDestination==='fallen')step(e,p.actorId,'mất Thủ vệ '+(p.label??''),{rank:9,asset:'pile-fallen',tone:'danger',details:terrain[p.habitat]?['Địa hình của Thủ vệ: '+terrain[p.habitat]]:[]});break;
       case 'ACTOR_RETIRED':step(e,p.actorId,'đã vào Lõi',{rank:9,asset:'status-goal'});break;
       case 'DOTW_CORE_RESTORED':add(e,'Lõi đã được phục hồi',{side:'defenders',asset:'core-restored',at:['core']});break;
-      case 'GAME_ENDED':add(e,p.outcome==='all-in-core'?'Chiến thắng: mọi phe đã vào Lõi':'Cả nhóm thua. '+(dotwLossText(p.outcome,loss)??''),{side:p.outcome==='all-in-core'?'defenders':'machine',asset:p.outcome==='all-in-core'?'status-goal':'hud-toxic',tone:p.outcome==='all-in-core'?'good':'danger'});break;
+      case 'GAME_ENDED':add(e,p.outcome==='all-in-core'?'Chiến thắng: mọi phe đã vào Lõi':(solo?'Bạn đã thua. ':'Cả nhóm thua. ')+(dotwLossText(p.outcome,loss)??''),{side:p.outcome==='all-in-core'?'defenders':'machine',asset:p.outcome==='all-in-core'?'status-goal':'hud-toxic',tone:p.outcome==='all-in-core'?'good':'danger'});break;
       case 'UNDONE':{const undone=entries.filter(x=>x.revision===p.revision),of=undone.find(x=>x.actor)?.actor??active,actor=p.actorId??of;for(const x of undone)x.tone='undone';const back=before.get(p.revision);if(back)({phase,active,effect,acted}=back);open=new Map();add(e,name(actor)+' quay lại bước '+(actor===of?'trước':'của '+name(of)),{actor});break;}
       default:{const text=dotwEventLabel(e);if(text&&text!==e.kind)add(e,text,{asset:dotwEventAsset(e)});}
     }
   }
-  return {entries:entries.map(({id,round,group,side,actorAssetId,assetId,text,details,tiles,tone,filters})=>({id,round,group,side,actorAssetId,assetId,text:text.replace(/\s+/g,' ').trim(),details:details.filter(Boolean).map(d=>d[0].toUpperCase()+d.slice(1)),tiles,tone,filters})),rounds,
+  return {...(solo?{roundName:'Lượt'}:{}),entries:entries.map(({id,round,group,side,actorAssetId,assetId,text,details,tiles,tone,filters})=>({id,round,group,side,actorAssetId,assetId,text:text.replace(/\s+/g,' ').trim(),details:details.filter(Boolean).map(d=>d[0].toUpperCase()+d.slice(1)),tiles,tone,filters})),rounds,
     filters:[{id:'all',label:'Tất cả'},...roster.map(r=>({id:'player-'+r.id,label:r.name,assetId:r.flagAssetId})),{id:'machine',label:'Phe người máy',assetId:'engine-profile'}]};
 }

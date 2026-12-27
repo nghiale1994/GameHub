@@ -1,3 +1,5 @@
+> **27/12/2026:** Chơi một mình (Solo) đã có trong mã, dùng chung engine với Multiplayer và chạy không cần relay; các câu "hoãn Solo" bên dưới là lịch sử.
+
 > **25/12/2026 — GameHub 0.27.0:** DOTW company design ownership confirmed by user; registered local Multiplayer 0.1.0 (2–4 seats) is the P2 Alpha candidate. Actual board/roster/actions/items/Machine/Factory/terminal wired. Solo, durable persistence/host migration and publication remain deferred. Physical device/browser acceptance and start-to-win human playtest are not yet verified; see [P2 candidate](dotw-multiplayer-alpha.md).
 # Phạm vi hiện hành
 

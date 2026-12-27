@@ -14,7 +14,7 @@ export function createActionSession({context,onChange=()=>{},onEvent=()=>{},onEr
   const state=()=>presentation.snapshot().authoritative?.state??null;
   const action=kind=>state()?.legalActions?.find(a=>a.kind===kind&&a.enabled===true)??null;
   const target=(kind,targetId)=>action(kind)?.targets?.find(t=>t.id===targetId)??null;
-  const ownChoice=()=>{const c=state()?.pendingChoice;return c?.ownerId===context.sessionId&&Array.isArray(c.options)?c:null;};
+  const ownChoice=()=>{const c=state()?.pendingChoice;return c&&(state().solo?.actors??[context.sessionId]).includes(c.ownerId)&&Array.isArray(c.options)?c:null;};
   const canInteract=()=>active()&&presentation.canInteract&&!pending&&!sending;
   function revalidateSelection(){if(selected&&!action(selected))selected=null;if(staged&&staged.revision!==presentation.cursor)staged=null;if(staged?.type==='action'&&!action(staged.kind))staged=null;if(staged?.type==='target'&&(!action(staged.kind)||!target(staged.kind,staged.targetId)))staged=null;if(staged?.type==='choice'&&(!ownChoice()||ownChoice().choiceId!==staged.choiceId||!ownChoice().options.some(o=>o.id===staged.optionId)))staged=null;}
   function snapshot(){const p=presentation.snapshot();return {...p,canInteract:canInteract(),sending,pending:pending?clone(pending):null,error,selectedAction:selected,staged:staged?clone(staged):null};}

@@ -510,3 +510,12 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - **Điểm mạnh (suy ra từ vật phẩm và kỹ năng của phe):** The Order đi xa, gom ủng hộ nhanh; The Sect diệt cơ giáp, phá tường; The Council thêm hành động, nhiều vật phẩm; The Coven hồi phục, dọn ô nhiễm.
 - **Hình:** 9 hình Khái quát có chữ "kho" đã được user duyệt bản mới và nối vào game (26, 28, 35, 41, 42, 50, 53, 54, 55).
 - **Kiểm chứng:** 392/392 phép thử; ba bài thử trình duyệt đạt; đo tab Ván đấu, màn chọn phe và bộ đếm nền đỏ (đặt giả 25/30) ở 1440x900, 1024x768, 390x740, 814x360: không tràn ngang; chơi thử 2 người Critter Moon tới lúc cả hai bấm Bỏ qua: lượt đầu tự bắt đầu, còn quay lại được. Điện thoại thật: NOT_RUN.
+
+### 27/12/2026 — Chơi một mình (Solo)
+
+Trạng thái: chờ user xem bản chạy.
+- **Luật:** theo Rulebook 2nd Edition: hai phe, một Tay bài chung, rút 3 lá theo tỉ lệ chọn trước khi xem, mỗi lượt một lá của phe bất kỳ rồi một lá Máy.
+- **Một ghế, hai phe:** `solo-release.js` bọc engine nhiều người; mỗi "vòng" trong engine là một lượt. Giao diện luôn nói "lượt" và "phe".
+- **Phe vào Lõi:** lá trên tay nằm dưới lá đang hoạt động; kỹ năng duy trì của phe đó còn tới hết ván.
+- **Quy ước tạm:** trong Solo có Critter Moon, mỗi phe giữ Linh trùng riêng và chỉ dùng khi phe đó hành động hoặc đang xử lý kỹ năng khi lật.
+- **Không cần kết nối:** phòng một người không mở relay; ván lưu trong trình duyệt.

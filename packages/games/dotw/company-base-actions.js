@@ -227,6 +227,11 @@ export function bindCompanyBaseActions({definition,policy,bindings,edition='stan
         }else if(effect==='infiltrate'){
           const p=organizer(s,a);s.board=env.boardRules.relocate(s.board,{pieceId:p.id,to:'core'}).state;
           pub(c,'PIECE_RELOCATED',{pieceId:p.id,from:t,to:'core'});
+          if(bindings.solo){
+            // The faction leaves with its share of the hand; its active card keeps working.
+            const zones=owner(s,a).zones,left=[...s.zones[zones.hand]];
+            for(const cardId of left){s.zones=env.getPrepared(s).cardRules.move(s.zones,{from:zones.hand,to:zones.used,cardId}).zones;pub(c,'CARD_MOVED',{actorId:a,cardId,from:zones.hand,to:zones.used});}
+          }
           const retired=env.phaseRules.retire(s.phase,a);s.phase=retired.cycle;pub(c,retired.event.kind,retired.event.payload);
           if(s.phase.retired.length===s.phase.order.length){
             counter(c,'core','mech',0);
@@ -235,7 +240,7 @@ export function bindCompanyBaseActions({definition,policy,bindings,edition='stan
             s.extra.dotwCompanyBoard.coreRestored=true;s.extra.dotwCompanyBoard.machineDirection=null;
             pub(c,'DOTW_CORE_RESTORED',{tileId:'core'});
             const ended=env.phaseRules.finish(s.phase,'all-in-core');s.phase=ended.cycle;c.lock('terminal');pub(c,ended.event.kind,ended.event.payload);
-          }else if(s.phase.order[0]===a){
+          }else if(!bindings.solo&&s.phase.order[0]===a){
             const idx=s.phase.order.findIndex(id=>!s.phase.retired.includes(id)),order=[...s.phase.order.slice(idx),...s.phase.order.slice(0,idx)];
             s.phase=env.phaseRules.reorder(s.phase,order);pub(c,'TURN_ORDER_CHANGED',{order});
           }

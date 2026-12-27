@@ -109,7 +109,7 @@ export function createHostedRooms({ relay, storage = globalThis.localStorage, se
     },
     async create(data, signal) {
       const result = await local().create(data, signal);
-      remember({ roomId: result.receipt.roomId, seatToken: result.seatToken, inviteSecret: result.inviteSecret, gameId: data.gameId, name: data.displayName.trim(), host: true, at: Date.now() });
+      remember({ roomId: result.receipt.roomId, seatToken: result.seatToken, inviteSecret: result.inviteSecret, gameId: data.gameId, name: data.displayName.trim(), host: true, ...(data.capacity === 1 ? { solo: true } : {}), at: Date.now() });
       return result;
     },
     async join(data, signal) {

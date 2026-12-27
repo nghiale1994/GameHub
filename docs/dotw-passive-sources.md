@@ -33,7 +33,7 @@ source moved out of configured live zone / next round / terminal
 derive again; remove expired sources
 ```
 
-Source identity = revealed card instance plus binding index in the version-pinned catalog. It is active only after reveal, in the same current round, while card is in at least one declared owned live zone and game is not ended. The designated zone can include the pre-transfer zone and active zone when necessary for immediate post-reveal effect; authored domain controls card movement. No implicit deck or card movement on expiry. A card returning to a declared zone in that round makes the binding live again; not a selectable toggle. Other lifetimes (specific turn/charges/status, Solo selected-card lifecycle) require their own explicit authored policy; not silently generalized.
+Source identity = revealed card instance plus binding index in the version-pinned catalog. It is active only after reveal, in the same current round, while card is in at least one declared owned live zone and game is not ended. The designated zone can include the pre-transfer zone and active zone when necessary for immediate post-reveal effect; authored domain controls card movement. No implicit deck or card movement on expiry. A card returning to a declared zone in that round makes the binding live again; not a selectable toggle. Other lifetimes (specific turn/charges/status) require their own explicit authored policy; not silently generalized.
 
 Use compileDotwPassiveSources in the DOTW authority to compose the existing ruleQueries. Query context.actorId is the affected actor and must be a valid participant for a query using these bindings. Owner scope filters other players; all applies to every actor, including owner. Predicates still decide precise context-specific applicability, stacking and priorities. A normal rule source may coexist, but may not manually inject reserved passive modifier IDs or source IDs. Quotes and execution resolve the same pure snapshot; a fixed outcome can skip actual RNG, undo restores zone/source and existing random ledger semantics. No independent passive state, toggle or new random source.
 
@@ -66,3 +66,5 @@ Every future faction, leader, passive, card and trigger must supply explicit sou
 ## 0.19.0 retirement interaction
 
 Retirement is not source removal; keep an ongoing modifier/trigger until its declared live-zone, round or terminal lifetime ends. The same derived query/trigger checks remain authoritative. [Participant lifecycle](participant-lifecycle.md).
+
+Solo uses the authored `persistent` lifetime: a binding stays live while its card is the active card of its faction, whatever the round, and ends when that faction plays a new card or the game ends.

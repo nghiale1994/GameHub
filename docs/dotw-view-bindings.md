@@ -149,3 +149,11 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - `extra.machineLoss {resource,required,available}` (tùy chọn) và `dotwLossText(outcome,detail)` tạo câu thua có số.
 - `dangerAt` là mốc báo đỏ, `dangerLabel` là câu cảnh báo; `nextAdds` trong entry.js là số mỗi loại lá thêm vào.
 - `SKIP_REVEAL_ACTIONS` thay `START_ACTIONS`; `instantOffers` là hành động làm ngay sau một lần bấm.
+
+### Solo
+
+- `state.solo {viewerId, actors}` có mặt khi một ghế điều khiển hai phe; `viewerId` là phe đang hành động. Mọi chỗ so với ghế của người xem phải dùng `viewerOf(state)`, còn quyền trả lời lựa chọn thì xét `actors`.
+- `solo-view.js` giữ phần chữ và Tay bài chung: `soloHand`, `soloFlow`, `soloWelcome`, `soloPlacement`, `soloWords`. Lá `deck-top-<i>` là lá trên cùng bộ bài, chưa biết mặt.
+- `placement.deal` mô tả bước rút 3 lá (`DEAL_SOLO_HAND`); `placement.campPrompt` nêu phe đang đặt trại.
+- `reduceDotwDigitalFlowPresentation` giữ lá đang hoạt động và kỹ năng duy trì của phe kia khi mở lượt mới.
+- `roundName` của lịch sử là "Lượt" trong Solo.

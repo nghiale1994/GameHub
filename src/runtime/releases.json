@@ -17,6 +17,7 @@
       "files": [
         "games/dotw/0.1.0/entry.js",
         "games/dotw/0.1.0/history.js",
+        "games/dotw/0.1.0/solo-view.js",
         "games/dotw/0.1.0/view-bindings.js",
         "games/dotw/0.1.0/asset-pack.json",
         "games/dotw/0.1.0/style.css",
