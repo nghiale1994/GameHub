@@ -270,8 +270,10 @@ export function createDotwViewBindings(pack,base,describe,cardArtPack=null,ruleC
     const e=event.kind==='SETUP_BOARD_READY'?{...event,payload:{...event.payload,board:bindDotwBoard(event.payload.board)}}:event;
     return reduceDotwDigitalFlowPresentation(reduceProjectedBoard(state,e,latest),e);
   };
-  return {describe:project,assetResolver:resolver,resourceAsset:dotwResourceAsset,resourceLabel:dotwResourceLabel,eventAsset:dotwEventAsset,eventLabel:dotwEventLabel,eventRoll:dotwEventRoll,rollFaces:dieFaces,eventNotice:dotwEventNotice,changedAsset:dotwChangedAsset,sessionOptions:{reducePresentation,durationFor:dotwEventDuration}};
+  return {describe:project,assetResolver:resolver,resourceAsset:dotwResourceAsset,resourceLabel:dotwResourceLabel,eventAsset:dotwEventAsset,eventLabel:dotwEventLabel,eventRoll:dotwEventRoll,rollFaces:dieFaces,eventNotice:dotwEventNotice,changedAsset:dotwChangedAsset,chains:dotwChains,sessionOptions:{reducePresentation,durationFor:dotwEventDuration}};
 }
+// Moving goes on from tile to tile until the player ends it; each step stays one Move action.
+const dotwChains=Object.freeze({MOVE:Object.freeze({end:'Kết thúc chuỗi di chuyển',progress:n=>'Đã đi '+n+' bước. Chọn ô tiếp theo hoặc kết thúc.'})});
 // What each faction does best, from its item and the abilities of all its leaders.
 const factionStrengths={order:'Đi xa, gom ủng hộ nhanh',sect:'Diệt cơ giáp, phá tường',council:'Thêm hành động, nhiều vật phẩm',coven:'Hồi phục, dọn ô nhiễm'};
 // UI-02: a local draft never reserves a faction or submits a game command.

@@ -244,6 +244,14 @@ test('DOTW UI-02/03 setup: faction claim, simultaneous camp drafts, public confi
   const me=actor===a?'a':'b',rival=me==='a'?'b':'a';await click(actor,'close-modal');await click(actor,'active-defender-'+me);assert.equal(dialog(actor).open,true);
   assert.equal(by(actor,'library-tab-0').textContent,'Tay bài');assert.equal(all(dialog(actor),n=>hasClass(n,'gh-active-badge')).length,1);await click(actor,'close-modal');
   await click(actor,'active-defender-'+rival);assert.equal(by(actor,'library-tab-0').textContent,'Đang hoạt động');assert.ok(all(by(actor,'library-tab-0'),n=>n.dataset.asset==='status-active-run').length===1);assert.equal(all(dialog(actor),n=>hasClass(n,'gh-active-badge')).length,1);await click(actor,'close-modal');
+  // Moving goes on from tile to tile; every step is one Move that can be taken back alone, also after ending.
+  const ap=()=>e.view(seat).state.world.resources.ap,place=()=>e.view(seat).state.world.board.pieces.find(p=>p.id===leaderId(seat)).tileId,moveOn=async()=>{const to=offers().find(x=>x.kind==='MOVE').targets[0].id;await click(actor,'tile-'+to);await sync();assert.equal(place(),to);};
+  const home=place(),full=ap();assert.ok(full>=2,'the fixture hand gives two points');
+  await click(actor,'piece-'+leaderId(seat));await click(actor,'menu-actions');await click(actor,'menu-MOVE');assert.equal(by(actor,'cancel-action').textContent,'Bỏ chọn');assert.equal(by(actor,'undo'),undefined);
+  await moveOn();const first=place();assert.equal(ap(),full-1);assert.equal(by(actor,'cancel-action').textContent,'Kết thúc chuỗi di chuyển');assert.equal(by(actor,'undo').disabled,false);
+  if(full>2){await moveOn();await click(actor,'undo');await sync();assert.equal(place(),first);assert.equal(by(actor,'cancel-action').textContent,'Kết thúc chuỗi di chuyển');}
+  await click(actor,'cancel-action');assert.equal(by(actor,'cancel-action'),undefined);assert.equal(by(actor,'END_ACTIONS').disabled,false);
+  await click(actor,'undo');await sync();assert.equal(place(),home);assert.equal(ap(),full);assert.equal(by(actor,'cancel-action'),undefined);
 });
 test('actual registered DOTW release DOM builds 37 hexes and private libraries, machine tab and active hand',async t=>{
   const e=dotwRelease.createEngine({members:[{id:'a',displayName:'A'},{id:'b',displayName:'B'}],settings:{hardMachineCards:7},randomIndex:({upperBound})=>upperBound-1});

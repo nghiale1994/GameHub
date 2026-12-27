@@ -70,6 +70,7 @@ function gameFlow(critterMoon){
         scene:{label:'Hai phe quyết định kỹ năng khi lật, hai phe có kỹ năng duy trì',cells:flowExample.map((x,i)=>cell(x,()=>({skill:{assetId:'ability-'+x[5],label:x[4]},tag:answers[i],tone:i===0?'good':i===1?'muted':'ongoing'})))}}]},
     {title:'Pha 2: Hành động',who:rich('Từng phe một, theo [thứ tự lượt|THU_TU_LUOT], bắt đầu từ [người chơi đầu tiên|NGUOI_CHOI_DAU_TIEN].'),steps:[
       {text:rich('Trong lượt của mình, bạn dùng [điểm hành động|HANH_DONG_AP] để [di chuyển|DI_CHUYEN], [xây trại|XAY_TRAI], [tiêu diệt cơ giáp|TIEU_DIET_CO_GIAP] và làm các hành động khác. Bạn cũng có thể [dùng vật phẩm|DUNG_VAT_PHAM] mà không tốn điểm.')},
+      {text:rich('Khi di chuyển, bạn chọn ô thứ nhất, thứ hai, thứ ba… Mỗi lần chọn một ô tốn 1 [điểm hành động|HANH_DONG_AP]. Bấm Kết thúc chuỗi di chuyển để dừng. Bạn quay lại được từng bước.')},
       {text:rich('Khi bạn kết thúc lượt, phe người máy phản công bằng một [lá bài Máy|BUOC_RUT_BAI_MAY]. Sau đó tới lượt phe kế tiếp.'),
         scene:{label:'Bốn phe lần lượt hành động, sau mỗi lượt là một lá bài Máy',chain:true,end:'Vòng mới',cells:flowExample.map((x,i)=>cell(x,()=>({...(i?{}:{markerAssetId:'first-player'}),steps:[{assetId:'hud-ap',label:'Hành động'},{assetId:'pile-deck',label:'Lá bài Máy'}],tag:'Lượt '+(i+1)})))}},
       {text:rich('Lá bài Máy có 4 loại. Lá khó làm thêm một bước, có số đỏ trên lá.'),kinds:machineKindNotes(rich)},

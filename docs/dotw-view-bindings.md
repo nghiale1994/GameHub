@@ -169,3 +169,4 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - `dotwHistory(...).lastDraw`: lá Máy gần nhất và các diễn biến tới khi Thủ vệ làm việc khác.
 - Vòng sáng tìm vị trí nhận thêm `markerId` cho động cơ; chỉ hiện ở máy của người bấm.
 - `rich()` tách chữ "thua" trong "cả nhóm / bạn (sẽ) thua" thành đoạn `tone:'loss'`; giao diện vẽ đỏ đậm (`gh-tone-word`).
+- `chains`: các hành động đi thành chuỗi (`MOVE`). `createActionSession({chainKinds})` giữ hành động đang chọn sau mỗi lệnh; `snapshot().chain={kind,steps}`. Câu hỏi giữa chừng hoặc hết điểm hành động chỉ làm chuỗi tạm nghỉ, trả lời hoặc quay lại thì chuỗi tiếp tục.

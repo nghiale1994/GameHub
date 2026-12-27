@@ -1,5 +1,6 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
+- **Unreleased move chain:** Move stays chosen after each step until the player ends it or runs out of points. Every step is still one Move action with its own cost, roll and history line, and can be taken back alone, also after the chain has ended.
 - **Unreleased saved rooms:** Each line of the recent games and rooms can be deleted. A solo or hosted game is deleted for good and its room closes; a guest only gives up the way back.
 - **Unreleased pictures:** The game list shows a cover for each game and a game's page has a row of pictures to look through. Pictures are kept on the device after the first download, and card pictures in long lists load only when they come into view.
 - **Unreleased Machine side:** The Machine tab of the player list tells what the last card did, which kinds of card are left with the figures they would reach, and points at the furnace and both engines.

@@ -39,7 +39,7 @@ test('solo shared hand: both factions in one list, a hidden deck top only where 
   g.send('SELECT_CARD',{targetId:'deck-top-0'});assert.equal(g.state().solo.viewerId,A);
 });
 for(const edition of ['standard','critter-moon'])test('solo play in the view: turns and factions, never rounds or other people, and a true replay: '+edition,()=>{
-  const g=open({edition,seed:edition==='standard'?'5':'8'}).start();let r=17,last=0;const pick=l=>{r=(r*48271)%2147483647;return l[r%l.length];};
+  const g=open({edition,seed:edition==='standard'?'5':'8'}).start();let r=17,last=0,back=0;const pick=l=>{r=(r*48271)%2147483647;return l[r%l.length];};
   clean(g.view().help,'help');assert.ok(!g.view().help.rules.groups.some(x=>x.ids.some(id=>/THU_TU_LUOT|NGUOI_CHOI_DAU_TIEN/.test(id))));
   for(let i=0;i<260&&!g.state().terminal;i++){
     const s=g.state(),v=g.view(),before=structuredClone(s);clean(v,'step '+i+' '+s.world.phase?.phaseId);
@@ -50,9 +50,12 @@ for(const edition of ['standard','critter-moon'])test('solo play in the view: tu
     // While the events replay, the table never loses what stays on it.
     let shown=before;for(const e of g.e.history(me).filter(e=>e.id.startsWith(revision+1+':'))){shown=bindings.sessionOptions.reducePresentation(shown,e,g.state())??shown;clean(bindings.describe(shown,me),'replay '+e.kind);}
     if(shown.world.extra.dotwDigitalFlow&&!g.state().terminal){const want=g.state().world.extra.dotwDigitalFlow;assert.deepEqual(shown.world.extra.dotwDigitalFlow.revealedCards.map(x=>x.actorId+x.card.label).sort(),want.revealedCards.map(x=>x.actorId+x.card.label).sort(),'step '+i);assert.deepEqual((shown.world.extra.dotwDigitalFlow.passives??[]).map(p=>p.id).sort(),(want.passives??[]).map(p=>p.id).sort(),'step '+i);}
+    if(!back&&i>20&&g.state().canUndo){g.send('UNDO',{});back=1;}
     last=i;
   }
-  assert.ok(last>40);const h=dotwHistory(g.e.history(me).map(e=>({...e,revision:e.revision??+e.id.split(':')[0]})),g.state(),{roster:g.view().roster});assert.equal(h.roundName,'Lượt');assert.ok(h.entries.some(x=>/^Lượt 1 · /.test(x.group)));assert.ok(h.entries.some(x=>/^Rút tay bài đầu: .+ 1 lá, .+ 2 lá$/.test(x.text)));
+  assert.ok(last>40&&back);const h=dotwHistory(g.e.history(me).map(e=>({...e,revision:e.revision??+e.id.split(':')[0]})),g.state(),{roster:g.view().roster});assert.equal(h.roundName,'Lượt');assert.ok(h.entries.some(x=>/^Lượt 1 · /.test(x.group)));assert.ok(h.entries.some(x=>/^Rút tay bài đầu: .+ 1 lá, .+ 2 lá$/.test(x.text)));
+  // One person plays both factions, so nobody ever takes back a step of somebody else.
+  assert.ok(h.entries.some(x=>/ quay lại bước trước$/.test(x.text)));assert.ok(!h.entries.some(x=>/quay lại bước của/.test(x.text)));
   for(const x of h.entries)assert.doesNotMatch(x.group+' '+x.text,/[Vv]òng|Cả nhóm|undefined/);
   if(g.state().terminal){const end=g.view().ending;assert.match(end.summary,/^Ván kết thúc ở lượt \d+\.$/);assert.equal(end.rows.length,2);clean(end,'ending');}
 });

@@ -580,7 +580,8 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
 .dotw-release .gh-rule-links .gh-rule-link{padding:.2rem 0}.dotw-release .gh-rule-links .gh-rule-link[hidden],.dotw-release .gh-rule-none[hidden]{display:none}
 @media(max-width:600px){.dotw-release .gh-choice-foot{flex-wrap:wrap}.dotw-release .gh-choice-picked{order:-1;flex:1 0 100%;text-align:left}.dotw-release .gh-choice-foot .gh-choice-commit{flex:1}.dotw-release .gh-rule-links{grid-template-columns:repeat(2,minmax(0,1fr))}.dotw-release .gh-history-details{margin-left:.6rem}}
 /* The step back names whose step it is; a long name wraps instead of being cut. */
-.dotw-release.gh-inline-guidance .gh-guide-commit button[data-action=undo]{height:auto;min-height:2.05rem;max-width:100%;padding:.15rem .4rem;white-space:normal;overflow-wrap:anywhere;line-height:1.15;text-align:center;flex:none}
+.dotw-release.gh-inline-guidance .gh-guide-commit button:is([data-action=undo],[data-action=cancel-action]){height:auto;min-height:2.05rem;max-width:100%;padding:.15rem .4rem;white-space:normal;overflow-wrap:anywhere;line-height:1.15;text-align:center;flex:none}
+@media(max-width:600px){.dotw-release.gh-inline-guidance .gh-guide-commit{gap:.1rem}.dotw-release.gh-inline-guidance .gh-guide-commit button:is([data-action=undo],[data-action=cancel-action]){min-height:2rem;padding-block:.1rem}}
 
 /* Strange Reflection: the borrowed ability first, the card's own words below it, dimmed. */
 .dotw-release .gh-borrowed-badge{justify-self:start;align-self:flex-start;width:max-content;padding:.1rem .5rem;border-radius:.6rem;background:#23635d;color:#fff;font-size:.78rem;font-weight:650}

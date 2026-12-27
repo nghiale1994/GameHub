@@ -43,3 +43,25 @@ test('a solo seat answers for either of its two factions, never for anyone else'
   setView(choice('b'));await s.refresh();assert.equal(await s.chooseChoice('one'),false);
   setView(choice('a-2'));await s.refresh();assert.equal(await s.chooseChoice('one'),true);assert.equal(commands.length,1);assert.equal(commands[0].kind,'ANSWER_CHOICE');s.dispose();
 });
+
+test('a chain keeps the action chosen from step to step, and each step stays its own command',async()=>{
+  const near={kind:'MOVE',enabled:true,target:'id',targets:[{id:'near',undo:'allow'}]},heal={kind:'HEAL',enabled:true,target:'none',targets:[],undo:'allow'},question={choiceId:'q',ownerId:'a',undo:'allow',options:[{id:'keep'}]};
+  const jobs=[],commands=[];let view={revision:0,state:{legalActions:[near,heal],pendingChoice:null,canUndo:false}},next={};
+  const s=createActionSession({chainKinds:['MOVE'],pollSchedule:()=>1,pollCancel:()=>{},presentationSchedule:f=>jobs.push(f),presentationCancel:()=>{},context:{sessionId:'a',read:async()=>({view:structuredClone(view),events:[]}),submit:async c=>{commands.push(c);if(next.reject){next={};return {receipt:{status:'rejected',commandId:c.commandId,revision:view.revision,code:'STALE_REVISION'}};}view={revision:view.revision+1,state:{legalActions:[near,heal],pendingChoice:null,canUndo:true,...next}};next={};return {receipt:{status:'committed',commandId:c.commandId,revision:view.revision}};}}});
+  const at=()=>[s.snapshot().selectedAction,s.snapshot().chain?.steps??null];
+  await s.refresh();await s.chooseAction('MOVE');assert.deepEqual(at(),['MOVE',0]);
+  await s.chooseTarget('near');assert.deepEqual(at(),['MOVE',1]);await s.chooseTarget('near');assert.deepEqual(at(),['MOVE',2]);
+  await s.undo();assert.deepEqual(at(),['MOVE',1]);await s.undo();assert.deepEqual(at(),['MOVE',0]);
+  // A question on the way is answered as usual, then the chain goes on; undo takes the answer back first.
+  next={legalActions:[],pendingChoice:question};await s.chooseTarget('near');assert.deepEqual(at(),[null,1]);
+  await s.chooseChoice('keep');assert.deepEqual(at(),['MOVE',1]);
+  next={legalActions:[],pendingChoice:question};await s.undo();assert.deepEqual(at(),[null,1]);await s.undo();assert.deepEqual(at(),['MOVE',0]);
+  // Out of action points the chain rests, and an undo brings it back.
+  await s.chooseTarget('near');next={legalActions:[heal]};await s.chooseTarget('near');assert.deepEqual(at(),[null,2]);await s.undo();assert.deepEqual(at(),['MOVE',1]);
+  next={reject:true};assert.equal(await s.chooseTarget('near'),false);assert.deepEqual(at(),['MOVE',1]);
+  // Ended by the player: earlier steps can still be taken back one by one, without starting to move again.
+  s.cancelSelection();assert.deepEqual(at(),[null,null]);await s.undo();assert.deepEqual(at(),[null,null]);
+  // Any other action ends it too, and choosing Move again starts a new one.
+  await s.chooseAction('MOVE');await s.chooseTarget('near');await s.chooseAction('HEAL');assert.deepEqual(at(),[null,null]);await s.chooseAction('MOVE');assert.deepEqual(at(),['MOVE',0]);
+  assert.deepEqual([...new Set(commands.map(c=>c.kind))].sort(),['ANSWER_CHOICE','HEAL','MOVE','UNDO']);assert.ok(commands.filter(c=>c.kind==='MOVE').every(c=>JSON.stringify(c.payload)==='{"targetId":"near"}'));s.dispose();
+});

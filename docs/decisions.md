@@ -530,3 +530,7 @@ Trạng thái: chờ user xem bản chạy.
 ## 27/12/2026 — Xóa ván và phòng gần đây
 
 **USER_REQUEST / IMPLEMENTED_CANDIDATE.** Danh sách giữ 20 mục mới nhất, không tự hết hạn. Nút "Xóa" có hỏi lại: ván Solo và phòng mình làm chủ thì xóa hẳn dữ liệu, đóng phòng với mọi người; phòng mình là khách thì chỉ bỏ khỏi danh sách và mất chỗ ngồi. Phòng đã có người khác làm chủ thì ván của họ vẫn chạy. Mất mạng thì phòng mình làm chủ chưa xóa được, dòng đó còn nguyên.
+
+## 27/12/2026 — Chuỗi di chuyển
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE.** Chọn Di chuyển một lần rồi đi từng ô, mỗi ô vẫn là một hành động riêng: 1 điểm hành động, xúc xắc, vật phẩm và một dòng lịch sử như trước. "Kết thúc chuỗi di chuyển", chọn hành động khác hoặc hết điểm hành động thì dừng. Quay lại được từng bước, cả sau khi kết thúc. Không đổi luật, engine hay giao thức; chuỗi chỉ nằm ở màn hình của người đang chơi. Bản đồ (vật phẩm) không nối thành chuỗi.

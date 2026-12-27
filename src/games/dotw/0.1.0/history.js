@@ -111,7 +111,7 @@ export function dotwHistory(events,state,{roster=[]}={}){
       case 'ACTOR_RETIRED':step(e,p.actorId,'đã vào Lõi',{rank:9,asset:'status-goal'});break;
       case 'DOTW_CORE_RESTORED':add(e,'Lõi đã được phục hồi',{side:'defenders',asset:'core-restored',at:['core']});break;
       case 'GAME_ENDED':add(e,p.outcome==='all-in-core'?'Chiến thắng: mọi phe đã vào Lõi':(solo?'Bạn đã thua. ':'Cả nhóm thua. ')+(dotwLossText(p.outcome,loss)??''),{side:p.outcome==='all-in-core'?'defenders':'machine',asset:p.outcome==='all-in-core'?'status-goal':'hud-toxic',tone:p.outcome==='all-in-core'?'good':'danger'});break;
-      case 'UNDONE':{const undone=entries.filter(x=>x.revision===p.revision),of=undone.find(x=>x.actor)?.actor??active,actor=p.actorId??of;for(const x of undone)x.tone='undone';const back=before.get(p.revision);if(back)({phase,active,effect,acted}=back);open=new Map();add(e,name(actor)+' quay lại bước '+(actor===of?'trước':'của '+name(of)),{actor});break;}
+      case 'UNDONE':{const undone=entries.filter(x=>x.revision===p.revision),of=undone.find(x=>x.actor)?.actor??active,actor=solo?of:p.actorId??of;for(const x of undone)x.tone='undone';const back=before.get(p.revision);if(back)({phase,active,effect,acted}=back);open=new Map();add(e,name(actor)+' quay lại bước '+(actor===of?'trước':'của '+name(of)),{actor});break;}
       default:{const text=dotwEventLabel(e);if(text&&text!==e.kind)add(e,text,{asset:dotwEventAsset(e)});}
     }
   }

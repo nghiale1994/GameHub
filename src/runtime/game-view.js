@@ -80,7 +80,7 @@ const errorNames={STALE_REVISION:'Trạng thái vừa thay đổi. Hãy chọn l
 /** A reusable game view, loaded only from a joined game runtime. describe()
  * supplies labels/visible board/hand/roster from the viewer's projection.
  * The UI never decides legal targets, effects, costs or outcomes. */
-export function mountGameView(root,context,{describe,setupActions,resourceLabel=id=>id,resourceAsset=()=>null,eventLabel=defaultEventLabel,assetResolver=null,eventAsset=()=>null,eventRoll=()=>null,rollFaces=[],eventNotice=()=>null,changedAsset=()=>null,historyView=null,sessionOptions={},setupRenderer=null,compactGuide=false,concepts=null}={}){
+export function mountGameView(root,context,{describe,setupActions,resourceLabel=id=>id,resourceAsset=()=>null,eventLabel=defaultEventLabel,assetResolver=null,eventAsset=()=>null,eventRoll=()=>null,rollFaces=[],eventNotice=()=>null,changedAsset=()=>null,historyView=null,chains={},sessionOptions={},setupRenderer=null,compactGuide=false,concepts=null}={}){
   if(typeof describe!=='function'||typeof resourceLabel!=='function'||typeof resourceAsset!=='function'||typeof eventLabel!=='function'||typeof eventAsset!=='function'||(assetResolver!==null&&typeof assetResolver.resolve!=='function')||!setupActions||!['select','clear','finalize'].every(k=>typeof setupActions[k]==='string'))throw new TypeError('Invalid game view adapter');
   const stylesheet=el('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('game-view.css',import.meta.url).href;document.head.append(stylesheet);
   root.classList.add('gh-game');if(compactGuide)root.classList.add('gh-inline-guidance');
@@ -766,14 +766,17 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
           }
           if((own||auth.canUndo===true)&&!snap.staged){if(auth.canUndo===true)guideBody.append(undoButton());else guideBody.append(el('span','Bước trước đã chốt, không quay lại được.','gh-undo-note'));}
         }else if(active&&!privateHand){
-          const onMap=array(active.targets).some(t=>mapIds.has(t.id));
-          guideBody.append(appendRuns(el('p'),[{text:active.label,conceptId:model.kindConcepts?.[active.kind]},{text:' — '+(onMap?'Chọn mục tiêu hợp lệ trên bàn cờ.':'Chọn mục tiêu.')}]));
+          const onMap=array(active.targets).some(t=>mapIds.has(t.id)),chain=snap.chain?.kind===active.kind&&snap.chain.steps?chains[active.kind]:null;
+          guideBody.append(appendRuns(el('p'),[{text:active.label,conceptId:model.kindConcepts?.[active.kind]},{text:' — '+(chain?chain.progress(snap.chain.steps):onMap?'Chọn mục tiêu hợp lệ trên bàn cờ.':'Chọn mục tiêu.')}]));
           const cost=costChange(active.costs,model.balances);if(cost)guideBody.append(el('span',cost,'gh-cost'));
           const risk=guideRisk(active,model);
           // The linked name already opens the full rule, so the forecast gets the room.
           if(active.description&&!(risk&&concepts?.get(model.kindConcepts?.[active.kind])))guideBody.append(el('span',active.description,'gh-action-description'));
           for(const t of array(active.targets).filter(t=>!mapIds.has(t.id))){const text=formatCosts(t.costs,resourceLabel),b=button(t.label+(text?' · '+text:''),'target-'+t.id,()=>session.chooseTarget(t.id),!can);costIcons(b,t.costs);guideBody.append(b);}
-          if(!snap.staged)guideBody.append(button('Bỏ chọn','cancel-action',()=>session.cancelSelection(),!can));
+          if(!snap.staged){
+            guideBody.append(button(chain?chain.end:'Bỏ chọn','cancel-action',()=>session.cancelSelection(),!can));
+            if(chain)guideBody.append(auth.canUndo===true?undoButton():el('span','Bước trước đã chốt, không quay lại được.','gh-undo-note'));
+          }
         }else if(actionMenu){
           const offers=shown.filter(a=>a.kind!==hand?.actionKind&&a.enabled&&(!pieceActions||a.kind==='END_ACTIONS'));
           if(!snap.staged&&model.offerPrompt&&!pieceActions)guideBody.append(appendRuns(el('p'),model.offerPrompt));
@@ -953,7 +956,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
       map.append(cell);
     }
   }
-  const session=createActionSession({reducePresentation:reduceProjectedBoard,...sessionOptions,context:{...context,read:async after=>{const next=await context.read(after);if(!disposed)receivePings(next?.pings);return next;}},onChange:render});
+  const session=createActionSession({reducePresentation:reduceProjectedBoard,chainKinds:Object.keys(chains),...sessionOptions,context:{...context,read:async after=>{const next=await context.read(after);if(!disposed)receivePings(next?.pings);return next;}},onChange:render});
   // Escape closes the menu or drops an unsent action; it never answers a pending choice.
   const onKey=e=>{if(e.key!=='Escape'||modal.open)return;if(menuLevel){setMenu(null);menuAnchor?.focus?.();}else{const s=session.snapshot();if(s.selectedAction||s.staged&&s.staged.type!=='choice')session.cancelSelection();}};
   const onPress=e=>{if(menuLevel&&!modal.open&&!pieceMenu.contains(e.target)&&!e.target.closest?.('.gh-opens-menu')){
