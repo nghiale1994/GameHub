@@ -5,6 +5,8 @@ import { randomSeatToken } from './seat-token.js';
 
 const KEY = 'gamehub:rooms', KEEP = 20;
 const REROUTE = new Set(['HOST_MOVED', 'HOST_CHANGED']);
+// The room cannot be opened from here any more, or another player runs it by now.
+const GONE = new Set(['ROOM_NOT_FOUND', 'SAVE_UNUSABLE', 'UNAUTHORIZED', 'HOST_MOVED']);
 /** The published site has no server: whoever opens a room runs it in a worker of this
  * browser, everyone else reaches that worker through the relay. Same methods as the HTTP
  * client, plus what a page needs to return to a room after it was closed.
@@ -19,7 +21,7 @@ export function createHostedRooms({ relay, storage = globalThis.localStorage, se
   function known() { try { const list = JSON.parse(storage.getItem(KEY)); if (Array.isArray(list)) return list; } catch { /* kept for this visit only */ } return memory; }
   const write = list => { memory = list.slice(0, KEEP); try { storage.setItem(KEY, JSON.stringify(memory)); } catch { /* only the way back is lost */ } };
   const remember = entry => write([entry, ...known().filter(x => x.roomId !== entry.roomId || x.seatToken !== entry.seatToken)]);
-  const forget = roomId => write(known().filter(x => x.roomId !== roomId || x.seatToken !== seatOf(roomId)));
+  const forget = (roomId, seatToken = seatOf(roomId)) => write(known().filter(x => x.roomId !== roomId || x.seatToken !== seatToken));
   const role = (roomId, seatToken, host) => write(known().map(x => x.roomId === roomId && x.seatToken === seatToken ? { ...x, host } : x));
   // This tab runs the room only with the host's own seat; a second tab here may join as a guest.
   const hosting = roomId => known().some(x => x.host && x.roomId === roomId && x.seatToken === seatOf(roomId));
@@ -122,6 +124,15 @@ export function createHostedRooms({ relay, storage = globalThis.localStorage, se
       return result;
     },
     ...Object.fromEntries(['resume', 'leave', 'start', 'restart', 'game', 'command', 'ping', 'transfer'].map(a => [a, (data, signal) => route(a, data, signal)])),
+    /** Takes a line out of the saved list. Where this browser runs the room, the game is deleted and the
+     * room closes for everyone; a guest only gives up the way back to the seat. */
+    async remove({ roomId, seatToken, host }) {
+      if (host) try {
+        await local().leave({ roomId, seatToken });
+        write(known().filter(x => x.roomId !== roomId));
+      } catch (error) { if (!GONE.has(error.code)) throw error; }
+      forget(roomId, seatToken);
+    },
     takeover, forget, seats: roomId => known().filter(x => x.roomId === roomId), saved: gameId => known().filter(x => x.gameId === gameId),
     watch(roomId, notify, signal) {
       const w = { roomId, notify }; watchers.add(w);

@@ -215,3 +215,35 @@ test('a room can change hands before the game starts, and the local server offer
   time = 11000; assert.deepEqual(service.takeover(B).players.map(p => [p.host, p.status]), [[false, 'offline'], [true, 'online']]);
   service.resume(A); service.transfer({ ...B, seatId: a.receipt.sessionId }); assert.equal(service.resume(A).players[0].host, true);
 });
+
+test('a line can be taken out of the saved list: the host closes the room for good, a guest only gives up the seat', async t => {
+  const relay = await startLocalRelay(); t.after(() => relay.close());
+  const { host, guest, roomId, H, G } = await table(t, relay); await host.rooms.start(H);
+  const entry = side => side.rooms.saved('dotw').find(x => x.roomId === roomId);
+  // A guest: the room goes on without a word to anyone.
+  await guest.rooms.remove(entry(guest)); assert.deepEqual(guest.rooms.saved('dotw'), []);
+  assert.equal((await host.rooms.resume(H)).players.length, 2);
+  // The host, days later: a new page that has not opened the room.
+  const states = []; guest.rooms.watch(roomId, s => states.push(s), new AbortController().signal);
+  host.quit(); const later = tab(t, relay, { storage: host.storage, store: host.store });
+  await later.rooms.remove(entry(later));
+  assert.deepEqual(later.rooms.saved('dotw'), []); assert.equal(host.store.data.size, 0);
+  await until(() => states.at(-1) === 'closed', 'guest told that the room is closed');
+  await assert.rejects(guest.rooms.resume(G), { code: 'ROOM_NOT_FOUND' });
+});
+
+test('removing a solo game needs no connection; a room someone else runs by now only leaves the list', async t => {
+  const relay = await startLocalRelay(); t.after(() => relay.close());
+  const alone = tab(t, { url: 'ws://127.0.0.1:9' }), one = await alone.rooms.create({ ...input, modeId: 'solo', capacity: 1, displayName: 'Bạn' }), other = await alone.rooms.create({ ...input, modeId: 'solo', capacity: 1, displayName: 'Bạn' });
+  await alone.rooms.remove(alone.rooms.saved('dotw').find(x => x.roomId === one.receipt.roomId));
+  assert.deepEqual(alone.rooms.saved('dotw').map(x => x.roomId), [other.receipt.roomId]); assert.deepEqual([...alone.store.data.keys()], [other.receipt.roomId]);
+  const { host, guest, roomId, H, G } = await table(t, relay); await host.rooms.start(H); host.quit();
+  await new Promise(r => setTimeout(r, 5200)); assert.deepEqual(await guest.rooms.takeover(G), { status: 'host' });
+  const later = tab(t, relay, { storage: host.storage, store: host.store });
+  await later.rooms.remove(later.rooms.saved('dotw')[0]); assert.deepEqual(later.rooms.saved('dotw'), []);
+  assert.equal((await guest.rooms.resume(G)).players.length, 2, 'the others play on');
+  // Out of reach: nothing is lost and the line stays, so it can be tried again.
+  guest.quit(); relay.close(); const offline = tab(t, relay, { storage: guest.storage, store: guest.store });
+  await assert.rejects(offline.rooms.remove(offline.rooms.saved('dotw')[0]), { code: 'RELAY_OFFLINE' });
+  assert.equal(offline.rooms.saved('dotw').length, 1); assert.ok(offline.store.data.has(roomId));
+});

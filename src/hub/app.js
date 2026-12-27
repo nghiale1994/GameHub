@@ -233,14 +233,22 @@ function savedRooms(game) {
   // Where this browser runs the room, only that seat can open it for everyone.
   const list = all.filter(room => room.host || !all.some(other => other.host && other.roomId === room.roomId));
   if (!list.length) return null;
-  const panel = element('section', '', 'mode-panel saved-rooms'), items = element('ul');
+  const panel = element('section', '', 'mode-panel saved-rooms'), items = element('ul'), message = feedback();
   for (const room of list) {
     const row = element('li'), open = button(room.solo ? 'Tiếp tục ván' : 'Mở lại'), label = (room.solo ? 'Ván Solo' : room.name + (room.host ? ' (Chủ phòng)' : '')) + ' · ' + new Date(room.at).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
     open.className = 'button secondary'; open.setAttribute('aria-label', (room.solo ? 'Tiếp tục ' : 'Mở lại phòng: ') + label);
     open.addEventListener('click', () => { saveSeat(room.roomId, room.seatToken); location.hash = '/room/' + room.roomId + '.' + room.inviteSecret; });
-    row.append(element('span', label), open); items.append(row);
+    const remove = button('Xóa'); remove.className = 'button secondary'; remove.setAttribute('aria-label', 'Xóa ' + (room.solo ? '' : 'phòng: ') + label);
+    remove.addEventListener('click', async () => {
+      if (!window.confirm(room.solo ? 'Xóa ván này? Ván sẽ mất hẳn, không chơi tiếp được.' : room.host ? 'Xóa phòng này? Phòng sẽ đóng với mọi người và ván sẽ mất hẳn.' : 'Xóa phòng này khỏi danh sách? Bạn sẽ không vào lại được chỗ của mình trong ván này.')) return;
+      message.textContent = ''; open.disabled = remove.disabled = true; remove.textContent = 'Đang xóa...';
+      try { await rooms.remove(room); if (getSeat(room.roomId) === room.seatToken) clearTabSeat(room.roomId); } catch (error) { message.textContent = errorText(error); open.disabled = remove.disabled = false; remove.textContent = 'Xóa'; return; }
+      row.remove(); if (!items.children.length) panel.remove();
+    });
+    const actions = element('div', '', 'saved-actions'); actions.append(open, remove);
+    row.append(element('span', label), actions); items.append(row);
   }
-  panel.append(element('h2', list.some(room => room.solo) ? 'Ván và phòng gần đây' : 'Phòng gần đây'), items);
+  panel.append(element('h2', list.some(room => room.solo) ? 'Ván và phòng gần đây' : 'Phòng gần đây'), items, message);
   return panel;
 }
 

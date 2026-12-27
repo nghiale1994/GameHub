@@ -526,3 +526,7 @@ Trạng thái: chờ user xem bản chạy.
 - Ảnh có mã nội dung trong địa chỉ và được `sw.js` giữ lại; mã và dữ liệu không giữ, tránh trộn hai bản.
 - Hình lá bài trong hộp dài chỉ tải khi cuộn tới. Trang game chỉ tải hình lớn đang xem.
 - Ảnh giới thiệu là ảnh chụp từ ván thật, không vẽ mới: DOTW 6 hình, Mạch Nước 4 hình.
+
+## 27/12/2026 — Xóa ván và phòng gần đây
+
+**USER_REQUEST / IMPLEMENTED_CANDIDATE.** Danh sách giữ 20 mục mới nhất, không tự hết hạn. Nút "Xóa" có hỏi lại: ván Solo và phòng mình làm chủ thì xóa hẳn dữ liệu, đóng phòng với mọi người; phòng mình là khách thì chỉ bỏ khỏi danh sách và mất chỗ ngồi. Phòng đã có người khác làm chủ thì ván của họ vẫn chạy. Mất mạng thì phòng mình làm chủ chưa xóa được, dòng đó còn nguyên.
