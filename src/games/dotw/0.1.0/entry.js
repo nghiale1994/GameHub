@@ -1,5 +1,6 @@
 import {mountDotwView,dotwLossText} from './view-bindings.js';
 import {dotwHistory} from './history.js';
+import {machineKindNotes,machinePanel,screenGuide} from './screen-guide.js';
 import {soloFlow,soloHand,soloPlacement,soloWelcome,soloWords} from './solo-view.js';
 const portrait={burren:'portrait-boar',skarwen:'portrait-squirrel',guszper:'portrait-bear',urzai:'portrait-lizard',neztor:'portrait-fox',thexulia:'portrait-owl',zyrinn:'portrait-egret',aylitza:'portrait-turtle'};
 const colors={order:'orange',sect:'purple',council:'gold',coven:'blue'};
@@ -37,7 +38,9 @@ export function coreSlotLayout(gate,tiles){
   return dx===-1&&dy===0?'counter-right':dx===0&&dy===1?'bottom-left':undefined;
 }
 // Authored text with explicit rule links: "[shown words|CONCEPT_ID]".
-const rich=text=>text.split(/(\[[^\]|]+\|[A-Z_]+\])/).filter(Boolean).map(part=>{const m=/^\[([^\]|]+)\|([A-Z_]+)\]$/.exec(part);return m?{text:m[1],conceptId:m[2]}:{text:part};});
+const rich=text=>text.split(/(\[[^\]|]+\|[A-Z_]+\])/).filter(Boolean).map(part=>{const m=/^\[([^\]|]+)\|([A-Z_]+)\]$/.exec(part);return m?{text:m[1],conceptId:m[2]}:losses(part);}).flat();
+// Losing the game is the one word that must not be missed: "cả nhóm thua", "bạn sẽ thua".
+const losses=text=>text.split(/(?<=(?:[Bb]ạn|[Cc]ả nhóm)(?: sẽ)? )(thua)(?!\p{L})/u).filter(Boolean).map(x=>x==='thua'?{text:x,tone:'loss'}:{text:x});
 const richAll=map=>Object.fromEntries(Object.entries(map).map(([id,text])=>[id,rich(text)]));
 // Welcome lines. "{asset}" puts an approved icon in the sentence, before the words it stands for.
 const iconText=text=>text.split(/(\{[a-z0-9-]+\})/).filter(Boolean).flatMap(part=>/^\{/.test(part)?[{assetId:part.slice(1,-1)}]:rich(part));
@@ -50,10 +53,7 @@ function welcome(players,camp){
       iconText('Dùng ủng hộ để [xây|XAY_TRAI] '+campIcon+'trại ở [địa hình phe|DIA_HINH]. Ván '+players+' người: mỗi phe cần đủ '+target+' trại, tính cả trại khởi đầu.'),
       iconText('Đủ trại thì đến ô trước {core-gate}cổng và [xâm nhập Lõi|XAM_NHAP_LOI].')],
     note:iconText('Lưu ý: sau mỗi lượt, phe người máy phản công bằng một {pile-deck}[lá bài Máy|BUOC_RUT_BAI_MAY]: thêm {mech}cơ giáp, rải {pollution}ô nhiễm, dựng {wall}tường và {factory}nhà máy.'),
-    tip:{title:'Chỉ vị trí trên bàn cờ (ping)',lines:[
-      'Tìm Thủ lĩnh: bấm hình Thủ lĩnh trên thẻ phe. Vòng sáng hiện quanh Thủ lĩnh đó, chỉ bạn thấy.',
-      'Chỉ một ô cho cả nhóm: bấm đúp (máy tính) hoặc chạm hai lần liền (điện thoại) vào ô. Mọi người đều thấy vòng sáng màu phe của bạn.',
-      'Khi bạn đang chọn ô cho một hành động, bấm vào ô hợp lệ là chọn ô đó.']}};
+    goals:[losing]};
 }
 // How a game goes, round by round. The pictures show one example: these four real cards.
 export const flowExample=[['order','defender-p01-home','habitat-forest-maple-r6',4,'Đồng đội','reveal'],['sect','defender-p17-other','habitat-wetland',3,'Nổ mìn','reveal'],['council','defender-p23-home','habitat-plains-rice-r6',2,'Tuyến tiếp tế','ongoing'],['coven','defender-p32-home','habitat-wetland',3,'Né tránh','ongoing']];
@@ -72,8 +72,9 @@ function gameFlow(critterMoon){
       {text:rich('Trong lượt của mình, bạn dùng [điểm hành động|HANH_DONG_AP] để [di chuyển|DI_CHUYEN], [xây trại|XAY_TRAI], [tiêu diệt cơ giáp|TIEU_DIET_CO_GIAP] và làm các hành động khác. Bạn cũng có thể [dùng vật phẩm|DUNG_VAT_PHAM] mà không tốn điểm.')},
       {text:rich('Khi bạn kết thúc lượt, phe người máy phản công bằng một [lá bài Máy|BUOC_RUT_BAI_MAY]. Sau đó tới lượt phe kế tiếp.'),
         scene:{label:'Bốn phe lần lượt hành động, sau mỗi lượt là một lá bài Máy',chain:true,end:'Vòng mới',cells:flowExample.map((x,i)=>cell(x,()=>({...(i?{}:{markerAssetId:'first-player'}),steps:[{assetId:'hud-ap',label:'Hành động'},{assetId:'pile-deck',label:'Lá bài Máy'}],tag:'Lượt '+(i+1)})))}},
+      {text:rich('Lá bài Máy có 4 loại. Lá khó làm thêm một bước, có số đỏ trên lá.'),kinds:machineKindNotes(rich)},
       {text:rich('Khi mọi phe đã xong lượt, vòng mới bắt đầu và cả nhóm chọn [Thủ vệ|THU_VE_DANG_HOAT_DONG] mới.')}]}],
-    end:rich('Các vòng nối tiếp cho tới khi mọi phe đã [xâm nhập Lõi|XAM_NHAP_LOI] và cả nhóm thắng, hoặc cả nhóm thua vì [vượt giới hạn cho phép|THIEU_KHO], 2 Thủ vệ cùng địa hình [ngã xuống|THU_VE_NGA_XUONG], [thảm họa độc tố|THAM_HOA_DOC_TO] hay động cơ không thể [đổi tuyến|DOI_TUYEN].')};
+    end:rich('Các vòng nối tiếp cho tới khi cả nhóm thắng hoặc thua. Tab Cách chơi nói rõ khi nào thắng và khi nào thua.')};
 }
 // Short notes for the four corner counters, worded from the rules in force.
 const hudNotes=richAll({mech:'Cơ giáp trên bàn cờ, tính cả ở Lõi. Một lá [triển khai cơ giáp|TRIEN_KHAI_CO_GIAP] thêm 2, lá khó thêm 1 nữa. Từ 19/20, bộ đếm có nền đỏ.',wall:'Mỗi khi động cơ [tiến một nhịp|TIEN_NHIP], Máy dựng thêm 2 đoạn tường. Một lá Xây dựng tiến 2 nhịp, thêm 4. Từ 31/34, bộ đếm có nền đỏ.',pollution:'Ô nhiễm trên bàn cờ và trên [thang độc tố|THANG_DOC_TO]. Một lá [phát tán ô nhiễm|PHAT_TAN_O_NHIEM] thêm 6 dấu, lá khó thêm 3 nữa. Từ 25/30, bộ đếm có nền đỏ.',factory:'Nhà máy đang ở trên bàn cờ. Máy [xây nhà máy|XAY_NHA_MAY] ở mỗi ô bị vây kín. Khi đủ 3/3, bộ đếm có nền đỏ.','machine-direction':'Ở ngã ba, động cơ rẽ theo hướng này nếu đường còn trống. Lá Khởi động lại đảo hướng.',toxic:'Khi đủ 6, [thảm họa độc tố|THAM_HOA_DOC_TO] xảy ra: thang về 0 và 6 ô nhiễm [phát tán|PHAT_TAN_O_NHIEM] từ lò nung. Nếu không đặt được ô nhiễm nào, cả nhóm thua.',rewild:'Mỗi lần [phục hồi nhà máy|PHUC_HOI_NHA_MAY], rút 1 dấu từ túi 12 dấu và đặt lên ô đó. Phe thực hiện nhận [ủng hộ|UNG_HO] và một phần thưởng.'});
@@ -131,7 +132,7 @@ function choiceInfo(choice,{stage,asked,critter,me,roster}){
   if(ids.length&&ids.every(id=>items.includes(id)))return {title:prompt||'Chọn vật phẩm',openLabel:'Chọn vật phẩm',purpose:asked?null:rich('Bạn vừa xây trại và kỹ năng của Thủ vệ đang hoạt động cho bạn [nhận một vật phẩm|NHAN_VAT_PHAM].'),options};
   return {title:prompt||'Chọn một phương án',openLabel:/^Chọn /.test(prompt)&&prompt.length<=28?prompt:'Mở lựa chọn',options};
 }
-// All 56 rules by subject, and the ways a game ends.
+// All 56 rules by subject.
 export const ruleGroups=[
   {title:'Vòng chơi và lượt',ids:['THU_TU_LUOT','NGUOI_CHOI_DAU_TIEN','HANH_DONG_AP','THU_VE_DANG_HOAT_DONG','KY_NANG_KHI_LAT','KY_NANG_DUY_TRI','RUT_THU_VE','XAO_LAI_BAI','CUOI_DA_DUNG']},
   {title:'Hành động của Thủ vệ',ids:['DI_CHUYEN','XAY_TRAI','HOI_PHUC_SINH_LUC','TAP_HOP','DON_O_NHIEM','TIEU_DIET_CO_GIAP','DUC_LO_TUONG','LAY_VAT_PHAM_TAI_TRAI','PHUC_HOI_NHA_MAY','XAM_NHAP_LOI','DICH_CHUYEN_THU_LINH','CHUYEN_TRAI','KEO_CO_GIAP']},
@@ -141,9 +142,7 @@ export const ruleGroups=[
   {title:'Phe người máy',ids:['BUOC_RUT_BAI_MAY','CONG_KHAI_BAI_MAY','RUT_THEM_BAI_MAY','HUONG_MAY','TIEN_NHIP','DOI_TUYEN','TRANH_CHAP_DONG_CO','TRIEN_KHAI_CO_GIAP','TRUY_DUOI','PHAT_TAN_O_NHIEM','THANG_DOC_TO','THAM_HOA_DOC_TO','XAY_NHA_MAY','DUA_BAI_DA_DUNG','THIEU_KHO']}];
 // Listed only in a room that plays with Critter Moon.
 export const critterMoonRules={title:'Critter Moon',ids:['LINH_TRUNG']};
-const ruleGoals=[
-  {title:'Cả nhóm thắng khi',tone:'good',lines:[rich('Mọi phe đã xây đủ [trại|TRAI_VA_TRAI_KHOI_DAU] và [xâm nhập Lõi|XAM_NHAP_LOI].')]},
-  {title:'Cả nhóm thua ngay khi',tone:'danger',lines:[rich('Cơ giáp, tường, ô nhiễm hoặc nhà máy [vượt giới hạn cho phép|THIEU_KHO].'),rich('Hai Thủ vệ cùng địa hình đã [ngã xuống|THU_VE_NGA_XUONG].'),rich('[Thảm họa độc tố|THAM_HOA_DOC_TO] không đặt được ô nhiễm nào lên bàn.'),rich('Động cơ không còn đường để [đổi tuyến|DOI_TUYEN].')]}];
+const losing={title:rich('Cả nhóm thua ngay khi'),tone:'danger',lines:[rich('Cơ giáp, tường, ô nhiễm hoặc nhà máy [vượt giới hạn cho phép|THIEU_KHO].'),rich('Hai Thủ vệ cùng địa hình đã [ngã xuống|THU_VE_NGA_XUONG].'),rich('[Thảm họa độc tố|THAM_HOA_DOC_TO] không đặt được ô nhiễm nào lên bàn.'),rich('Động cơ không còn đường để [đổi tuyến|DOI_TUYEN].')]};
 function choiceRule(choice,stage){
   const ids=arr(choice.options).map(o=>o.id);
   if(stage==='auto')return [choice.ordered?'XAY_NHA_MAY':'DUA_BAI_DA_DUNG'];
@@ -254,7 +253,16 @@ export function describeDotw(state,viewer){
   const roomDeck=arr(extra.machineDeck).map(id=>machineMeta.get(id)).filter(Boolean),machineOut=new Set(['shared-machine-active','shared-machine-child','shared-machine-discard'].flatMap(id=>zone(id).map(c=>c.definitionId)));
   const deckLeft=[false,true].flatMap(hard=>roomDeck.filter(c=>(c.hard===true)===hard&&!machineOut.has(c.id)).map(c=>({...c,...cardArt(c.id,'engine-profile'),section:hard?'Lá khó: thêm bước số đỏ':'Lá thường'})));
   const hardInRoom=roomDeck.filter(c=>c.hard).length,deckNote='Bộ bài Máy của phòng này có '+roomDeck.length+' lá: '+(roomDeck.length-hardInRoom)+' lá thường và '+hardInRoom+' lá khó, theo tùy chọn lúc tạo phòng. Trên đây là các lá còn trong bộ bài, không theo thứ tự rút.';
-  const machineLibrary=board?{label:'Phe người máy',tabs:[{pileAssetId:'pile-deck',label:'Bài Máy · '+count('shared-machine-deck'),cards:deckLeft,note:deckNote},{pileAssetId:'pile-used',label:'Máy đã dùng',cards:zone('shared-machine-discard').map(c=>displayMachine(c,'engine-profile'))},{pileAssetId:'pile-deck',label:'Bài Nhà máy · '+count('shared-factory-deck'),cards:(extra.machineCatalog?.factories??[]).filter(c=>!zone('shared-factory-discard').some(d=>d.definitionId===c.id)).map(c=>({...c,...cardArt(c.id,'factory')})),note:'Không thể hiện thứ tự rút.'},{pileAssetId:'pile-used',label:'Nhà máy đã dùng',cards:zone('shared-factory-discard').map(c=>displayMachine(c,'factory'))}]}:null;
+  // Every tab counts exactly the cards it lists. A card being resolved has left its deck and is
+  // not used yet, so the note names it instead of leaving the numbers one short.
+  const factories=arr(extra.machineCatalog?.factories),factoryOut=new Set(['shared-factory-active','shared-factory-discard'].flatMap(id=>zone(id).map(c=>c.definitionId)));
+  const pile=(label,pileAssetId,cards,note,...open)=>{const now=open.flatMap(id=>zone(id)).map(c=>machineMeta.get(c.definitionId)?.label).filter(Boolean);return {label:label+' · '+cards.length,pileAssetId,cards,note:[note,now.length?'Đang xử lý, chưa tính vào tab nào: '+now.join(', ')+'.':''].filter(Boolean).join(' ')||undefined};};
+  const machineLibrary=board?{label:'Phe người máy',tabs:[
+    pile('Bài Máy','pile-deck',deckLeft,deckNote,'shared-machine-active','shared-machine-child'),
+    pile('Máy đã dùng','pile-used',zone('shared-machine-discard').map(c=>displayMachine(c,'engine-profile'))),
+    pile('Bài Nhà máy','pile-deck',factories.filter(c=>!factoryOut.has(c.id)).map(c=>({...c,...cardArt(c.id,'factory')})),'Bộ bài Nhà máy có '+factories.length+' lá. Trên đây là các lá còn trong bộ bài, không theo thứ tự rút.','shared-factory-active'),
+    pile('Nhà máy đã dùng','pile-used',zone('shared-factory-discard').map(c=>displayMachine(c,'factory')))]}:null;
+  const machineSide=machineLibrary?machinePanel({left:deckLeft,total:roomDeck.length,factoriesLeft:machineLibrary.tabs[2].cards.length,counters:hudCounters.filter(x=>x.id!=='toxic').map(limited),board,ended:!!state.terminal}):null;
   const phase=w.phase,stage=phase?.phaseId;
   const me=roster.find(r=>r.id===viewer),leader=board?.pieces.find(p=>p.definitionId==='organizer'&&p.ownerId===viewer);let actionMenu=null;
   if(me&&leader&&stage==='act'&&phase.active===viewer&&!me.finished&&!state.terminal){
@@ -271,12 +279,12 @@ export function describeDotw(state,viewer){
     rows:roster.map(r=>({id:r.id,name:r.name,assetId:r.assetId,detail:assignments.get(r.id)?.label??'',reached:r.finished,status:r.finished?'Đã vào Lõi':'Chưa vào Lõi',metrics:r.metrics.filter(m=>['camp','support','hp'].includes(m.id)).map(({alert,alertLabel,...m})=>m)}))}:null;
   const reveal=revealStep(state,viewer,{rows,roster,stage}),critterMoon=(catalog.leaders??[]).some(l=>l.edition)||rows.some(r=>Number.isSafeInteger(extra.publicResources?.[r.id]?.critter));
   const choiceConcepts=!choosing?[]:critter?['LINH_TRUNG']:asked?[abilityConcepts[asked.abilityId]??'KY_NANG_KHI_LAT']:choiceRule(state.pendingChoice,stage);
-  const help=rows.length?{...welcome(rows.length,me?.factionColor?'camp-'+me.factionColor:null),game:gameFlow(critterMoon),rules:{goals:ruleGoals,groups:critterMoon?[...ruleGroups,critterMoonRules]:ruleGroups}}:null;
-  const view={help,ending,choiceInfo:choiceNeeds,firstPlayerNote:[rich('Người này đi trước trong [pha hành động|NGUOI_CHOI_DAU_TIEN]. Mọi người cần chọn cùng một người; có thể đổi phiếu tới khi cả nhóm thống nhất.')],handNote:rich('Thủ vệ bạn chọn quyết định [điểm hành động|HANH_DONG_AP] và kỹ năng của phe bạn trong vòng này. Mọi phe lật cùng lúc; không thể đổi lá sau khi chốt.'),turnSide:!board||state.terminal?null:stage==='auto'||resolve.length?'machine':['collect','reveal','act'].includes(stage)?'defenders':null,waiting:reveal.waiting??waitingNote(state,viewer,{rows,roster,stage,resolvingCards}),decision:reveal.decision??null,offerPrompt:reveal.prompt??null,offerLabels:me?.factionId?{USE_CRITTER:'Dùng '+critterName(me.factionId),SKIP_REVEAL_ACTIONS:'Bỏ qua'}:{},instantOffers:['SKIP_REVEAL_ACTIONS'],undoLabel:undoText(state,viewer,{rows,roster}),choiceNote:asked?asked.abilityDescription:null,choiceConcepts,kindConcepts,balances:extra.publicResources??{},publicSelection:selection,board,actionMenu,roster,hand,hudCounters,perimeterHud,phase:({collect:'Chọn Thủ vệ',reveal:'Lật Thủ vệ',act:'Pha hành động',auto:'Bước rút bài Máy'})[stage]??'Thiết lập',round:phase?.round?'Vòng '+phase.round:'',status:stage==='act'?(factions.get(assignments.get(phase?.active)?.factionId)?.label??''):'',resolvingCards,nextMachineCard,machineLibrary,instructions:stage==='auto'?'Máy đang xử lý hiệu ứng trên bàn cờ.':stage==='act'?'Chọn hành động hoặc vật phẩm; kết thúc hành động để rút bài Máy.':'',result:phase?.outcome==='all-in-core'?'Chiến thắng! Tất cả các phe đã xâm nhập Lõi.':phase?.outcome?'Thất bại. '+(dotwLossText(phase.outcome,extra.machineLoss)??phase.outcome):undefined};
+  const help=rows.length?{...welcome(rows.length,me?.factionColor?'camp-'+me.factionColor:null),game:gameFlow(critterMoon),screen:screenGuide(rich,{critterMoon}),rules:{groups:critterMoon?[...ruleGroups,critterMoonRules]:ruleGroups}}:null;
+  const view={help,ending,choiceInfo:choiceNeeds,firstPlayerNote:[rich('Người này đi trước trong [pha hành động|NGUOI_CHOI_DAU_TIEN]. Mọi người cần chọn cùng một người; có thể đổi phiếu tới khi cả nhóm thống nhất.')],handNote:rich('Thủ vệ bạn chọn quyết định [điểm hành động|HANH_DONG_AP] và kỹ năng của phe bạn trong vòng này. Mọi phe lật cùng lúc; không thể đổi lá sau khi chốt.'),turnSide:!board||state.terminal?null:stage==='auto'||resolve.length?'machine':['collect','reveal','act'].includes(stage)?'defenders':null,waiting:reveal.waiting??waitingNote(state,viewer,{rows,roster,stage,resolvingCards}),decision:reveal.decision??null,offerPrompt:reveal.prompt??null,offerLabels:me?.factionId?{USE_CRITTER:'Dùng '+critterName(me.factionId),SKIP_REVEAL_ACTIONS:'Bỏ qua'}:{},instantOffers:['SKIP_REVEAL_ACTIONS'],undoLabel:undoText(state,viewer,{rows,roster}),choiceNote:asked?asked.abilityDescription:null,choiceConcepts,kindConcepts,balances:extra.publicResources??{},publicSelection:selection,board,actionMenu,roster,hand,hudCounters,perimeterHud,phase:({collect:'Chọn Thủ vệ',reveal:'Lật Thủ vệ',act:'Pha hành động',auto:'Bước rút bài Máy'})[stage]??'Thiết lập',round:phase?.round?'Vòng '+phase.round:'',status:stage==='act'?(factions.get(assignments.get(phase?.active)?.factionId)?.label??''):'',resolvingCards,nextMachineCard,machineLibrary,machineSide,instructions:stage==='auto'?'Máy đang xử lý hiệu ứng trên bàn cờ.':stage==='act'?'Chọn hành động hoặc vật phẩm; kết thúc hành động để rút bài Máy.':'',result:phase?.outcome==='all-in-core'?'Chiến thắng! Tất cả các phe đã xâm nhập Lõi.':phase?.outcome?'Thất bại. '+(dotwLossText(phase.outcome,extra.machineLoss)??phase.outcome):undefined};
   if(!solo)return view;
   // Same view, worded for one person: turns instead of rounds, factions instead of players.
   return {...view,...Object.fromEntries(['choiceInfo','perimeterHud','decision','machineLibrary'].map(k=>[k,soloWords(view[k])])),undoLabel:null,
-    help:help?{...soloWelcome(help,iconText),game:soloFlow(rich,flowExample,critterMoon),rules:{goals:soloWords(ruleGoals),groups:help.rules.groups.map(g=>({...g,title:g.title.replace('Vòng chơi và lượt','Lượt chơi'),ids:g.ids.filter(id=>!['THU_TU_LUOT','NGUOI_CHOI_DAU_TIEN'].includes(id))}))}}:null,
+    help:help?{...soloWelcome(help,iconText),game:soloFlow(rich,flowExample,critterMoon),screen:screenGuide(rich,{critterMoon,solo:true}),rules:{groups:help.rules.groups.map(g=>({...g,title:g.title.replace('Vòng chơi và lượt','Lượt chơi'),ids:g.ids.filter(id=>!['THU_TU_LUOT','NGUOI_CHOI_DAU_TIEN'].includes(id))}))}}:null,
     ending:ending?{...ending,title:ending.won?ending.title:'Bạn đã thua',reason:ending.won?'Cả hai phe đã xâm nhập Lõi.':soloWords(ending.reason),summary:'Ván kết thúc ở lượt '+phase.round+'.',restartNote:'Ván mới giữ nguyên phiên bản chơi và số lá Máy khó; bạn chọn lại hai phe.'}:null,
     ...(choiceNeeds&&stage==='auto'&&!state.pendingChoice.ordered?{choiceInfo:{...soloWords(choiceNeeds),title:soloWords(choiceNeeds.title)+' · '+me?.name}}:{}),
     roster:roster.map(r=>({...r,metrics:soloWords(r.metrics),items:soloWords(r.items),info:soloWords(r.info)})),

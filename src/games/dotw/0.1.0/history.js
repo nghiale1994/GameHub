@@ -16,9 +16,9 @@ export function dotwHistory(events,state,{roster=[]}={}){
   const faction=id=>arr(w.publicSelection?.participants).find(p=>p.actorId===id)?.group,campAsset=id=>people.get(id)?.metrics?.find(m=>String(m.id)==='camp')?.assetId??camps[faction(id)]??null;
   const entries=[],rounds=[];let loss=null,round=0,phase='setup',active=null,effect=null,open=new Map(),number=0,acted=false;
   const solo=!!state?.solo,group=()=>!round?'Thiết lập ván':solo?'Lượt '+round+' · '+(phase==='act'?name(active):phase==='auto'?'Phe người máy phản công':'Chọn Thủ vệ'):'Vòng '+round+' · '+(phase==='act'?'Lượt của '+name(active):phase==='auto'?'Phe người máy phản công':'Chọn và lật Thủ vệ');
-  function add(e,text,{asset=null,actor=null,side=null,details=[],at=[],tone=null,rank=0,key=null}={}){
+  function add(e,text,{asset=null,actor=null,side=null,details=[],at=[],tone=null,rank=0,key=null,drawn=null}={}){
     const machine=(side??(phase==='auto'?'machine':'defenders'))==='machine';
-    const entry={id:String(++number),revision:e.revision,round,group:group(),side:phase==='setup'?'setup':machine?'machine':'defenders',actorAssetId:actor?people.get(actor)?.assetId??null:null,assetId:asset,text,details:[...details],tiles:[...new Set(at.filter(t=>tiles.has(t)))],tone,actor,filters:[...(machine?['machine']:[]),...(actor?['player-'+actor]:[])],rank,key,count:1};
+    const entry={id:String(++number),revision:e.revision,round,group:group(),side:phase==='setup'?'setup':machine?'machine':'defenders',actorAssetId:actor?people.get(actor)?.assetId??null:null,assetId:asset,text,details:[...details],tiles:[...new Set(at.filter(t=>tiles.has(t)))],tone,actor,drawn,filters:[...(machine?['machine']:[]),...(actor?['player-'+actor]:[])],rank,key,count:1};
     entries.push(entry);acted=true;return entry;
   }
   // One command of a player is one line; its lesser effects become details.
@@ -99,7 +99,7 @@ export function dotwHistory(events,state,{roster=[]}={}){
         else if(round&&p.after<p.before)step(e,who,mech?'tiêu diệt '+n+' cơ giáp ở '+where(p.tileId):'dọn '+n+' ô nhiễm ở '+where(p.tileId),{rank:6,asset,at:[p.tileId]});
         else if(round)step(e,who,mech?'kéo '+n+' cơ giáp về '+where(p.tileId):'thêm '+n+' ô nhiễm ở '+where(p.tileId),{rank:7,asset,at:[p.tileId]});
         break;}
-      case 'DECK_CARD_REVEALED':add(e,(p.sequenceId==='factory'?'Lá Nhà máy: ':p.sequenceId==='machine-child'?'Rút thêm lá Máy: ':'Lá Máy: ')+(p.card?.label??''),{side:'machine',asset:p.sequenceId==='factory'?'factory':'engine-profile',details:p.card?.description?[p.card.description]:[],tone:'card'});break;
+      case 'DECK_CARD_REVEALED':add(e,(p.sequenceId==='factory'?'Lá Nhà máy: ':p.sequenceId==='machine-child'?'Rút thêm lá Máy: ':'Lá Máy: ')+(p.card?.label??''),{side:'machine',asset:p.sequenceId==='factory'?'factory':'engine-profile',details:p.card?.description?[p.card.description]:[],tone:'card',drawn:p.sequenceId==='machine'?{definitionId:p.card?.definitionId??null,who:name(active)}:null});break;
       case 'DECK_REFILLED':add(e,p.sequenceId==='factory'?'Xáo lại bộ bài Nhà máy':'Xáo lại bộ bài Máy',{side:'machine',asset:'pile-deck'});break;
       case 'DOTW_DIRECTION_CHANGED':add(e,'Máy đổi hướng: '+(p.direction==='RIGHT'?'Phải':'Trái'),{asset:'engine-profile'});break;
       case 'DOTW_ENGINE_BEAT':{const walls=arr(p.markers).filter(m=>m.definitionId==='wall'),engines=arr(p.markers).filter(m=>m.definitionId==='engine');add(e,'Hai động cơ tiến một nhịp, để lại '+walls.length+' đoạn tường',{asset:'wall',at:engines.flatMap(m=>[m.from,m.to])});break;}
@@ -115,6 +115,9 @@ export function dotwHistory(events,state,{roster=[]}={}){
       default:{const text=dotwEventLabel(e);if(text&&text!==e.kind)add(e,text,{asset:dotwEventAsset(e)});}
     }
   }
-  return {...(solo?{roundName:'Lượt'}:{}),entries:entries.map(({id,round,group,side,actorAssetId,assetId,text,details,tiles,tone,filters})=>({id,round,group,side,actorAssetId,assetId,text:text.replace(/\s+/g,' ').trim(),details:details.filter(Boolean).map(d=>d[0].toUpperCase()+d.slice(1)),tiles,tone,filters})),rounds,
+  // The last Machine card and what followed until a Defender did something again.
+  const at=entries.findLastIndex(x=>x.drawn),after=at<0?[]:entries.slice(at+1),stop=after.findIndex(x=>x.side!=='machine'),lines=(stop<0?after:after.slice(0,stop)).filter(x=>x.tone!=='undone');
+  const lastDraw=at<0?null:{...entries[at].drawn,lines:lines.reduce((out,x)=>{const text=x.text.replace(/\s+/g,' ').trim(),same=out.at(-1);if(same?.text===text)same.times++;else out.push({assetId:x.assetId,text,tone:x.tone,times:1});return out;},[]).map(({times,...x})=>times>1?{...x,text:x.text+' (×'+times+')'}:x)};
+  return {lastDraw,...(solo?{roundName:'Lượt'}:{}),entries:entries.map(({id,round,group,side,actorAssetId,assetId,text,details,tiles,tone,filters})=>({id,round,group,side,actorAssetId,assetId,text:text.replace(/\s+/g,' ').trim(),details:details.filter(Boolean).map(d=>d[0].toUpperCase()+d.slice(1)),tiles,tone,filters})),rounds,
     filters:[{id:'all',label:'Tất cả'},...roster.map(r=>({id:'player-'+r.id,label:r.name,assetId:r.flagAssetId})),{id:'machine',label:'Phe người máy',assetId:'engine-profile'}]};
 }

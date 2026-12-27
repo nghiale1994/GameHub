@@ -140,8 +140,8 @@ export function createBoardPings({now=()=>performance.now(),reduced=()=>typeof m
     const origin=stage.getBoundingClientRect(),layer=document.createElement('div');layer.className='gh-ping-layer';layer.setAttribute('aria-hidden','true');stage.append(layer);
     for(const p of list){
       const cell=stage.querySelector('[data-tile='+JSON.stringify(p.tileId)+']'),box=cell?.getBoundingClientRect();if(!box?.width||!origin.width)continue;
-      const piece=p.pieceId?stage.querySelector('[data-action='+JSON.stringify('piece-'+p.pieceId)+']')?.getBoundingClientRect():null,from=piece?.width?piece:null,c=centre(from??box);
-      const small=from?from.width:box.width*.3,large=box.width*(p.pieceId?2.6:2),still=reduced();
+      const part=p.pieceId?'piece-'+p.pieceId:p.markerId?'edge-'+p.markerId:null,piece=part?stage.querySelector('[data-action='+JSON.stringify(part)+']')?.getBoundingClientRect():null,from=piece?.width?piece:null,c=centre(from??box);
+      const small=from?from.width:box.width*.3,large=box.width*(part?2.6:2),still=reduced();
       for(let i=0;i<(still?1:PING_RINGS);i++){
         const ring=document.createElement('div');ring.className='gh-ping-ring';if(p.color)ring.dataset.factionColor=p.color;
         ring.style.left=(c.x-origin.left)/origin.width*100+'%';ring.style.top=(c.y-origin.top)/origin.height*100+'%';layer.append(ring);
@@ -153,6 +153,6 @@ export function createBoardPings({now=()=>performance.now(),reduced=()=>typeof m
     setTimeout(()=>{if(layer.isConnected&&!list.some(p=>now()-p.start<PING_LIFE))layer.remove();},PING_LIFE+50);
   }
   // A new ping on the same place starts again instead of piling up.
-  function add(ping,stage){list=[...list.filter(p=>p.tileId!==ping.tileId||p.pieceId!==ping.pieceId),{...ping,start:now()}].slice(-8);draw(stage);}
+  function add(ping,stage){list=[...list.filter(p=>p.tileId!==ping.tileId||p.pieceId!==ping.pieceId||p.markerId!==ping.markerId),{...ping,start:now()}].slice(-8);draw(stage);}
   return Object.freeze({add,draw});
 }

@@ -550,13 +550,27 @@ test('Machine deck tab holds the 7 cards of this room and shrinks as they are us
   }
 });
 
+test('Machine and Factory tabs each count the cards they list; a card being resolved is named, not lost',()=>{
+  let samples=0;const e=dotwRelease.createEngine({members:[{id:'a',displayName:'A'},{id:'b',displayName:'B'}],settings:{hardMachineCards:2},randomIndex:({upperBound})=>(samples++*7+3)%upperBound});
+  let n=0;const send=(a,kind,payload={})=>assert.equal(e.dispatch(a,{actorId:a,kind,payload,expectedRevision:e.view(a).revision,commandId:'pile-'+(++n)}).status,'committed');
+  send('a','SELECT_FACTION',{targetId:'burren'});send('b','SELECT_FACTION',{targetId:'guszper'});send('a','START_SETUP');
+  const state=structuredClone(e.view('a').state),{machineDeck,machineCatalog:{factories}}=state.world.extra,zones=state.world.cards,tabs=()=>describeDotw(state,'a').machineLibrary.tabs;
+  const check=want=>{const all=tabs();assert.deepEqual(all.map(t=>t.label),want);for(const t of all)assert.equal(+t.label.split(' · ')[1],t.cards.length);};
+  check(['Bài Máy · 7','Máy đã dùng · 0','Bài Nhà máy · 12','Nhà máy đã dùng · 0']);for(const t of tabs())assert.doesNotMatch(t.note??'',/Đang xử lý/);
+  zones['shared-machine-discard'].cards=machineDeck.slice(0,2).map((definitionId,i)=>({id:'m'+i,definitionId}));zones['shared-machine-active'].cards=[{id:'now',definitionId:machineDeck[2]}];
+  zones['shared-factory-discard'].cards=[{id:'f0',definitionId:factories[0].id}];zones['shared-factory-active'].cards=[{id:'f1',definitionId:factories[1].id}];
+  check(['Bài Máy · 4','Máy đã dùng · 2','Bài Nhà máy · 10','Nhà máy đã dùng · 1']);
+  assert.ok(tabs()[2].note.endsWith('Đang xử lý, chưa tính vào tab nào: '+factories[1].label+'.'));assert.match(tabs()[0].note,/Đang xử lý/);
+});
+
 test('the ? guide explains both pings when the room can ping, and leaves them out when it cannot',async t=>{
   const releaseBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),read=async f=>JSON.parse(await readFile(new URL(f,releaseBase),'utf8')),packs={pack:await read('asset-pack.json'),cardArtPack:await read('card-art-pack.json'),ruleConcepts:await read('rule-concepts.json'),setupLayout:true,base:releaseBase};
   const e=dotwRelease.createEngine({members:['viewer','b'].map(id=>({id,displayName:id})),settings:{hardMachineCards:0},randomIndex:({upperBound})=>upperBound-1});
   for(const ping of [async()=>{},undefined])await t.test(ping?'can ping':'cannot ping',async t=>{
     const m=testMount(t,e.view('viewer').state,describeDotw,mountRelease,packs,[],ping?{ping}:{});await m.view.refresh();
-    const dialog=all(m.root,n=>n.tag==='dialog')[0],tip=all(dialog,n=>hasClass(n,'gh-help-tip'));assert.equal(dialog.dataset.kind,'help');assert.equal(tip.length,ping?1:0);
-    if(ping){assert.match(tip[0].textContent,/bấm hình Thủ lĩnh trên thẻ phe/);assert.match(tip[0].textContent,/bấm đúp.*chạm hai lần liền/);}
+    const dialog=all(m.root,n=>n.tag==='dialog')[0],tip=()=>all(dialog,n=>hasClass(n,'gh-help-tip'));assert.equal(dialog.dataset.kind,'help');assert.equal(tip().length,0);
+    await all(dialog,n=>n.dataset.action==='help-screen')[0].listeners.get('click')();assert.equal(tip().length,1);
+    assert.match(tip()[0].textContent,/bấm hình Thủ lĩnh trên thẻ phe/);assert.equal(/bấm đúp.*chạm hai lần liền/.test(tip()[0].textContent),!!ping);
     assert.deepEqual(m.errors,[]);assert.deepEqual(m.commands,[]);
   });
 });
@@ -568,7 +582,7 @@ test('welcome dialog opens once at faction selection, comes back from the ? butt
   const mounted=testMount(t,e.view('viewer').state,describeDotw,mountRelease,{pack,cardArtPack,ruleConcepts,setupLayout:true,base:releaseBase}),{root,view,errors,commands}=mounted;await view.refresh();
   const dialog=all(root,n=>n.tag==='dialog')[0],find=id=>all(root,n=>n.dataset.action===id),press=async b=>{assert.ok(b);await b.listeners.get('click')();};
   assert.equal(dialog.open,true);assert.equal(dialog.dataset.kind,'help');assert.match(dialog.textContent,/Chào mừng/);assert.match(all(dialog,n=>hasClass(n,'gh-help-intro'))[0].textContent,/Thủ vệ của rừng xanh.*đánh đuổi quân đoàn người máy/);assert.match(dialog.textContent,/Ván 3 người: mỗi phe cần đủ 5 trại/);assert.match(dialog.textContent,/sau mỗi lượt, phe người máy phản công/);
-  assert.equal(all(dialog,n=>n.tag==='li').length,3);for(const id of ['hud-support','mech','wall','pollution','factory','core-active','core-gate','pile-deck','camp-orange','camp-blue'])assert.ok(imageIds(dialog).includes(id),id);
+  assert.equal(all(all(dialog,n=>hasClass(n,'gh-help-steps'))[0],n=>n.tag==='li').length,3);assert.match(dialog.textContent,/Cả nhóm thua ngay khi/);assert.match(dialog.textContent,/Hai Thủ vệ cùng địa hình/);for(const id of ['hud-support','mech','wall','pollution','factory','core-active','core-gate','pile-deck','camp-orange','camp-blue'])assert.ok(imageIds(dialog).includes(id),id);
   // Another player's choice redraws the screen behind it; a rule link returns to it.
   send('b','SELECT_FACTION',{targetId:'guszper'});await mounted.change(e.view('viewer').state);assert.equal(dialog.open,true);
   await press(all(dialog,n=>n.dataset.action==='rule-UNG_HO')[0]);assert.equal(dialog.dataset.kind,'concept');await press(find('rule-back')[0]);assert.equal(dialog.dataset.kind,'help');
@@ -591,7 +605,7 @@ test('a client that reads faction choices and the finished setup in one response
   assert.deepEqual(b.describe(state,'a').board.pieces.filter(p=>p.definitionId==='camp').map(p=>p.assetId).sort(),['camp-orange','camp-purple']);
 });
 
-test('the ? button takes the slot beside the game name, and the rule tab lists all 56 rules and both ends of the game',async t=>{
+test('the ? button takes the slot beside the game name, and the rule tab lists all 56 rules',async t=>{
   const releaseBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),read=async f=>JSON.parse(await readFile(new URL(f,releaseBase),'utf8')),ruleConcepts=await read('rule-concepts.json'),pack=await read('asset-pack.json'),cardArtPack=await read('card-art-pack.json');
   assert.deepEqual([...ruleGroups,critterMoonRules].flatMap(g=>g.ids).toSorted(),ruleConcepts.concepts.map(c=>c.id).toSorted());
   const e=dotwRelease.createEngine({members:['viewer','b'].map(id=>({id,displayName:id})),settings:{hardMachineCards:2},randomIndex:({upperBound})=>upperBound-1}),slot=new TestElement('span');
@@ -602,7 +616,7 @@ test('the ? button takes the slot beside the game name, and the rule tab lists a
   assert.equal(all(slot,n=>n.dataset.action==='help').length,1);assert.equal(all(root,n=>n.dataset.action==='help').length,0);
   assert.equal(find('help-guide').attributes['aria-selected'],'true');await press(find('help-rules'));
   const links=()=>all(dialog,n=>n.dataset.action?.startsWith('rule-')&&!['rule-search','rule-back'].includes(n.dataset.action)&&hasClass(n,'gh-rule-link')),indexed=()=>all(dialog,n=>hasClass(n,'gh-rule-links')).flatMap(g=>g.children);
-  assert.equal(indexed().length,56);assert.match(dialog.textContent,/Cả nhóm thắng khi/);assert.match(dialog.textContent,/Hai Thủ vệ cùng địa hình/);assert.ok(links().length>=56);
+  assert.equal(indexed().length,56);assert.doesNotMatch(dialog.textContent,/thua ngay khi/);assert.ok(links().length>=56);
   const search=find('rule-search');search.value='tuong duc';search.listeners.get('input')();const hits=indexed().filter(l=>!l.hidden).map(l=>l.dataset.action);assert.ok(hits.includes('rule-DUC_LO_TUONG'));assert.ok(hits.length<56);
   search.value='';search.listeners.get('input')();assert.equal(indexed().filter(l=>!l.hidden).length,56);
   view.dispose();abort.abort();
@@ -717,7 +731,7 @@ test('the "Ván đấu" tab tells a round in two phases, links every rule it nam
       const m=testMount(t,e.view('viewer').state,describeDotw,mountRelease,{pack,cardArtPack:art,ruleConcepts,setupLayout:true,base:releaseBase});await m.view.refresh();
       const dialog=all(m.root,n=>n.tag==='dialog')[0],find=id=>all(dialog,n=>n.dataset.action===id)[0],press=b=>b.listeners.get('click')();
       assert.equal(all(dialog,n=>hasClass(n,'gh-flow-phase')).length,0);await press(find('help-game'));assert.equal(find('help-game').attributes['aria-selected'],'true');
-      const phases=all(dialog,n=>hasClass(n,'gh-flow-phase'));assert.equal(phases.length,2);assert.match(phases[0].textContent,/Lật Thủ vệ/);assert.match(phases[0].textContent,/Bước này rất quan trọng/);assert.match(phases[1].textContent,/Từng phe một/);
+      const phases=all(dialog,n=>hasClass(n,'gh-flow-phase'));assert.equal(phases.length,2);assert.match(phases[0].textContent,/Lật Thủ vệ/);assert.match(phases[0].textContent,/Bước này rất quan trọng/);assert.match(phases[1].textContent,/Từng phe một/);{const kinds=all(phases[1],n=>hasClass(n,'gh-flow-kind'));assert.deepEqual(kinds.map(n=>all(n,x=>x.tag==='strong')[0].textContent),['Khởi động lại','Ô nhiễm','Cơ giáp','Xây dựng']);assert.deepEqual(imageIds(phases[1]).filter(x=>x.startsWith('card-machine-')).length,art?4:0);assert.ok(kinds.every(k=>imageIds(k).length===1));}
       const links=all(dialog,n=>hasClass(n,'gh-rule-link')).map(n=>n.dataset.action.slice(5));assert.ok(links.length>=20);assert.deepEqual(links.filter(id=>!known.has(id)),[]);assert.equal(links.includes('LINH_TRUNG'),critters);
       assert.equal(all(dialog,n=>hasClass(n,'gh-flow-scene')).length,4);assert.equal(all(dialog,n=>hasClass(n,'gh-flow-badge')).length,4);assert.equal(imageIds(dialog).filter(x=>x.startsWith('card-art-')).length,art?4:0);
       await press(all(phases[0],n=>n.dataset.action==='rule-HANH_LANG')[0]);assert.equal(dialog.dataset.kind,'concept');await press(find('rule-back'));assert.equal(all(dialog,n=>hasClass(n,'gh-flow-phase')).length,2);
@@ -727,6 +741,65 @@ test('the "Ván đấu" tab tells a round in two phases, links every rule it nam
   // The example shows four real cards, one per faction.
   const catalog=JSON.parse(await readFile(new URL('../packages/games/dotw/content/defender-catalog-v1.json',import.meta.url),'utf8')),terrain={R:'forest-maple-r6',DB:'plains-rice-r6',DL:'wetland',N:'mountain'};
   for(const [faction,id,habitat,ap,label] of flowExample){const c=catalog.cards.find(c=>c.id===id);assert.deepEqual([c.factionId,'habitat-'+terrain[c.habitat],c.ap,c.abilityLabel],[faction,habitat,ap,label]);}
+});
+
+test('the "Giao diện" tab numbers each part of the screen, matches its notes and sends nothing',async t=>{
+  const releaseBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),read=async f=>JSON.parse(await readFile(new URL(f,releaseBase),'utf8')),ruleConcepts=await read('rule-concepts.json'),pack=await read('asset-pack.json'),cardArtPack=await read('card-art-pack.json'),known=new Set(ruleConcepts.concepts.map(c=>c.id));
+  for(const edition of ['standard','critter-moon'])for(const art of edition==='standard'?[cardArtPack,null]:[cardArtPack])await t.test(edition+(art?'':' without card art'),async t=>{
+    const e=dotwRelease.createEngine({members:['viewer','b'].map(id=>({id,displayName:id})),settings:{hardMachineCards:2},edition,randomIndex:({upperBound})=>upperBound-1}),m=testMount(t,e.view('viewer').state,describeDotw,mountRelease,{pack,cardArtPack:art,ruleConcepts,setupLayout:true,base:releaseBase});await m.view.refresh();
+    const dialog=all(m.root,n=>n.tag==='dialog')[0],find=id=>all(dialog,n=>n.dataset.action===id)[0];
+    assert.deepEqual(['guide','game','screen','rules'].map(x=>find('help-'+x).textContent),['Cách chơi','Ván đấu','Giao diện','Tra luật']);await find('help-screen').listeners.get('click')();
+    const parts=all(dialog,n=>hasClass(n,'gh-screen-part-guide'));assert.deepEqual(parts.map(p=>p.dataset.part),['board','faction','machine']);
+    for(const p of parts){const marks=box=>all(box,n=>hasClass(n,'gh-screen-mark')).map(n=>n.textContent),[scene]=all(p,n=>hasClass(n,'gh-screen-scene')),[notes]=all(p,n=>hasClass(n,'gh-screen-notes'));assert.deepEqual(marks(scene),marks(notes),p.dataset.part);assert.equal(all(scene,n=>hasClass(n,'gh-flow-badge')).length,1);assert.equal(all(scene,n=>n.dataset.action).length,0,'an example has nothing to press');}
+    const links=all(dialog,n=>hasClass(n,'gh-rule-link')).map(n=>n.dataset.action.slice(5));assert.deepEqual(links.filter(id=>!known.has(id)),[]);assert.equal(links.includes('LINH_TRUNG'),edition==='critter-moon');assert.equal(imageIds(dialog).includes('critter-bee'),edition==='critter-moon');
+    assert.deepEqual(m.errors,[]);assert.deepEqual(m.commands,[]);
+  });
+});
+
+test('the Machine side counts what may come next, warns past a limit, tells the last card and points at its parts',async t=>{
+  const releaseBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),read=async f=>JSON.parse(await readFile(new URL(f,releaseBase),'utf8')),packs={pack:await read('asset-pack.json'),cardArtPack:await read('card-art-pack.json'),ruleConcepts:await read('rule-concepts.json'),setupLayout:true,base:releaseBase};
+  const e=dotwRelease.createEngine({members:['viewer','b'].map(id=>({id,displayName:id})),settings:{hardMachineCards:3},randomIndex:({upperBound})=>upperBound-1});
+  let n=0;const send=(a,kind,payload={})=>assert.equal(e.dispatch(a,{actorId:a,kind,payload,expectedRevision:e.view(a).revision,commandId:'side-'+(++n)}).status,'committed');
+  send('viewer','SELECT_FACTION',{targetId:'burren'});send('b','SELECT_FACTION',{targetId:'guszper'});send('viewer','START_SETUP');
+  const state=structuredClone(e.view('viewer').state),types=new Map(state.world.extra.machineCatalog.machines.map(c=>[c.id,c])),side=s=>describeDotw(s,'viewer').machineSide,row=(s,type)=>side(s).next.rows.find(r=>r.type===type);
+  const deck=state.world.extra.machineDeck,figures=Object.fromEntries(describeDotw(state,'viewer').hudCounters.map(c=>[c.id,c]));
+  assert.deepEqual([side(state).next.left,side(state).next.total],[7,7]);
+  for(const r of side(state).next.rows){
+    const of=deck.map(id=>types.get(id)).filter(c=>c.type===r.type);assert.equal(r.count,of.length);assert.equal(r.hard,of.filter(c=>c.hard).length);assert.deepEqual(r.forecasts.map(f=>f.hard),[...new Set(of.map(c=>c.hard))].sort());
+    for(const f of r.forecasts){assert.deepEqual(Object.fromEntries(f.parts.map(p=>[p.id,p.to-p.from])),{reboot:{},pollution:{pollution:f.hard?9:6},mechs:{mech:f.hard?3:2},construction:f.hard?{wall:4,mech:1}:{wall:4}}[r.type]);for(const p of f.parts){assert.equal(p.from,figures[p.id].value);assert.equal(p.risk,p.to>p.max?'loss':p.to>={mech:19,wall:31,pollution:25}[p.id]?'warn':null);}}
+  }
+  // Red begins where the counter beside the board turns red; past the limit the card itself loses the game.
+  const polluted=have=>{const s=structuredClone(state),tiles=s.world.board.tiles,m=s.world.extra.dotwCompanyBoard;for(const x of tiles)if(x.counters?.pollution)x.counters.pollution=0;m.toxicTrack=0;m.reservedPollution=0;tiles.find(x=>x.terrainId!=='core').counters={pollution:have};return s;};
+  for(const [to,risk] of [[24,null],[25,'warn'],[30,'warn'],[31,'loss']]){
+    const f=row(state,'pollution').forecasts[0],add=f.hard?9:6,part=row(polluted(to-add),'pollution').forecasts[0].parts[0];assert.deepEqual([part.to,part.risk],[to,risk]);
+    const corner=describeDotw(polluted(to),'viewer').perimeterHud.inventory.find(c=>c.id==='pollution');assert.equal(corner.value>=corner.dangerAt,risk!==null,'same threshold as the corner counter');
+  }
+  // A used card leaves its row; a finished game foretells nothing.
+  const used=structuredClone(state),reboot=deck.find(id=>types.get(id).type==='reboot');used.world.cards['shared-machine-discard'].cards=[{id:'u',definitionId:reboot}];assert.deepEqual([row(used,'reboot').count,row(used,'reboot').forecasts,side(used).next.left],[0,[],6]);
+  assert.equal(side({...state,terminal:true}).next,null);
+  const parts=Object.fromEntries(side(state).locate.map(l=>[l.id,l.at]));assert.deepEqual(side(state).locate.map(l=>l.label),['Tìm lò nung','Tìm hai động cơ']);assert.equal(parts.furnace.length,1);assert.equal(parts.engines.length,2);assert.ok(parts.engines.every(p=>state.world.board.tiles.some(x=>x.id===p.tileId)&&state.world.board.edgeMarkers.some(m=>m.id===p.markerId)));
+  // On screen: four rows, no last card before the first draw, and a kind opens its own cards.
+  const m=testMount(t,state,describeDotw,mountRelease,packs);await m.view.refresh();const dialog=all(m.root,x=>x.tag==='dialog')[0],by=id=>all(m.root,x=>x.dataset.action===id)[0],press=async id=>{assert.ok(by(id),id);await by(id).listeners.get('click')();};if(dialog.open)dialog.close();
+  await press('roster-machine');assert.equal(all(m.root,x=>hasClass(x,'gh-side-kind')).length,4);assert.equal(all(m.root,x=>hasClass(x,'gh-side-last')).length,0);
+  await press('machine-kind-pollution');assert.equal(dialog.dataset.kind,'machine-kind');assert.equal(all(dialog,x=>hasClass(x,'gh-illustrated-card')).length,row(state,'pollution').count);await m.change(structuredClone(state));assert.equal(dialog.open,true);dialog.close();
+  for(const id of ['machine-locate-furnace','machine-locate-engines'])await press(id);await press('roster-machine-library');assert.equal(dialog.dataset.kind,'library');
+  assert.deepEqual(m.errors,[]);assert.deepEqual(m.commands,[]);
+  await m.change(polluted(24));await press('roster-machine');{const shown=by('machine-kind-pollution'),f=row(polluted(24),'pollution').forecasts,figures=all(shown,x=>hasClass(x,'gh-side-figure'));assert.deepEqual(figures.map(x=>x.dataset.risk),f.map(x=>x.hard?'loss':'warn'));assert.deepEqual(figures.map(x=>/ · thua$/.test(x.textContent)),f.map(x=>x.hard));assert.equal(shown.dataset.risk,f.some(x=>x.hard)?'loss':'warn');}
+  // The last card and its consequences come from the played events, up to the next deed of a Defender.
+  const card=types.get(deck.find(id=>types.get(id).type==='construction')),ev=(revision,kind,payload)=>({revision,kind,payload}),beat={markers:[{definitionId:'wall'},{definitionId:'wall'}]};
+  const story=[ev(1,'PHASE_ENTERED',{phaseId:'act',actorId:'viewer',round:1}),ev(2,'PHASE_ENTERED',{phaseId:'auto',actorId:'viewer',round:1}),ev(2,'DECK_CARD_REVEALED',{sequenceId:'machine',card:{definitionId:card.id,label:card.label}}),ev(2,'DOTW_ENGINE_BEAT',beat),ev(2,'DOTW_ENGINE_BEAT',beat),ev(3,'PHASE_ENTERED',{phaseId:'act',actorId:'b',round:1})],draw=events=>dotwHistory(events,state,{roster:describeDotw(state,'viewer').roster}).lastDraw;
+  assert.equal(draw([]),null);const told=draw(story);assert.equal(told.definitionId,card.id);assert.equal(told.who,'viewer');assert.deepEqual(told.lines.map(l=>l.text),['Hai động cơ tiến một nhịp, để lại 2 đoạn tường (×2)']);
+  assert.equal(draw([...story,ev(4,'ACTOR_RETIRED',{actorId:'b'})]).lines.length,1);
+});
+
+test('the word for losing the game stands out in the help and the notes, for a group and for one person',async t=>{
+  const releaseBase=new URL('../src/games/dotw/0.1.0/',import.meta.url),read=async f=>JSON.parse(await readFile(new URL(f,releaseBase),'utf8')),packs={pack:await read('asset-pack.json'),cardArtPack:await read('card-art-pack.json'),ruleConcepts:await read('rule-concepts.json'),setupLayout:true,base:releaseBase};
+  const e=dotwRelease.createEngine({members:['viewer','b'].map(id=>({id,displayName:id})),settings:{hardMachineCards:0},randomIndex:({upperBound})=>upperBound-1}),state=e.view('viewer').state;
+  for(const [solo,who] of [[undefined,'Cả nhóm'],[{viewerId:'viewer',actors:['viewer','b']},'Bạn']])await t.test(who,async t=>{
+    const m=testMount(t,{...structuredClone(state),...(solo?{solo}:{})},describeDotw,mountRelease,packs);await m.view.refresh();const dialog=all(m.root,n=>n.tag==='dialog')[0],marked=()=>all(dialog,n=>hasClass(n,'gh-tone-word'));
+    const title=all(dialog,n=>hasClass(n,'gh-rule-goal')).flatMap(n=>all(n,x=>x.tag==='h3'))[0];assert.equal(title.textContent,who+' thua ngay khi');assert.deepEqual(marked().map(n=>[n.textContent,n.dataset.tone]),[['thua','loss']]);
+    await all(dialog,n=>n.dataset.action==='help-screen')[0].listeners.get('click')();assert.equal(marked().length,3);assert.ok(marked().every(n=>n.textContent==='thua'));assert.deepEqual(m.errors,[]);
+  });
 });
 
 test('faction choice names the strength of each faction, and nothing shown to players says "kho Máy"',async t=>{

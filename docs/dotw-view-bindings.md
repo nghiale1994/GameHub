@@ -157,3 +157,15 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - `placement.deal` mô tả bước rút 3 lá (`DEAL_SOLO_HAND`); `placement.campPrompt` nêu phe đang đặt trại.
 - `reduceDotwDigitalFlowPresentation` giữ lá đang hoạt động và kỹ năng duy trì của phe kia khi mở lượt mới.
 - `roundName` của lịch sử là "Lượt" trong Solo.
+
+### 27/12/2026 — Số lá trong hộp bài Phe người máy
+
+- Nhãn mỗi tab của `machineLibrary` ghi đúng số lá trong `cards`. Lá đang xử lý không thuộc tab nào; `note` nêu tên lá đó.
+
+### 27/12/2026 — Tab Phe người máy và tab hướng dẫn Giao diện
+
+- `screen-guide.js`: `machinePanel` tạo `view.machineSide` (`next.rows` theo loại lá, `factories`, `locate`); `screenGuide` tạo `help.screen`; `machineKindNotes` cho tab Ván đấu.
+- Dự báo là mức thêm in trên lá: Ô nhiễm 6 (khó 9), Cơ giáp 2 (khó 3), Xây dựng 4 tường (khó thêm 1 cơ giáp). `risk` là `warn` từ `dangerAt` của bộ đếm góc bản đồ, `loss` khi vượt giới hạn. Chỉ dùng thành phần bộ bài đã công khai.
+- `dotwHistory(...).lastDraw`: lá Máy gần nhất và các diễn biến tới khi Thủ vệ làm việc khác.
+- Vòng sáng tìm vị trí nhận thêm `markerId` cho động cơ; chỉ hiện ở máy của người bấm.
+- `rich()` tách chữ "thua" trong "cả nhóm / bạn (sẽ) thua" thành đoạn `tone:'loss'`; giao diện vẽ đỏ đậm (`gh-tone-word`).

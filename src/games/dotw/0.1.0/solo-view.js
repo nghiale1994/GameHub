@@ -1,6 +1,8 @@
 // Solo: one person plays two factions from one shared hand. The board, the cards and every
 // control are the same as with more players; only what is said about people and rounds differs.
 
+import {machineKindNotes} from './screen-guide.js';
+
 // "Cả nhóm" is one person here, and "người chơi" on a card means each faction.
 const word=text=>text.replace(/Cả nhóm/g,'Bạn').replace(/cả nhóm/g,'bạn').replace(/Người chơi/g,'Phe').replace(/người chơi/g,'phe').replace(/trong vòng này/g,'trong lượt này').replace(/(phòng này|tạo phòng)/g,m=>m==='phòng này'?'ván này':'tạo ván');
 /** Same shape, reworded: plain text, linked runs and lists alike. Ids and assets stay. */
@@ -13,8 +15,7 @@ export function soloWords(x){
 export function soloWelcome(base,iconText){
   return {...base,lead:iconText('Bạn điều khiển cả hai phe Thủ vệ. Bạn thắng khi cả hai phe vào được {core-active}[Lõi|LOI_VA_CONG], theo ba bước:'),
     steps:[base.steps[0],base.steps[1].map(r=>typeof r.text==='string'?{...r,text:r.text.replace('Ván 2 người','Ván Solo')}:r),base.steps[2]],
-    note:soloWords(base.note),
-    tip:{title:'Tìm Thủ lĩnh trên bàn cờ',lines:['Bấm hình Thủ lĩnh trên thẻ phe. Vòng sáng hiện quanh Thủ lĩnh đó.']}};
+    note:soloWords(base.note),goals:soloWords(base.goals)};
 }
 /** The "Ván đấu" tab. The pictures show one example, made of cards from the game. */
 export function soloFlow(rich,example,critterMoon){
@@ -30,9 +31,10 @@ export function soloFlow(rich,example,critterMoon){
       {text:rich('Dùng [điểm hành động|HANH_DONG_AP] để [di chuyển|DI_CHUYEN], [xây trại|XAY_TRAI], [tiêu diệt cơ giáp|TIEU_DIET_CO_GIAP] và làm các hành động khác. [Dùng vật phẩm|DUNG_VAT_PHAM]'+(critterMoon?' và [Linh trùng|LINH_TRUNG]':'')+' không tốn điểm.')},
       {text:rich('Khi bạn kết thúc lượt, phe người máy phản công bằng một [lá bài Máy|BUOC_RUT_BAI_MAY]. Sau đó bạn chọn Thủ vệ cho lượt kế tiếp.'),
         scene:{label:'Một phe đi hai lượt liền rồi tới phe kia, sau mỗi lượt là một lá bài Máy',chain:true,end:'Lượt kế tiếp',cells:[order,order,sect].map((x,i)=>cell(x,()=>({steps:[{assetId:'hud-ap',label:'Hành động'},{assetId:'pile-deck',label:'Lá bài Máy'}],tag:'Lượt '+(i+1)})))}},
+      {text:rich('Lá bài Máy có 4 loại. Lá khó làm thêm một bước, có số đỏ trên lá.'),kinds:machineKindNotes(rich)},
       {text:rich('Khi một phe [ngã xuống|THU_VE_NGA_XUONG] vì hết sinh lực, lá mất đi được chọn ngẫu nhiên trong cả Tay bài chung.')},
       {text:rich('Khi một phe [xâm nhập Lõi|XAM_NHAP_LOI], lá của phe đó trên tay vào Đã dùng và phe đó không đi nữa. Kỹ năng duy trì của phe đó vẫn còn tới hết ván. Phe còn lại chơi tiếp.')}]}],
-    end:rich('Khi một lá bài nói “người chơi”, hãy hiểu là “phe”: mỗi phe chưa vào Lõi được tính riêng. Bạn thắng khi cả hai phe đã [xâm nhập Lõi|XAM_NHAP_LOI], hoặc thua vì [vượt giới hạn cho phép|THIEU_KHO], 2 Thủ vệ cùng địa hình [ngã xuống|THU_VE_NGA_XUONG], [thảm họa độc tố|THAM_HOA_DOC_TO] hay động cơ không thể [đổi tuyến|DOI_TUYEN].')};
+    end:rich('Khi một lá bài nói “người chơi”, hãy hiểu là “phe”: mỗi phe chưa vào Lõi được tính riêng. Tab Cách chơi nói rõ khi nào bạn thắng và khi nào bạn thua.')};
 }
 /** Before the first turn: how many of the three starting cards come from each deck. */
 export function soloPlacement(placement,roster,rich){

@@ -1,5 +1,8 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
+- **Unreleased Machine side:** The Machine tab of the player list tells what the last card did, which kinds of card are left with the figures they would reach, and points at the furnace and both engines.
+- **Unreleased help:** A new tab explains the screen with numbered examples. How to lose moved to the first tab, pings to the new one, and the round tab names the four kinds of Machine card.
+- **Unreleased Machine piles:** Every tab of the Machine and Factory cards counts exactly the cards it lists, used ones included; a card being resolved is named in a note.
 - **Unreleased Defender icons:** On a phone held sideways the active Defender on a faction card shows the same icons as on a larger screen again; it takes its own line where its name would be cut.
 - **Unreleased solo:** One person can play two factions from one shared hand, with either edition. The game runs and is saved in the browser, needs no connection to other players, and can be continued later.
 - **Unreleased UI-03 candidate:** Even white grooves between all hexes, terrain art fitted per master; metal walls without brick lines (art approved 2026-12-25); faction cards no longer repeat the ongoing skill text.
