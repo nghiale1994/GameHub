@@ -377,7 +377,20 @@ function showLobby(catalog, route, result, signal) {
     people.addEventListener('click', () => { dialogText.textContent = ''; dialogList.replaceChildren(...rows(dialogText)); dialog.showModal(); });
     const back = link('←', '#/', 'back'); back.append(element('span', ' Game', 'back-name')); back.setAttribute('aria-label', 'Danh sách game');
     const full = screenButton({ short: true, signal });
-    const controls = [back, element('h1', game?.title ?? latest.gameId), headerSlot, version, people, ...(full ? [full] : []), dialog];
+    const controls = [back, element('h1', game?.title ?? latest.gameId), headerSlot, version, people, ...(full ? [full] : [])];
+    // Outside the header, so it still opens while a game covers the whole screen.
+    document.body.append(dialog); signal.addEventListener('abort', () => dialog.remove(), { once: true });
+    // A game with its own full-screen layout hides this header and offers the same entries in its menu.
+    const roomMenu = Object.freeze({
+      version: version.textContent,
+      compact: on => document.body.classList.toggle('game-screen', !!on && !signal.aborted),
+      items: () => [
+        { id: 'people', label: people.textContent, run: () => people.click() },
+        ...(full ? [{ id: 'screen', label: full.getAttribute('aria-label'), run: () => full.click() }] : []),
+        { id: 'games', label: 'Về danh sách game', run: () => back.click() }
+      ]
+    });
+    signal.addEventListener('abort', () => document.body.classList.remove('game-screen'), { once: true });
     {
       const close = button(alone ? 'Bỏ ván' : 'Đóng phòng');
       let awake = null, wasHost = isHost();
@@ -422,7 +435,7 @@ function showLobby(catalog, route, result, signal) {
       };
       try {
         instance = prepared.runtime.mount(runtimeRoot, Object.freeze({
-          roomId, sessionId: me, signal, headerSlot, players,
+          roomId, sessionId: me, signal, headerSlot, players, roomMenu,
           get host() { return isHost(); },
           read: (afterRevision = 0) => guarded(async () => {
             const next = await rooms.game({ roomId, seatToken, afterRevision }, signal);

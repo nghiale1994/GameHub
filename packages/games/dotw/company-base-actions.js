@@ -18,7 +18,7 @@ const camps=(s,a)=>s.board.pieces.filter(p=>p.definitionId==='camp'&&p.ownerId==
 const mech=(s,t)=>s.board.cells[t].counters.mech;
 const location=(s,t)=>s.board.cells[t]&&s.board.cells[t].terrainId!=='core';
 const activeHabitat=(s,a)=>{const id=s.zones[owner(s,a).zones.active][0];const def=cards.get(s.identity.cards[id]?.definitionId);need(def,'DOTW_ACTIVE_CARD_REQUIRED');return def.habitat;};
-const riskKey='dotwActionRisk',damageKey='dotw-combat-damage',rollKey='dotw-combat-ordinal';
+const riskKey='dotwActionRisk',reachKey='dotwCardReach',damageKey='dotw-combat-damage',rollKey='dotw-combat-ordinal';
 const faces=['blank','sniper-1','sniper-2','sniper-3','sniper-4','two'];
 function neighbors(topology,t){
   const all=topology.neighbors(t),source=companySourceCell(t);
@@ -57,6 +57,10 @@ export function companyDamageFromFace(face,threat){
   return face==='blank'?0:face==='two'?(threat==='melee'?2:0):1;
 }
 
+/** Where one point takes each leader with a card of each habitat, while cards are being chosen. */
+export function companyCardReach({state,topology}){
+  return Object.fromEntries(state.identity.assignments.map(x=>[x.actorId,organizer(state,x.actorId)?.tileId]).filter(([,t])=>t&&location(state,t)).map(([a,origin])=>[a,Object.fromEntries(['R','N','DB','DL'].map(habitat=>[habitat,companyMoveRoutes({state,topology,origin,habitat}).map(r=>r.id)]))]));
+}
 /** Public forecast for one paid action from the current tile, computed from
  * the same faces and ability rules as the roll itself; it samples nothing. */
 export function companyActionRisk({state,topology,actorId,resolve}){
@@ -127,8 +131,8 @@ export function bindCompanyBaseActions({definition,policy,bindings,edition='stan
   programs[name('apply-damage-if-any')]=[{op:'branch',predicate:name('has-damage'),then:name('apply-damage')}];
   programs[name('apply-damage')]=[companyDamageInstruction({amount:{$ref:'memory.'+damageKey}})];
   return {definition:d,bindings:{...bindings,autoEndActions:['INFILTRATE_CORE']},policy:{...policy,projectExtra(ctx){
-    const extra=policy.projectExtra(ctx),{phase}=ctx.state;need(!Object.hasOwn(extra,riskKey),'DOTW_ACTION_RISK_COLLISION');
-    return {...extra,[riskKey]:phase?.phaseId==='act'&&phase.active?companyActionRisk({state:ctx.state,topology:ctx.topology,actorId:phase.active,resolve:ctx.resolveRuleQuery}):null};
+    const extra=policy.projectExtra(ctx),{phase}=ctx.state;need(!Object.hasOwn(extra,riskKey)&&!Object.hasOwn(extra,reachKey),'DOTW_ACTION_RISK_COLLISION');
+    return {...extra,[reachKey]:phase?.phaseId==='collect'&&ctx.state.extra.dotwCompanyBoard?companyCardReach(ctx):null,[riskKey]:phase?.phaseId==='act'&&phase.active?companyActionRisk({state:ctx.state,topology:ctx.topology,actorId:phase.active,resolve:ctx.resolveRuleQuery}):null};
   },handlers(env){
     const h=policy.handlers(env);
     const targetLabel=id=>env.topology.tile(id).label;

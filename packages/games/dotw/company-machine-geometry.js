@@ -1,4 +1,4 @@
-import {companyBoardGeometry,companyGeometryEdgeId,companyLocationId} from './company-board-setup.js';
+import {companyBoardGeometry,companyBoardSupply,companyEngineRotation,companyGeometryEdgeId,companyLocationId} from './company-board-setup.js';
 const g=companyBoardGeometry(),E=new Map(g.edges.map(e=>[e.id,e])),V=new Map(g.vertices.map(v=>[v.id,v])),C=new Map(g.cells.map(c=>[c.id,c]));
 const runtimeEdges=new Map(g.edges.map(e=>[companyGeometryEdgeId(e.id),e.id])),runtimeVertices=new Map(g.vertices.map((v,i)=>['vertex-'+(i+1),v.id])),rv=new Map([...runtimeVertices].map(([a,b])=>[b,a]));
 const other=(e,v)=>E.get(e).vertices.find(a=>a!==v);
@@ -54,4 +54,25 @@ export function companyPollutionRays(t){
 export function companyEnclosures(s){
   const walls=new Set(s.edgeMarkers.filter(m=>m.definitionId==='wall').map(m=>runtimeEdges.get(m.edgeId)));
   return g.cells.filter(c=>c.id!=='core'&&c.edges.every(e=>E.get(e).kind!=='LOCATION'||walls.has(e))).map(c=>companyLocationId(c.id)).filter(t=>!s.board.pieces.some(p=>p.tileId===t&&['rewild','factory'].includes(p.definitionId)));
+}
+/** What one card of each kind would do from the board as it stands, for both directions:
+ * the same plans the card itself uses, and nothing about which card comes next. */
+export function companyMachineForecast(s){
+  const meta=s.extra.dotwCompanyBoard,supply=companyBoardSupply(s),furnace=s.board.pieces.find(p=>p.definitionId==='furnace')?.tileId;
+  const side=edgeId=>{const [from,to]=E.get(runtimeEdges.get(edgeId)).cells.map(companyLocationId);return {from,to};};
+  const one=machineDirection=>{
+    let now={board:s.board,edgeMarkers:s.edgeMarkers,extra:{dotwCompanyBoard:{...meta,machineDirection}}},stop=null;
+    const engines=now.edgeMarkers.filter(m=>m.definitionId==='engine').sort((a,b)=>a.id.localeCompare(b.id)),paths=engines.map(m=>({markerId:m.id,steps:[]})),walls=[],mechs=companyMechDestinations(now);
+    for(let beat=0;beat<2&&!stop;beat++){
+      if(supply.wall<2*(beat+1)){stop='supply';break;}
+      const moves=planCompanyEngineBeat(now);if(!moves){stop='reroute';break;}
+      const old=now.edgeMarkers.filter(m=>m.definitionId==='engine');old.forEach(m=>walls.push(side(m.edgeId)));
+      moves.forEach(m=>paths.find(p=>p.markerId===m.id).steps.push({...side(m.edgeId),rotationDeg:companyEngineRotation(m)}));
+      now={...now,edgeMarkers:[...now.edgeMarkers.filter(m=>m.definitionId!=='engine'),...old.map((m,i)=>({id:'forecast-wall-'+beat+'-'+i,definitionId:'wall',edgeId:m.edgeId,data:{breachedBy:null}})),...moves]};
+    }
+    return {mechs:{tiles:mechs,stop:supply.mech<mechs.length?'supply':null},construction:{paths,walls,factories:stop?[]:companyEnclosures(now),stop}};
+  };
+  const free=t=>t!=='core'&&s.board.cells[t].counters.pollution<3&&!s.board.pieces.some(p=>p.tileId===t&&p.definitionId==='factory');
+  const hits=furnace===undefined?null:companyPollutionRays(furnace).map(ray=>ray.find(free)??null);
+  return {LEFT:one('LEFT'),RIGHT:one('RIGHT'),pollution:hits&&{tiles:hits.filter(Boolean),toxic:hits.filter(x=>!x).length,stop:supply.pollution<6?'supply':null}};
 }

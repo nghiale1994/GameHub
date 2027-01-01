@@ -8,7 +8,7 @@ import { outputs } from '../scripts/build.mjs';
 
 const packBase=new URL('../src/games/dotw/0.1.0/',import.meta.url);
 test('approved original asset pack is exact, versioned and published whole',async()=>{
-  const pack=validateAssetPack(JSON.parse(await readFile(new URL('asset-pack.json',packBase),'utf8')));assert.equal(pack.assets.length,63);const r=createAssetResolver(pack,new URL('https://example.invalid/project/games/dotw/0.1.0/'));
+  const pack=validateAssetPack(JSON.parse(await readFile(new URL('asset-pack.json',packBase),'utf8')));assert.equal(pack.assets.length,64);const r=createAssetResolver(pack,new URL('https://example.invalid/project/games/dotw/0.1.0/'));
   for(const a of pack.assets){const bytes=await readFile(new URL(a.file,packBase));assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256);assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.ok(r.resolve(a.id).url.startsWith('https://example.invalid/project/games/dotw/0.1.0/assets/'));}
   assert.throws(()=>r.resolve('unknown'),/Unknown approved asset/);assert.throws(()=>createAssetResolver(pack,'https://example.invalid/a?secret=1'),/Invalid release base/);
   const bad=structuredClone(pack);bad.assets[0].file='../review.png';assert.throws(()=>validateAssetPack(bad),/Invalid approved asset entry/);for(const a of pack.assets)assert.ok(outputs.includes('games/dotw/0.1.0/'+a.file));assert.ok(outputs.includes('runtime/asset-pack.js'));assert.ok(outputs.includes('games/dotw/0.1.0/entry.js'));

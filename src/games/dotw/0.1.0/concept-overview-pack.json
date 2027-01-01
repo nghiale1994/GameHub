@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packId": "dotw-concept-overviews",
   "version": "0.1.0",
-  "approvalVersion": "r15-2-p1-metal-walls-r1-editorial-r1-critter-r1-limits-r1-user-approved",
+  "approvalVersion": "r15-2-p1-metal-walls-r1-editorial-r1-critter-r1-limits-r1-onescreen-r1-user-approved",
   "assets": [
     {
       "id": "concept-overview-01",
@@ -22,12 +22,12 @@
     {
       "id": "concept-overview-04",
       "file": "assets/concept-overview-04.png",
-      "sha256": "428f0e518adf730f862d4c49df0eeaf2243eb72f30fa7f1a10856a00c3002ecd"
+      "sha256": "41e46ebdfcfe7d6b5c52ae1c5f969f057b89c946c85439c6c0ba9df903887f65"
     },
     {
       "id": "concept-overview-05",
       "file": "assets/concept-overview-05.png",
-      "sha256": "a7e1f8faf6d8d1f21ff76f36cc7ae4d0b1eba18e8084cc794aa21c8b607b55c6"
+      "sha256": "724d130b082ce3dd345f165882470ad89ec983b4e9234eb099511f7a437ea778"
     },
     {
       "id": "concept-overview-07",
@@ -37,7 +37,7 @@
     {
       "id": "concept-overview-08",
       "file": "assets/concept-overview-08.png",
-      "sha256": "8dc3b69717ff0a3cdb16cbb8d6957cfcce8bc52a7bd6ee9f3d0a9cee90ea38e6"
+      "sha256": "8278c175229fa3d8e8dc7990d3d356f3e1af7c3bf4043ab39c5ec5adf1063b69"
     },
     {
       "id": "concept-overview-09",
@@ -52,7 +52,7 @@
     {
       "id": "concept-overview-11",
       "file": "assets/concept-overview-11.png",
-      "sha256": "695531f57bbcbcbe6b99fa64a4511edd6dd8e0a62028c506a53d0d6d9d25d4e2"
+      "sha256": "f5aff1a293287afadc6841df14306b46fbf88e0aca9da940af1a78c608233ad9"
     },
     {
       "id": "concept-overview-12",
@@ -102,22 +102,22 @@
     {
       "id": "concept-overview-25",
       "file": "assets/concept-overview-25.png",
-      "sha256": "f5f57b9bd994245dabeca3503c8810160120feda89afaae95d8bc129a87583c9"
+      "sha256": "f1f72fa49d1ad3e8df8064af4f838baeab4da1fd0410836586620d4fd7eacabe"
     },
     {
       "id": "concept-overview-26",
       "file": "assets/concept-overview-26.png",
-      "sha256": "c10ce2c96798f1c3e3d0bb9e694f29541aabb9cbd4d0a6d60ef7b9bf0bd3343a"
+      "sha256": "37a2d960d5c08a06b2641601b75285b3a356b01a6374c9c651f5659b9d0f467f"
     },
     {
       "id": "concept-overview-27",
       "file": "assets/concept-overview-27.png",
-      "sha256": "4ba5e251947fb5d7b2ac2eb90a4a2f1cebda2db7f40ab20e7d6c8b25aceaf137"
+      "sha256": "279d3ac187df3e7bc9f3761e29af88ac52fc4d2093b338d8849962654c2a85eb"
     },
     {
       "id": "concept-overview-28",
       "file": "assets/concept-overview-28.png",
-      "sha256": "aed07d13b3fb95a6e4fe3f184fc6b6687699d83c0061b6a5510f55b45dfd3779"
+      "sha256": "4ffb14c026e2db916f34f5b4cccab6d98f7582c1a5920522e97489d7e97de457"
     },
     {
       "id": "concept-overview-29",
@@ -132,12 +132,12 @@
     {
       "id": "concept-overview-31",
       "file": "assets/concept-overview-31.png",
-      "sha256": "362f93533a0677674f34aa74a70430a7fc99e36b8e897f76f948ee33a29cd503"
+      "sha256": "bd8e11e575d1f896d5595637ff8bcedd817124e6209c3d6971884b9f5e07dccf"
     },
     {
       "id": "concept-overview-32",
       "file": "assets/concept-overview-32.png",
-      "sha256": "537b1de6968c893ecdab96cdcee5f1e25f7dccf3d36f1e26b0e50c5a6d174287"
+      "sha256": "9542a2de2b58fa77877464097e7d00eec7905981e71e976e3b9eeed7979fd9bc"
     },
     {
       "id": "concept-overview-33",
@@ -147,12 +147,12 @@
     {
       "id": "concept-overview-34",
       "file": "assets/concept-overview-34.png",
-      "sha256": "918ca3633eb3f309ba1e026d1cbb1603e41659e0b1b5ba69db8bf629dafbf33f"
+      "sha256": "cf8883ec7baf723324f2db56e791da2a78083716b7ccb51f986d5cc2895c650a"
     },
     {
       "id": "concept-overview-35",
       "file": "assets/concept-overview-35.png",
-      "sha256": "8fb77b086edf496d3010a1a26e33e7dc35828cff613c1af80ca19141616b7888"
+      "sha256": "60c19b46c301d1487fc105a5433425d338a31adc62b2785eba37ce76f79a6139"
     },
     {
       "id": "concept-overview-40",
@@ -187,7 +187,7 @@
     {
       "id": "concept-overview-47",
       "file": "assets/concept-overview-47.png",
-      "sha256": "38d131e3eac9ac6a2465255b7da2b53b762529046db44af04ec0064a164af7c6"
+      "sha256": "7b1b0e04e23d00466b7cffbe86f0b9211d6dffb1c3a384c03bcc2f9b93c12cae"
     },
     {
       "id": "concept-overview-49",
@@ -202,27 +202,27 @@
     {
       "id": "concept-overview-51",
       "file": "assets/concept-overview-51.png",
-      "sha256": "f5456147cf442de522297ec5c71b9a49d2cde375412673bc64a16a04769f872a"
+      "sha256": "098408d89a9cdad40c6db1b333aa5689a122086b91e276330f60610f79f3a574"
     },
     {
       "id": "concept-overview-53",
       "file": "assets/concept-overview-53.png",
-      "sha256": "74259a075c1c30e5d21e811a3c34476fdba0aa8c7cbd6a80abcdbddfc6e0eef7"
+      "sha256": "93f116a5907bfa98c28de195c88a273068b98b93f7a54efbbbd910c7a29a28ae"
     },
     {
       "id": "concept-overview-54",
       "file": "assets/concept-overview-54.png",
-      "sha256": "70b2a361485eea31326077ea4674bba9d99ef6dc3d0f77355adf7161c4437c95"
+      "sha256": "9d4ea10accc756e7ba66a1efe984b965fc2c84cec0be719b9db6833f1a9e7a12"
     },
     {
       "id": "concept-overview-55",
       "file": "assets/concept-overview-55.png",
-      "sha256": "bfdef9a03be673d3f4bf32b572e5a060f4c0cc70688e24786bc109c0c0a55736"
+      "sha256": "a143039de42510582a66fc7f1de5d7ca97dd174a50bbb3a7d1e1c38bf9495ec8"
     },
     {
       "id": "concept-overview-57",
       "file": "assets/concept-overview-57.png",
-      "sha256": "bee88aeddcdc68b06ba699d004cb35ed7f8c5de6d166fe2e6008e1b0cfcdee93"
+      "sha256": "8ceae40caf30cc67b57a5a9eabb2211a8b5e35e0596aef92b0157343a1505e4c"
     }
   ]
 }

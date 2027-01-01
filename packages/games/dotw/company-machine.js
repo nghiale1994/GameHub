@@ -2,7 +2,7 @@ import factoryCatalog from './content/factory-catalog-v1.json' with {type:'json'
 import {RuleError} from '../../rule-engine/index.js';
 import {copyJson} from '../../engine/codec.js';
 import {companyBoardSupply,companyBoardMarkerView,companySourceCell,companyLocationId} from './company-board-setup.js';
-import {companyEnclosures,companyMechDestinations,companyPollutionRays,planCompanyEngineBeat} from './company-machine-geometry.js';
+import {companyEnclosures,companyMachineForecast,companyMechDestinations,companyPollutionRays,planCompanyEngineBeat} from './company-machine-geometry.js';
 
 const key='dotwMachine',meta=s=>s.extra.dotwCompanyBoard;
 const name=x=>'company-machine-'+x,apply=(h,args={})=>({op:'apply',handler:name(h),args}),call=p=>({op:'call',program:p}),branch=(p,t,e)=>({op:'branch',predicate:name(p),then:name(t),...(e?{else:name(e)}:{})});
@@ -74,7 +74,7 @@ export function bindCompanyMachine({definition,policy,bindings,difficulty}){
     validateExtra(ctx){const {[key]:v,...extra}=ctx.state.extra,s=ctx.state;if(!v||!Array.isArray(v.batch)||!Array.isArray(v.completed)||new Set(v.batch).size!==v.batch.length||new Set(v.completed.map(x=>x.tile)).size!==v.completed.length||!v.batch.every(t=>typeof t==='string')||!v.completed.every(x=>v.batch.includes(x.tile)&&Number.isInteger(x.number)&&x.number>=1&&x.number<=12)||(v.build!==null&&!v.batch.includes(v.build))||v.loss!==undefined&&(s.phase?.outcome!=='supply-shortage'||!['mech','pollution','wall','factory'].includes(v.loss.resource)||!(v.loss.required>v.loss.available&&v.loss.available>=0)))return false;
       if(s.identity){const child=s.zones[shared(s,'machine-child')];if(child.length>1||child.length&&(!current(s,'machine')||machineById.get(definitionId(s,current(s,'machine')))?.type!=='reboot'||!machineById.get(definitionId(s,current(s,'machine')))?.hard||machineById.get(definitionId(s,child[0]))?.type==='reboot'))return false;const m=meta(s);if(m&&s.phase.kind!=='ended'&&(m.toxicTrack>=6||m.reservedPollution!==0))return false;}
       return policy.validateExtra({...ctx,state:{...s,extra}})===true;},
-    projectExtra(ctx){const {state:s}=ctx,{[key]:v,...extra}=s.extra;let child=null;if(s.identity){const id=s.zones[shared(s,'machine-child')][0];if(id){const d=machineById.get(definitionId(s,id));child={sequenceId:'machine-child',actorId:s.deckResolution.machine.actorId,card:{id,definitionId:d.id,label:d.label,description:d.description}};}}return {...policy.projectExtra({...ctx,state:{...s,extra}}),machineChild:child,...(v?.loss?{machineLoss:{...v.loss}}:{}),machineCatalog:companyMachineCatalog(),machineDeck:roomMachineDeck(s)};},
+    projectExtra(ctx){const {state:s}=ctx,{[key]:v,...extra}=s.extra;let child=null;if(s.identity){const id=s.zones[shared(s,'machine-child')][0];if(id){const d=machineById.get(definitionId(s,id));child={sequenceId:'machine-child',actorId:s.deckResolution.machine.actorId,card:{id,definitionId:d.id,label:d.label,description:d.description}};}}return {...policy.projectExtra({...ctx,state:{...s,extra}}),machineChild:child,...(v?.loss?{machineLoss:{...v.loss}}:{}),machineCatalog:companyMachineCatalog(),machineDeck:roomMachineDeck(s),machineForecast:meta(s)&&['collect','act'].includes(s.phase?.phaseId)?companyMachineForecast(s):null};},
     handlers(env){
       const h=policy.handlers(env),rules=s=>env.getPrepared(s).cardRules;
       const defId=(s,id)=>s.identity.cards[id].definitionId;

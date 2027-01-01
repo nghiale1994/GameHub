@@ -1,0 +1,165 @@
+// The one-screen layout: where it is used, what the turn bar says, and what its menu offers.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {turnTrack} from '../src/games/dotw/0.1.0/stage-model.js';
+import {describeDotw} from '../src/games/dotw/0.1.0/entry.js';
+import {createDotwViewBindings,dotwEventChanges,mountDotwView,reduceDotwDigitalFlowPresentation} from '../src/games/dotw/0.1.0/view-bindings.js';
+import {createReferenceRandomIndex} from '../packages/engine/reference-rng.node.js';
+import {dotwRelease,dotwSoloRelease} from '../packages/games/dotw/company-release.node.js';
+
+const base=new URL('../src/games/dotw/0.1.0/',import.meta.url),read=async f=>JSON.parse(await readFile(new URL(f,base),'utf8'));
+const [pack,cardArtPack,ruleConcepts]=await Promise.all(['asset-pack.json','card-art-pack.json','rule-concepts.json'].map(read));
+class TestElement {
+  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.attributes={};this.style={values:{},setProperty(k,v){this.values[k]=v;}};this.className='';this.classList={contains:n=>this.className.split(/\s+/).includes(n),add:n=>{this.className=[...new Set([...this.className.split(/\s+/).filter(Boolean),n])].join(' ');},remove:n=>{this.className=this.className.split(/\s+/).filter(x=>x!==n).join(' ');},toggle:(n,on)=>this.classList[on?'add':'remove'](n)};this.hidden=false;this.disabled=false;this.open=false;this._text='';this.listeners=new Map();}
+  get textContent(){return this._text+this.children.map(n=>n.textContent).join('');}set textContent(v){this._text=String(v);this.children=[];}
+  append(...nodes){for(const n of nodes)if(n instanceof TestElement){if(n.parent)n.parent.children=n.parent.children.filter(x=>x!==n);n.parent=this;}this.children.push(...nodes);}replaceChildren(...nodes){this._text='';this.children=nodes;}setAttribute(k,v){this.attributes[k]=String(v);}addEventListener(k,v){this.listeners.set(k,v);}remove(){}close(){this.open=false;}showModal(){this.open=true;}
+}
+const all=(node,fn)=>[...(fn(node)?[node]:[]),...node.children.flatMap(n=>all(n,fn))];
+const hasClass=(node,cls)=>node.className.split(/\s+/).includes(cls);
+
+const leaders={a:'neztor',b:'guszper'};
+/** Plays both seats to the wanted moment with the first offer each time. */
+function play(solo,stop){
+  const ids=solo?['a']:['a','b'],e=(solo?dotwSoloRelease:dotwRelease).createEngine({members:ids.map(id=>({id,displayName:id==='a'?'An':'Bình'})),settings:{hardMachineCards:2},randomIndex:({upperBound})=>upperBound-1});let n=0;
+  const offers=a=>e.view(a).state.legalActions.filter(x=>x.enabled),send=(a,kind,payload={})=>assert.equal(e.dispatch(a,{actorId:a,commandId:'c'+(++n),expectedRevision:e.view(a).revision,kind,payload}).status,'committed',kind);
+  if(solo)for(const targetId of ['neztor','burren'])send('a','SELECT_FACTION',{targetId});else for(const a of ids)send(a,'SELECT_FACTION',{targetId:leaders[a]});
+  send('a','START_SETUP');
+  const auto=until=>{for(let i=0;i<80;i++){const s=e.view('a').state;if(until(s))return;assert.equal(s.terminal,false);
+    if(s.pendingChoice){const o=solo?'a':s.pendingChoice.ownerId,p=e.view(o).state.pendingChoice;send(o,'ANSWER_CHOICE',{choiceId:p.choiceId,optionId:p.options[0].id});continue;}
+    const step=ids.flatMap(a=>offers(a).map(x=>[a,x])).find(([,x])=>['SELECT_CARD','SKIP_REVEAL','SKIP_REVEAL_ACTIONS','PLACE_INITIAL_CAMP','VOTE_INITIAL_PLAYER','DEAL_SOLO_HAND'].includes(x.kind)&&(x.kind!=='VOTE_INITIAL_PLAYER'||x.targets.some(t=>t.id==='a')));
+    if(!step)throw Error('No way on from '+JSON.stringify(s.world.phase));
+    const [a,x]=step;send(a,x.kind,x.targets?.length?{targetId:(x.kind==='VOTE_INITIAL_PLAYER'?{id:'a'}:x.targets[0]).id}:{});
+  }throw Error('The wanted moment never came');};
+  auto(stop);return e;
+}
+const describe=(state,viewer)=>createDotwViewBindings(pack,base,describeDotw,cardArtPack).describe(state,viewer).stage;
+const acting=s=>s.world.phase?.phaseId==='act';
+function show(t,e,{lying=false}={}){
+  const old=[globalThis.document,globalThis.matchMedia],query={matches:lying,listeners:new Set(),addEventListener(_,f){this.listeners.add(f);},removeEventListener(_,f){this.listeners.delete(f);}};
+  globalThis.document={head:new TestElement('head'),createElement:tag=>new TestElement(tag)};globalThis.matchMedia=q=>/max-device/.test(q)?query:{matches:true,addEventListener(){},removeEventListener(){}};
+  const root=new TestElement('section'),abort=new AbortController(),errors=[],sent=[],compact=[],opened=[];
+  const view=mountDotwView(root,{sessionId:'a',signal:abort.signal,headerSlot:new TestElement('span'),read:async()=>({view:e.view('a'),events:[]}),submit:async c=>{sent.push(c);return {receipt:e.dispatch('a',{...c,actorId:'a'})};},
+    roomMenu:{version:'v9',compact:on=>compact.push(on),items:()=>[{id:'people',label:'Người chơi 2/2',run:()=>opened.push('people')}]}},
+    {pack,cardArtPack,ruleConcepts,base,describe:describeDotw,setupActions:{select:'SELECT_FACTION',clear:'CLEAR_FACTION',finalize:'START_SETUP'},sessionOptions:{pollSchedule:()=>1,pollCancel:()=>{},onError:x=>errors.push(x)}});
+  t.after(()=>{abort.abort();view.dispose();[globalThis.document,globalThis.matchMedia]=old;});
+  const find=a=>all(root,n=>n.dataset.action===a)[0],cls=c=>all(root,n=>hasClass(n,c)),press=async a=>{const b=find(a);assert.ok(b,a);assert.ok(!b.disabled,a+' is closed');await b.listeners.get('click')({stopPropagation(){},preventDefault(){}});};
+  return {root,view,errors,sent,compact,opened,query,find,cls,press};
+}
+
+test('the turn bar names every step of the round once, with the Machine behind each player',()=>{
+  const e=play(false,acting),s=e.view('a').state,track=describe(s,'a').track;
+  assert.deepEqual(track.map(x=>x.kind),['phase','player','machine','player','machine']);assert.equal(track.filter(x=>x.state==='now').length,1);assert.equal(track[1].label,'Lượt của bạn');assert.equal(track[1].state,'now');
+  // During playback the Machine step behind the player who just finished is the current one.
+  const shown=reduceDotwDigitalFlowPresentation(structuredClone(s),{kind:'PHASE_ENTERED',payload:{phaseId:'auto',actorId:null}}),after=turnTrack(describeDotw(shown,'a'),shown,'a',false);
+  assert.deepEqual(after.map(x=>x.state),['done','done','now','next','next']);
+  const solo=play(true,acting).view('a').state,one=describe(solo,'a').track;assert.equal(one.filter(x=>x.state==='now').length,1);assert.equal(one.at(-1).kind,'machine');
+});
+test('the stage takes over after setup, hides the room bar, and gives it back when it closes',async t=>{
+  const m=show(t,play(false,acting));await m.view.refresh();assert.deepEqual(m.errors,[]);
+  assert.equal(m.cls('gh-stage').length,1);assert.deepEqual(m.compact,[true]);assert.equal(all(m.root,n=>n.dataset.tile!==undefined).length,37);
+  // Every basic action has its place; the closed ones are told apart from the open ones.
+  const offers=play(false,acting).view('a').state.legalActions.filter(a=>a.enabled&&m.find('act-'+a.kind));assert.ok(offers.length>0);for(const a of offers)assert.ok(!hasClass(m.find('act-'+a.kind),'gh-tool-off'),a.kind);
+  await m.press('stage-menu');assert.ok(m.find('menu-help')&&m.find('menu-history')&&m.find('menu-machine'));await m.press('menu-room-people');assert.deepEqual(m.opened,['people']);
+  m.view.dispose();assert.deepEqual(m.compact,[true,false]);assert.equal(m.query.listeners.size,0);
+});
+
+test('choosing an action lights its tiles and sends nothing until a tile is pressed',async t=>{
+  const e=play(false,acting),m=show(t,e);await m.view.refresh();await m.press('act-MOVE');assert.equal(m.sent.length,0);
+  const open=e.view('a').state.legalActions.find(a=>a.kind==='MOVE').targets.length;assert.equal(m.cls('gh-hex-target').length,open);assert.ok(open>0);
+  await m.press('act-MOVE');assert.equal(m.cls('gh-hex-target').length,0);assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
+});
+
+test('looking at another player never acts for them, and leads back to the own turn',async t=>{
+  const e=play(false,acting),m=show(t,e);await m.view.refresh();
+  // Whoever the bottom bar shows blinks on the board: the viewer first, then the one looked at, then the Machine's parts.
+  const lit=()=>m.cls('gh-seen').map(n=>n.dataset.action??n.dataset.edge),piece=who=>'piece-'+e.view('a').state.world.board.pieces.find(p=>p.definitionId==='organizer'&&p.ownerId===who).id;
+  assert.deepEqual(lit(),[piece('a')]);await m.press('mate-b');assert.equal(m.sent.length,0);assert.deepEqual(lit(),[piece('b')]);
+  const bar=m.cls('gh-watch')[0];assert.equal(bar.hidden,false);assert.match(bar.textContent,/Bình/);await m.press('watch-close');assert.equal(m.cls('gh-watch')[0].hidden,true);assert.deepEqual(lit(),[piece('a')]);
+  await m.press(all(m.root,n=>/^track-/.test(n.dataset.action??'')&&/máy/i.test((n.attributes['aria-label']??'')+n.textContent))[0].dataset.action);assert.equal(lit().length,3,'the furnace and both engines');assert.deepEqual(m.errors,[]);
+});
+
+test('choosing a Defender waits for its own confirmation',async t=>{
+  const e=play(false,s=>s.world.phase?.phaseId==='collect'&&s.legalActions.some(a=>a.kind==='SELECT_CARD'&&a.enabled)),m=show(t,e);await m.view.refresh();
+  const cards=m.cls('gh-pick');assert.equal(cards.length,e.view('a').state.legalActions.find(a=>a.kind==='SELECT_CARD').targets.length);
+  const id=cards[0].dataset.action;await m.press(id);assert.equal(m.sent.length,0);assert.equal(m.find(id).attributes['aria-pressed'],'true');
+  await m.press('confirm-defender');assert.equal(m.sent.length,1);assert.equal(m.sent[0].kind,'SELECT_CARD');assert.equal('pick-'+m.sent[0].payload.targetId,id);
+});
+
+test('a phone on its side keeps the older layout, and turning it back brings the stage',async t=>{
+  const m=show(t,play(false,acting),{lying:true});await m.view.refresh();assert.ok(!hasClass(m.root,'gh-staged'));assert.ok(!m.compact.includes(true));
+  m.query.matches=false;for(const f of m.query.listeners)f();await m.view.refresh();assert.ok(hasClass(m.root,'gh-staged'));assert.equal(m.compact.at(-1),true);assert.deepEqual(m.errors,[]);
+});
+
+test('the "Giao diện" tab pictures the layout in use, and every number on it has its line',async t=>{
+  const m=show(t,play(false,acting));await m.view.refresh();await m.press('stage-help');await m.press('help-screen');
+  const parts=m.cls('gh-screen-part-guide'),known=new Set(ruleConcepts.concepts.map(c=>c.id));assert.deepEqual(parts.map(p=>p.dataset.part),['board','mine','machine']);
+  for(const p of parts){const marks=c=>all(all(p,n=>hasClass(n,c))[0],n=>hasClass(n,'gh-screen-mark')).map(n=>n.textContent).sort();assert.deepEqual(marks('gh-screen-scene'),marks('gh-screen-notes'),p.dataset.part);}
+  for(const n of m.cls('gh-rule-link'))assert.ok(known.has(n.dataset.action.slice(5)),n.dataset.action);assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
+});
+test('the forecast of the next Machine card is what the card then does',()=>{
+  const ids=['a','b'],e=dotwRelease.createEngine({members:ids.map(id=>({id,displayName:id})),settings:{hardMachineCards:0},randomIndex:createReferenceRandomIndex('5'.repeat(64))}),met=new Set(),sorted=x=>[...x].sort(),key=m=>sorted([m.from,m.to]).join('~');let n=0;
+  const send=(a,kind,payload={})=>e.dispatch(a,{actorId:a,commandId:'f'+(++n),expectedRevision:e.view(a).revision,kind,payload}),offers=a=>e.view(a).state.legalActions.filter(x=>x.enabled);
+  for(const a of ids)send(a,'SELECT_FACTION',{targetId:leaders[a]});assert.equal(e.view('a').state.world.extra.machineForecast??null,null);send('a','START_SETUP');
+  for(let i=0;i<120&&met.size<3;i++){
+    const s=e.view('a').state;if(s.terminal)break;
+    if(s.pendingChoice){const p=e.view(s.pendingChoice.ownerId).state.pendingChoice;send(p.ownerId,'ANSWER_CHOICE',{choiceId:p.choiceId,optionId:p.options[0].id});continue;}
+    const step=ids.flatMap(a=>offers(a).map(x=>[a,x])).find(([,x])=>['SELECT_CARD','SKIP_REVEAL','SKIP_REVEAL_ACTIONS','PLACE_INITIAL_CAMP','VOTE_INITIAL_PLAYER'].includes(x.kind)&&(x.kind!=='VOTE_INITIAL_PLAYER'||x.targets.some(t=>t.id==='a')));
+    if(step){const [a,x]=step;send(a,x.kind,x.targets?.length?{targetId:x.kind==='VOTE_INITIAL_PLAYER'?'a':x.targets[0].id}:{});continue;}
+    const a=s.world.phase.active,{machineForecast:f,dotwCompanyBoard:m}=s.world.extra,at=e.view('a').revision;assert.ok(f);send(a,'END_ACTIONS');
+    const all=e.history('a',at),events=all.slice(all.findIndex(x=>x.kind==='DECK_CARD_REVEALED'&&x.payload.sequenceId==='machine')+1),type=s.world.extra.machineCatalog.machines.find(c=>c.id===all.find(x=>x.kind==='DECK_CARD_REVEALED'&&x.payload.sequenceId==='machine').payload.card.definitionId).type,side=f[m.machineDirection];
+    if(type==='mechs'){met.add(type);assert.deepEqual(events.filter(x=>x.kind==='CELL_COUNTER_CHANGED').slice(0,2).map(x=>x.payload.tileId).sort(),sorted(side.mechs.tiles));}
+    if(type==='pollution'&&!events.some(x=>x.kind==='DOTW_TOXIC_TRIGGERED')){met.add(type);assert.deepEqual(events.filter(x=>x.kind==='CELL_COUNTER_CHANGED').map(x=>x.payload.tileId).sort(),sorted(f.pollution.tiles));assert.equal(events.filter(x=>x.kind==='DOTW_TOXIC_CHANGED').length,f.pollution.toxic);}
+    if(type==='construction'&&!side.construction.stop){met.add(type);const beats=events.filter(x=>x.kind==='DOTW_ENGINE_BEAT').slice(0,2).flatMap(x=>x.payload.markers);assert.deepEqual(beats.filter(x=>x.definitionId==='wall').map(key).sort(),side.construction.walls.map(key).sort());assert.deepEqual(beats.filter(x=>x.definitionId==='engine').map(x=>key(x)+x.rotationDeg).sort(),side.construction.paths.flatMap(p=>p.steps.map(x=>key(x)+x.rotationDeg)).sort());assert.deepEqual(sorted(events.find(x=>x.kind==='DOTW_ENCLOSURES_FROZEN').payload.tiles),sorted(side.construction.factories));}
+  }
+  assert.deepEqual(sorted(met),['construction','mechs','pollution']);
+});
+test('the Machine in the turn bar shows the next card on the board, both ways round, and lets go again',async t=>{
+  const e=play(false,acting),m=show(t,e);await m.view.refresh();const marks=()=>m.cls('gh-mark-tile'),f=e.view('a').state.world.extra.machineForecast;assert.equal(marks().length,0);
+  const machine=all(m.root,n=>/^track-/.test(n.dataset.action??'')&&n.dataset.kind==='machine')[0].dataset.action;await m.press(machine);assert.equal(marks().length,0);assert.equal(m.cls('gh-seen').length,3);assert.equal(m.find('preview-flip').disabled,true);
+  const deck=all(m.root,n=>n.classList?.contains('gh-deck-card')),world=e.view('a').state.world,pick=type=>'preview-'+world.extra.machineDeck.find(id=>world.extra.machineCatalog.machines.find(c=>c.id===id).type===type);assert.equal(deck.length,7);const left=new Set(world.extra.machineDeck);for(const c of ['shared-machine-discard','shared-machine-active'])for(const x of world.cards[c]?.cards??[])left.delete(x.definitionId);
+  assert.equal(deck.filter(b=>b.dataset.left==='true').length,left.size);for(const b of deck)assert.equal(b.dataset.left==='true',left.has(b.dataset.action.slice(8)),b.dataset.action);
+  await m.press(pick('pollution'));assert.equal(marks().length,f.pollution.tiles.length);assert.match(m.cls('gh-preview-text')[0].textContent,/Lò nung/);assert.equal(m.find('preview-flip').disabled,true);assert.equal(m.cls('gh-hex-target').length,0);assert.equal(m.cls('gh-seen').length,1);
+  await m.press(pick('mechs'));assert.match(m.cls('gh-preview-text')[0].textContent,/Hướng (Trái|Phải): /);assert.equal(m.cls('gh-seen').length,2);const now=m.cls('gh-preview-text')[0].textContent;
+  await m.press('preview-flip');assert.match(m.cls('gh-preview-text')[0].textContent,/Nếu đảo sang /);assert.notEqual(m.cls('gh-preview-text')[0].textContent,now);
+  await m.press(pick('mechs'));assert.equal(marks().length,0);assert.equal(m.cls('gh-watch')[0].hidden,false);
+  await m.press(pick('mechs'));await m.press('watch-close');assert.equal(marks().length,0);assert.equal(m.cls('gh-watch')[0].hidden,true);
+  // The chosen action waits behind the preview and is still chosen afterwards.
+  await m.press('act-MOVE');const lit=m.cls('gh-hex-target').length;assert.ok(lit>0);await m.press(machine);await m.press(pick('construction'));assert.equal(m.cls('gh-hex-target').length,0);await m.press('watch-close');assert.equal(m.cls('gh-hex-target').length,lit);
+  // Every counter only opens its explanation.
+  for(const id of ['mech','wall','pollution','factory','toxic','machine-direction']){const box=m.cls('gh-dialog')[0];box.open=false;await m.press('counter-'+id);assert.equal(box.open,true,id);assert.equal(marks().length,0);}
+  assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
+});
+const choosing=s=>s.legalActions.some(x=>x.kind==='SELECT_CARD'&&x.enabled);
+test('a Defender in hand shows how far one point takes it, exactly as the move itself allows',async t=>{
+  const e=play(false,choosing),m=show(t,e);await m.view.refresh();assert.equal(m.cls('gh-mark-tile').length,0);
+  const card=e.view('a').state.world.extra.dotwCardReach,pick=all(m.root,n=>/^pick-/.test(n.dataset.action??''))[0],id=pick.dataset.action.slice(5);await m.press('pick-'+id);
+  const shown=m.cls('gh-mark-tile');assert.ok(shown.length>0);assert.ok(shown.every(n=>n.dataset.tone==='see'));assert.ok(Object.values(card.a).some(x=>x.length===shown.length));assert.match(m.cls('gh-dock-say')[0].textContent,/Viền trắng: 1 điểm là tới/);
+  await m.press('pick-'+id);assert.equal(m.cls('gh-mark-tile').length,0);assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
+});
+test('each part of a faction card opens its own thing, from the card and from the bottom bar',async t=>{
+  const m=show(t,play(false,acting));await m.view.refresh();const box=m.cls('gh-dialog')[0],opens=async id=>{box.open=false;await m.press(id);assert.equal(box.open,true,id);box.open=false;};
+  for(const id of ['mate-metrics-b','mate-items-b','mate-cards-b'])await opens(id);assert.equal(m.cls('gh-watch')[0].hidden,true);
+  await m.press('mate-b');assert.equal(m.cls('gh-watch')[0].hidden,false);for(const id of ['watch-metrics','watch-items','watch-cards'])await opens(id);
+  assert.equal(all(m.cls('gh-watch-buttons')[0],n=>n.tag==='button').length,2);assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
+});
+test('on a tall screen one tab opens the faction cards, and finding a leader closes them',async t=>{
+  const old=globalThis.window;globalThis.window={innerWidth:390,innerHeight:844,addEventListener(){},removeEventListener(){}};t.after(()=>{globalThis.window=old;});
+  const m=show(t,play(true,acting));await m.view.refresh();const panel=m.cls('gh-drawer-panel')[0];assert.equal(panel.hidden,true);assert.equal(all(panel,n=>hasClass(n,'gh-mate')).length,1);
+  await m.press('stage-mates');assert.equal(panel.hidden,false);assert.equal(m.find('stage-mates').attributes['aria-expanded'],'true');
+  await m.press(m.cls('gh-mate-find')[0].dataset.action);assert.equal(panel.hidden,true);assert.equal(m.cls('gh-watch')[0].hidden,false);assert.deepEqual(m.errors,[]);
+});
+test('a change of a number says where it happened, which number and by how much',()=>{
+  const said=(kind,payload)=>dotwEventChanges({kind,payload});
+  assert.deepEqual(said('RESOURCE_CHANGED',{actorId:'a',resourceId:'damage',before:1,after:2}),[{actorId:'a',resource:'hp',amount:-1}]);
+  assert.deepEqual(said('RESOURCE_CHANGED',{actorId:'a',resourceId:'support',before:0,after:1}),[{actorId:'a',resource:'support',amount:1}]);
+  assert.deepEqual(said('CELL_COUNTER_CHANGED',{tileId:'t',counterId:'pollution',before:3,after:0}),[{tileId:'t',resource:'pollution',amount:-3}]);
+  assert.deepEqual(said('CELL_COUNTER_CHANGED',{tileId:'t',counterId:'mech',before:1,after:2}),[{tileId:'t',resource:'mech',amount:1}]);
+  assert.deepEqual(said('PIECE_PLACED',{definitionId:'camp',pieceId:'p',ownerId:'a',tileId:'t'}),[{actorId:'a',pieceId:'p',amount:1}]);
+  assert.deepEqual(said('EDGE_MARKER_CHANGED',{marker:{assetId:'breach-gold'}}),[{color:'gold',resource:'breach',amount:1}]);
+  for(const [kind,payload] of [['EDGE_MARKER_CHANGED',{marker:{assetId:'wall'},repaired:true}],['RESOURCE_CHANGED',{actorId:'a',resourceId:'ap',before:2,after:2}],['PIECE_MOVED',{pieceId:'p'}]])assert.deepEqual(said(kind,payload),[]);
+});
+test('a solo game shows both factions while a card is chosen, and the card names the leader to look at',async t=>{
+  const e=play(true,choosing),m=show(t,e);await m.view.refresh();assert.equal(m.cls('gh-mate').length,2);
+  const card=all(m.root,n=>/^pick-(?!deck)/.test(n.dataset.action??'')&&!n.disabled)[0];await m.press(card.dataset.action);assert.ok(m.cls('gh-mark-tile').length>0);assert.equal(m.cls('gh-seen').length,1);assert.deepEqual(m.errors,[]);
+});

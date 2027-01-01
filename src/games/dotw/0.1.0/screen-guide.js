@@ -61,7 +61,41 @@ const example=[figure('mech',7,20,'mech','Cơ giáp',19),figure('wall',12,34,'wa
 const exampleLeft=[{type:'pollution',hard:false},{type:'mechs',hard:false},{type:'construction',hard:false},{type:'construction',hard:true}];
 
 /** The "Giao diện" tab: the board, a faction card and the Machine side, each with a numbered example. */
-export function screenGuide(rich,{critterMoon=false,solo=false}={}){
+export function screenGuide(rich,options={}){const older=olderGuide(rich,options);return {...older,stage:stageGuide(rich,older,options)};}
+/** The same tab for the one-screen layout: the picture follows that screen, the legend and the Machine part stay. */
+function stageGuide(rich,older,{critterMoon=false,solo=false}){
+  const everyone=solo?'bạn':'cả nhóm',[map,,machine]=older.parts,hp=[1,1,1,0].map(on=>({assetId:'hud-hp',off:!on}));
+  return {lead:rich('Bấm vào con số, hình hoặc nút trong ván để đọc chú thích. Chữ gạch chân mở luật. Hình dưới đây chỉ là ví dụ.'),parts:[
+    {id:'board',title:'Phần trên và bàn chơi',scene:{kind:'stage',label:'Thanh lượt ở trên, bộ đếm của Máy, bàn chơi, mục tiêu và '+(solo?'phe còn lại':'đồng đội'),rows:map.scene.rows,rowsMark:4,groups:[
+      {mark:1,area:'track',art:[{assetId:'portrait-boar',face:true}],text:'Lượt của '+(solo?'The Order':'bạn'),after:[{assetId:'mech'},...(solo?[]:[{assetId:'portrait-bear',face:true},{assetId:'mech'}])]},
+      {mark:2,area:'counters',metrics:[...example,figure('toxic',3,6,'hud-toxic','Thang độc tố'),figure('rewild',1,12,'rewild','Dấu phục hồi'),figure('fallen',1,2,'pile-fallen','Ngã xuống'),{id:'direction',value:'Trái',assetId:'engine-profile',label:'Hướng Máy'}]},
+      {mark:3,area:'goals',lines:['Xây trại 2/6','Vào Lõi']},{mark:5,area:'menu',lines:['☰']},
+      {mark:6,area:'mate',art:[{assetId:'portrait-bear',face:true}],metrics:[figure('support',1,2,'hud-support','Ủng hộ'),figure('camp',2,6,'camp-purple','Trại'),figure('breach',1,6,'hud-breach','Tường đã đục')]}]},
+      items:[
+        {mark:1,text:rich('Thứ tự lượt: ai đang đi, ai đi tiếp. Sau mỗi '+(solo?'lượt':'người')+', Máy [rút một lá|BUOC_RUT_BAI_MAY]. Bấm một mặt: Thủ lĩnh đó trên bàn nhấp nháy và thanh dưới hiện người đó. Thanh dài thì vuốt ngang để xem tiếp.')},
+        {mark:2,text:rich('Bộ đếm của Máy. Mỗi số có một [giới hạn|THIEU_KHO], vượt quá thì '+everyone+' thua. Nền đỏ là sắp tới giới hạn. Dòng cuối là [hướng Máy|HUONG_MAY]. Bấm một dòng để đọc ý nghĩa.')},
+        {mark:3,text:rich('Mục tiêu: [xây đủ trại|XAY_TRAI], rồi [xâm nhập Lõi|XAM_NHAP_LOI].')},
+        {mark:4,text:rich('Bàn chơi. Ô viền vàng là chỗ bấm được. Khi bạn chọn Thủ vệ, ô viền trắng là nơi Thủ vệ đó đi 1 điểm là tới.')},
+        {mark:5,text:rich('Menu: Hướng dẫn, Lịch sử, Phe người máy và phòng chơi.')},
+        {mark:6,text:rich((solo?'Phe còn lại':'Đồng đội')+': sinh lực, Thủ vệ, ủng hộ, trại, tường đã đục và vật phẩm. '+'Bấm từng phần để xem bài, chỉ số, vật phẩm hoặc tìm Thủ lĩnh. Trên điện thoại để dọc, bấm nút có các mặt ở cạnh phải bàn để mở danh sách Thẻ phe.')}],
+      legend:{title:map.legend.title,items:map.legend.items.map(i=>i.assetId==='portrait-boar'?{...i,text:rich('Thủ lĩnh của mỗi phe.')}:i.assetId==='pollution'?{...i,text:rich('Ô nhiễm là lớp bùn xanh dâng từ đáy ô, có ghi số. Mỗi ô tối đa 3.')}:i)}},
+    {id:'mine',title:'Khung của bạn',scene:{kind:'stage',label:'Thanh dưới với Thủ vệ, chỉ số, vật phẩm, hành động, bài và nút kết thúc lượt',groups:[
+      {mark:1,area:'face',art:[{assetId:'portrait-boar',card:true}]},
+      {mark:2,area:'figures',metrics:[figure('support',1,2,'hud-support','Ủng hộ'),figure('camp',2,6,'camp-orange','Trại'),figure('breach',1,6,'hud-breach','Tường đã đục')],after:[...hp,{assetId:'hud-ap'},{assetId:'hud-ap'}]},
+      {mark:3,area:'items',art:[['item-maps',1],['item-rockets',0],['item-bread',1],['item-potions',0],...(critterMoon?[['critter-bee',1]]:[])].map(([assetId,on])=>({assetId,item:true,off:!on}))},
+      {mark:4,area:'tools',tools:[{assetId:'status-active-run',text:'Di chuyển'},{assetId:'pollution',text:'Dọn ô nhiễm'},{assetId:'factory',off:true}]},
+      {mark:5,area:'cards',tools:[{assetId:'pile-hand',text:'Bài'}]},{mark:6,area:'end',tools:[{text:'Kết thúc lượt'}]}]},
+      items:[
+        {mark:1,text:rich('[Thủ vệ đang hoạt động|THU_VE_DANG_HOAT_DONG]. Bấm hình để tìm Thủ lĩnh của bạn trên bàn. Trên máy tính, bấm tên để đọc lá.')},
+        {mark:2,text:rich('[Ủng hộ|UNG_HO], [trại|TRAI_VA_TRAI_KHOI_DAU], tường đã [đục|DUC_LO_TUONG], [sinh lực|SAT_THUONG_VA_SINH_LUC] và [điểm hành động|HANH_DONG_AP]. Bấm để đọc ý nghĩa từng số.')},
+        {mark:3,text:rich('[Vật phẩm|DUNG_VAT_PHAM]'+(critterMoon?' và [Linh trùng|LINH_TRUNG]':'')+'. Hình mờ là chưa có; bấm để biết công dụng và chỗ lấy.')},
+        {mark:4,text:rich('Hành động. Bấm một nút: bàn có chỗ sáng thì bấm tiếp vào đó, không có thì game làm ngay tại ô đang đứng. Nút đang chọn có dấu ×, bấm lại để thôi. Nút mờ là chưa làm được; bấm để biết lý do.')},
+        {mark:5,text:rich('Bài của bạn: Tay bài, Bộ bài, Đã dùng và Đã ngã xuống.')},
+        {mark:6,text:rich('Kết thúc lượt. Sau đó Máy rút một lá.')}]},
+    {...machine,note:rich('Mở phần này bằng nút “Bài Máy” cạnh bộ đếm, hoặc trong Menu.')}],
+    tip:{...older.tip,lines:['Tìm Thủ lĩnh: bấm mặt người đó. Hình nhấp nháy tới khi bạn xem người khác'+(solo?'.':', và chỉ bạn thấy.'),'Bấm Máy trên thanh lượt để tìm lò nung và hai động cơ, xem lá Máy nào còn, lá nào đã rút, và bấm một lá để xem trước trên bàn.']}};
+}
+function olderGuide(rich,{critterMoon=false,solo=false}={}){
   const everyone=solo?'bạn':'cả nhóm',panel=machinePanel({left:exampleLeft,total:7,factoriesLeft:11,counters:example,board:null,ended:false});
   return {lead:rich('Bấm vào một nhóm số hoặc biểu tượng trong ván để đọc chú thích của nhóm đó. Hình dưới đây chỉ là ví dụ.'),parts:[
     {id:'board',title:'Bản đồ',scene:{kind:'board',label:'Bản đồ với bốn nhóm số ở bốn góc',

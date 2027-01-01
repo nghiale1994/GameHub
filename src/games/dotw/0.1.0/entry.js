@@ -207,7 +207,7 @@ export function describeDotw(state,viewer){
   const rows=arr(w.roster),assignments=new Map(rows.map(r=>[r.id,leaders.get(selection?.participants.find(p=>p.actorId===r.id)?.selected)]));
   const coreLayout=w.board?coreSlotLayout(arr(w.board.edgeMarkers).find(m=>m.definitionId==='gate'),w.board.tiles):undefined;const board=w.board&&{...w.board,tiles:w.board.tiles.map(t=>t.terrainId==='core'&&coreLayout?{...t,slotLayout:coreLayout}:t),edgeMarkers:w.board.edgeMarkers?.map(m=>dotwEdgeArt(m,w.board.tiles)),pieces:w.board.pieces.map(p=>{
     const l=assignments.get(p.ownerId),f=factions.get(l?.factionId);
-    return {...p,visualSlot:({organizer:'organizers',camp:'top',factory:'bottom',furnace:'bottom',rewild:'bottom'}[p.definitionId]??'organizers'),factionColor:colors[f?.id],visualActive:p.definitionId==='organizer'&&w.phase?.active===p.ownerId&&!state.terminal,assetId:p.definitionId==='organizer'?(portrait[l?.id]??l?.assetId):p.definitionId==='camp'?'camp-'+colors[f?.id]:({factory:'factory',furnace:'furnace',rewild:'rewild'}[p.definitionId]??p.assetId),label:p.definitionId==='organizer'?l?.label??'Thủ lĩnh':({camp:'Trại',factory:'Nhà máy',furnace:'Lò nung',rewild:'Dấu phục hồi'}[p.definitionId]??p.label)};
+    return {...p,visualSlot:({organizer:'organizers',camp:'top',factory:'bottom',furnace:'bottom',rewild:'bottom'}[p.definitionId]??'organizers'),...(p.definitionId==='furnace'?{glowAssetId:'furnace-fire',effect:'smoke'}:{}),factionColor:colors[f?.id],visualActive:p.definitionId==='organizer'&&w.phase?.active===p.ownerId&&!state.terminal,assetId:p.definitionId==='organizer'?(portrait[l?.id]??l?.assetId):p.definitionId==='camp'?'camp-'+colors[f?.id]:({factory:'factory',furnace:'furnace',rewild:'rewild'}[p.definitionId]??p.assetId),label:p.definitionId==='organizer'?l?.label??'Thủ lĩnh':({camp:'Trại',factory:'Nhà máy',furnace:'Lò nung',rewild:'Dấu phục hồi'}[p.definitionId]??p.label)};
   })};
   const cards=w.cards??{},zone=id=>arr(cards[id]?.cards),count=id=>cards[id]?.count??0;
   const described=(c,active=false)=>({...byCard.get(c.definitionId),id:c.id,definitionId:c.definitionId,label:byCard.get(c.definitionId)?.label??c.label??c.definitionId,description:byCard.get(c.definitionId)?.description??c.description,active});
@@ -266,6 +266,8 @@ export function describeDotw(state,viewer){
     pile('Bài Nhà máy','pile-deck',factories.filter(c=>!factoryOut.has(c.id)).map(c=>({...c,...cardArt(c.id,'factory')})),'Bộ bài Nhà máy có '+factories.length+' lá. Trên đây là các lá còn trong bộ bài, không theo thứ tự rút.','shared-factory-active'),
     pile('Nhà máy đã dùng','pile-used',zone('shared-factory-discard').map(c=>displayMachine(c,'factory')))]}:null;
   const machineSide=machineLibrary?machinePanel({left:deckLeft,total:roomDeck.length,factoriesLeft:machineLibrary.tabs[2].cards.length,counters:hudCounters.filter(x=>x.id!=='toxic').map(limited),board,ended:!!state.terminal}):null;
+  // The whole deck of this room in printed order, with what has already come out of it.
+  if(machineSide)machineSide.deck=roomDeck.map(c=>({id:c.id,type:c.type,hard:c.hard===true,left:!machineOut.has(c.id),next:next?.definitionId===c.id}));
   const phase=w.phase,stage=phase?.phaseId;
   const me=roster.find(r=>r.id===viewer),leader=board?.pieces.find(p=>p.definitionId==='organizer'&&p.ownerId===viewer);let actionMenu=null;
   if(me&&leader&&stage==='act'&&phase.active===viewer&&!me.finished&&!state.terminal){

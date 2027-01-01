@@ -44,6 +44,7 @@
 .gh-motion-die strong{padding:.3rem .7rem;border-radius:.5rem;background:#fffdf5;border:2px solid #3f8a68;color:#123f31;font-size:.9rem;white-space:nowrap}
 .gh-motion-die strong[data-tone=danger]{border-color:#b3261e;color:#8c1d18}
 .gh-motion-ring{position:absolute;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:radial-gradient(closest-side,#ffd24a59 60%,#ff7a00f2)}
+.gh-float-layer{z-index:8}.gh-motion-float{position:absolute;display:flex;align-items:center;gap:.12em;color:#fff;font-weight:900;font-size:clamp(1.3rem,3.6cqw,1.9rem);line-height:1;white-space:nowrap;-webkit-text-stroke:.22em #10231c;paint-order:stroke fill;filter:drop-shadow(0 2px 2px #0009)}.gh-motion-float img{width:1.25em;height:1.25em;object-fit:contain}
 .gh-motion-notice{position:absolute;inset:0;display:grid;place-items:center}
 .gh-notice-text{display:flex;align-items:center;gap:.7rem;max-width:88%;padding:.6rem 1.1rem;border-radius:.7rem;background:#fffdf5;border:3px solid #6d5344;color:#3a281c;box-shadow:0 .5rem 1.4rem #0006}
 .gh-notice-text strong{display:block;font-size:clamp(1rem,3cqw,1.5rem);line-height:1.25}.gh-notice-text span{display:block;font-size:clamp(.78rem,2cqw,1rem);line-height:1.35}

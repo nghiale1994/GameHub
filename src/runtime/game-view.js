@@ -1,3 +1,5 @@
+import { createStage } from './stage-view.js';
+import { drawBoardMarks } from './board-marks.js';
 import { createActionSession } from './action-session.js';
 import { axialBoardLayout } from './board-layout.js';
 import { createBoardMotion,createBoardPings } from './board-motion.js';
@@ -80,7 +82,7 @@ const errorNames={STALE_REVISION:'Trạng thái vừa thay đổi. Hãy chọn l
 /** A reusable game view, loaded only from a joined game runtime. describe()
  * supplies labels/visible board/hand/roster from the viewer's projection.
  * The UI never decides legal targets, effects, costs or outcomes. */
-export function mountGameView(root,context,{describe,setupActions,resourceLabel=id=>id,resourceAsset=()=>null,eventLabel=defaultEventLabel,assetResolver=null,eventAsset=()=>null,eventRoll=()=>null,rollFaces=[],eventNotice=()=>null,changedAsset=()=>null,historyView=null,chains={},sessionOptions={},setupRenderer=null,compactGuide=false,concepts=null}={}){
+export function mountGameView(root,context,{describe,setupActions,resourceLabel=id=>id,resourceAsset=()=>null,eventLabel=defaultEventLabel,assetResolver=null,eventAsset=()=>null,eventRoll=()=>null,rollFaces=[],eventNotice=()=>null,changedAsset=()=>null,eventChanges=null,historyView=null,chains={},sessionOptions={},setupRenderer=null,compactGuide=false,concepts=null}={}){
   if(typeof describe!=='function'||typeof resourceLabel!=='function'||typeof resourceAsset!=='function'||typeof eventLabel!=='function'||typeof eventAsset!=='function'||(assetResolver!==null&&typeof assetResolver.resolve!=='function')||!setupActions||!['select','clear','finalize'].every(k=>typeof setupActions[k]==='string'))throw new TypeError('Invalid game view adapter');
   const stylesheet=el('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('game-view.css',import.meta.url).href;document.head.append(stylesheet);
   root.classList.add('gh-game');if(compactGuide)root.classList.add('gh-inline-guidance');
@@ -91,7 +93,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   function placeHistory(){historyButton.classList.toggle('gh-history-top',wide.matches);if(wide.matches)context.headerSlot.append(historyButton);else header.append(historyButton);}
   if(wide){placeHistory();wide.addEventListener?.('change',placeHistory);}
   const roster=el('aside','','gh-roster'),rosterRows=el('div'),rosterTabs=el('div','','gh-library-tabs');const rosterTitle=el('h2','Người chơi');roster.append(rosterTitle,rosterTabs,rosterRows);let rosterMode='defenders';
-  const guide=el(compactGuide?'div':'aside','','gh-guide'),guideBody=el('div','','gh-guide-body'),eventBox=el('div','','gh-event'),feedback=el('p','','gh-feedback');eventBox.setAttribute('role','status');feedback.setAttribute('role','status');if(!compactGuide)guide.append(el('h2','Hướng dẫn'));if(compactGuide){const live=el('div','','gh-guide-live');live.append(eventBox,feedback);header.append(live,guide);guide.append(guideBody);}else guide.append(guideBody,eventBox,feedback);
+  const live=el('div','','gh-guide-live'),guide=el(compactGuide?'div':'aside','','gh-guide'),guideBody=el('div','','gh-guide-body'),eventBox=el('div','','gh-event'),feedback=el('p','','gh-feedback');eventBox.setAttribute('role','status');feedback.setAttribute('role','status');if(!compactGuide)guide.append(el('h2','Hướng dẫn'));if(compactGuide){header.append(live,guide);live.append(eventBox,feedback);guide.append(guideBody);}else guide.append(guideBody,eventBox,feedback);
   const mapShell=el('section','','gh-map-shell'),map=el('div','','gh-map');mapShell.setAttribute('aria-label','Bàn cờ');const hud=el('div','','gh-map-hud');hud.hidden=true;mapShell.append(hud,map);
   const layout=el('div','','gh-board-layout');if(compactGuide)layout.append(mapShell,roster);else layout.append(mapShell,guide,roster);
   const result=el('section','','gh-result');result.hidden=true;
@@ -100,6 +102,13 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   const pieceMenu=el('div','','gh-piece-menu');pieceMenu.hidden=true;pieceMenu.setAttribute('role','menu');
   root.replaceChildren(header,result,layout,modal,pieceMenu);
   let disposed=false,lastRender='',campDraft=null,campOwner=null,handDraft=null,libraryView=null,menuLevel=null,menuAnchor=null,ruleHistory=[],ruleOrigin=null,ruleReturn=null,helpShown=false,choicePrompt=null,choiceDraft=null,prompted=null,endShown=false,historyState=null,historyCount=0,located=null,locateTimer=null;
+  // The one-screen layout, for a game whose view model describes it.
+  const stage=compactGuide?createStage({el,button,addImage,metric,appendRuns,api:{
+    openHelp:()=>openHelp(),openMenu:()=>openStageMenu(),openMachine:()=>openMachineSide(),openRule:id=>{if(concepts?.get(id))openConcept(id);},
+    openInfo:zone=>{if(renderHudInfo(zone,stageHud)&&!modal.open)modal.showModal();},openCards:id=>{const p=rosterNow.find(r=>r.id===id);if(p?.library)openLibrary(p.library,0,id);},
+    watch:id=>{preview=null;watching=watching===id&&id!==null?null:id;rerender();showBoard();},preview:id=>{preview=preview?.card!==id?{card:id,flipped:preview?.flipped===true}:null;rerender();showBoard();},flipPreview:()=>{if(preview)preview={...preview,flipped:!preview.flipped};rerender();},openItem:id=>{openItem=id;rerender();},redraw:()=>rerender(),
+    choose:kind=>{void session.chooseAction(kind);rerender();},cancel:()=>{openItem=null;session.cancelSelection();}}}):null;
+  let staged=false,watching=null,preview=null,marks=null,openItem=null,stageHud=null,turnKey='',stageZones=null;
   const pings=createBoardPings();let seenPing=0,rosterNow=[],firstTap=null,pressAt=null;
   const motion=createBoardMotion(),durationOf=e=>(sessionOptions.durationFor??defaultEventDuration)(e),assetUrl=id=>id&&assetResolver?assetResolver.resolve(id).url:null;
   function imageFor(assetId,cls){if(!assetId)return null;if(!assetResolver)throw new TypeError('Missing release asset resolver');const a=assetResolver.resolve(assetId),img=el('img','',cls);img.src=a.url;img.alt='';img.dataset.asset=assetId;img.draggable=false;return img;}
@@ -322,7 +331,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     if(tabs){tabs.setAttribute('role','tablist');for(const [id,label] of [['guide','Cách chơi'],...(help.game?[['game','Ván đấu']]:[]),...(help.screen?[['screen','Giao diện']]:[]),['rules','Tra luật']]){const b=button(label,'help-'+id,()=>openHelp(help,id));b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===tab));tabs.append(b);}}
     if(tabs&&tab==='rules'){modalBody.replaceChildren(tabs,...ruleIndex(help.rules));modalBody.scrollTop=0;if(!modal.open)modal.showModal();return;}
     if(tabs&&tab==='game'&&help.game){modalBody.replaceChildren(tabs,...gameFlow(help.game));modalBody.scrollTop=0;if(!modal.open)modal.showModal();return;}
-    if(tabs&&tab==='screen'&&help.screen){modalBody.replaceChildren(tabs,...screenGuide(help.screen));modalBody.scrollTop=0;if(!modal.open)modal.showModal();return;}
+    if(tabs&&tab==='screen'&&help.screen){modalBody.replaceChildren(tabs,...screenGuide(stage?.allowed()?help.screen.stage??help.screen:help.screen));modalBody.scrollTop=0;if(!modal.open)modal.showModal();return;}
     const steps=el('ol','','gh-help-steps');for(const step of array(help.steps))steps.append(appendRuns(el('li'),step));
     const start=button(help.action??'Đóng','help-start',()=>modal.close());start.classList.add('gh-help-start');
     modalBody.replaceChildren(...(tabs?[tabs]:[]),...(help.intro?[el('p',help.intro,'gh-help-intro')]:[]),appendRuns(el('p','','gh-help-lead'),help.lead),steps,appendRuns(el('p','','gh-help-note'),help.note),...(help.goals?[goalBoxes(help.goals)]:[]),start);
@@ -334,9 +343,10 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   // What the screen shows: an example picture of each part, numbered, and a line for each number.
   function screenGuide(guide){
     const mark=(parent,n)=>{const b=el('span',String(n),'gh-screen-mark');b.setAttribute('aria-hidden','true');parent.append(b);},group=(parent,cls,n,fill)=>{const box=el('div','',cls);mark(box,n);fill(box);parent.append(box);return box;};
+    const hexField=(field,rows)=>{for(const line of rows){const row=el('div','','gh-screen-hexes');for(const [ground,...parts] of line){const hex=el('div','','gh-screen-hex');addImage(hex,ground,'gh-screen-ground');const on=el('div','','gh-screen-parts');for(const id of parts)addImage(on,id,'gh-screen-part');hex.append(on);row.append(hex);}field.append(row);}};
     const figures={
       board(root,s){
-        const field=el('div','','gh-screen-field');for(const line of s.rows){const row=el('div','','gh-screen-hexes');for(const [ground,...parts] of line){const hex=el('div','','gh-screen-hex');addImage(hex,ground,'gh-screen-ground');const on=el('div','','gh-screen-parts');for(const id of parts)addImage(on,id,'gh-screen-part');hex.append(on);row.append(hex);}field.append(row);}
+        const field=el('div','','gh-screen-field');hexField(field,s.rows);
         root.append(field);for(const c of s.corners)group(root,'gh-screen-corner',c.mark,box=>{for(const m of c.metrics)metric(box,m);}).dataset.corner=String(c.mark);
       },
       faction(root,s){
@@ -347,7 +357,13 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
         group(card,'gh-screen-group gh-screen-items',4,box=>{for(const i of s.items){const item=el('span','','gh-screen-item');item.dataset.available=String(i.available);addImage(item,i.assetId,'gh-metric-art');box.append(item);}});
         group(card,'gh-screen-group gh-screen-piles',5,box=>{for(const p of s.piles)metric(box,{id:p.assetId,value:p.count,assetId:p.assetId});});
       },
-      opponent(root,s){opponentPanel(root,s.panel,{last:s.last,mark});}
+      opponent(root,s){opponentPanel(root,s.panel,{last:s.last,mark});},
+      // The one-screen layout in small: each numbered group stands where it stands in the game.
+      stage(root,s){
+        const art=(box,list)=>{for(const a of array(list)){const one=el('span','','gh-mini-art');for(const k of ['face','card','item','off'])if(a[k])one.dataset[k]='true';addImage(one,a.assetId,'');box.append(one);}};
+        if(s.rows)group(root,'gh-mini-field',s.rowsMark,box=>{const field=el('div','','gh-screen-field');hexField(field,s.rows);box.append(field);}).dataset.area='field';
+        for(const g of s.groups)group(root,'gh-mini-group',g.mark,box=>{art(box,g.art);if(g.text)box.append(el('strong',g.text));for(const m of array(g.metrics))metric(box,m);for(const t of array(g.lines))box.append(el('span',t,'gh-mini-line'));for(const t of array(g.tools)){const tool=el('span','','gh-mini-tool');if(t.off)tool.dataset.off='true';addImage(tool,t.assetId,'');if(t.text)tool.append(el('span',t.text));box.append(tool);}art(box,g.after);}).dataset.area=g.area;
+      }
     };
     return [appendRuns(el('p','','gh-help-lead'),guide.lead),...guide.parts.map(part=>{
       const section=el('section','','gh-screen-part-guide'),scene=el('div','','gh-screen-scene'),picture=el('div','','gh-screen-picture'),list=el('ol','','gh-screen-notes');section.dataset.part=part.id;
@@ -541,9 +557,38 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   // The guide has a fixed size. Text, choices and confirmation each keep their
   // own zone and scroll inside it, so no phase can push the board down.
   function arrangeGuide(){
+    stageZones=null;
     const text=el('div','','gh-guide-text'),choices=el('div','','gh-guide-choices'),commit=el('div','','gh-guide-commit');
     const nodes=[...guideBody.children],isLock=n=>n.className.includes('gh-lock');for(const node of [...nodes.filter(isLock),...nodes.filter(n=>!isLock(n))]){const action=node.dataset.action;(!action?text:/^(confirm-|commit$|cancel-|retry$|undo$|END_ACTIONS$)/.test(action)?commit:choices).append(node);}
+    if(staged){stageZones={text:text.children.length?text:null,choices:choices.children.length?choices:null,commit:commit.children.length?commit:null};guideBody.replaceChildren();return;}
     guideBody.replaceChildren(text,...[choices,commit].filter(zone=>zone.children.length));
+  }
+  // Moves the shared parts between the two layouts: the board, the event line and the guide.
+  function arrange(on){
+    if(on===staged)return;staged=on;root.classList.toggle('gh-staged',on);context.roomMenu?.compact?.(on);
+    if(on){root.replaceChildren(stage.node,result,modal,pieceMenu);stage.board.append(mapShell);}
+    else{layout.replaceChildren(mapShell,roster);header.append(live,guide);root.replaceChildren(header,result,layout,modal,pieceMenu);watching=null;preview=null;openItem=null;}
+    if(typeof window!=='undefined'&&typeof Event==='function')window.dispatchEvent?.(new Event('resize'));
+  }
+  function showBoard(){const box=map.getBoundingClientRect?.();if(box&&typeof window!=='undefined'&&(box.top<0||box.top>window.innerHeight-120))mapShell.scrollIntoView?.({block:'start'});}
+  // Pieces that pulse while their owner is the one the bottom bar shows.
+  function seenParts(board,viewer,own){
+    if(marks?.parts)return new Set(marks.parts);const who=watching??marks?.owner??(own?viewer:null);if(!who)return new Set();
+    if(who==='machine')return new Set([...array(board?.pieces).filter(p=>p.definitionId==='furnace'),...array(board?.edgeMarkers).filter(m=>m.definitionId==='engine')].map(x=>x.id));
+    return new Set(array(board?.pieces).filter(p=>p.definitionId==='organizer'&&p.ownerId===who).map(p=>p.id));
+  }
+  function openMachineSide(){
+    const snap=session.snapshot(),model=describe(snap.authoritative.state,viewerOf(snap.authoritative.state));if(!model.machineLibrary)return;rosterLibrary=model.machineLibrary;
+    modal.dataset.kind='machine-side';modalTitle.textContent='Phe người máy';modal.setAttribute('aria-label','Phe người máy');const box=el('div','','gh-machine-side');
+    if(model.machineSide)opponentPanel(box,model.machineSide,{last:array(model.resolvingCards).length?null:lastDrawn(snap,model)});else box.append(button('Xem tất cả lá','roster-machine-library',()=>openLibrary(rosterLibrary)));
+    modalBody.replaceChildren(box);modalBody.scrollTop=0;if(!modal.open)modal.showModal();
+  }
+  function openStageMenu(){
+    modal.dataset.kind='menu';modalTitle.textContent='Menu';modal.setAttribute('aria-label','Menu');const box=el('div','','gh-stage-menu'),busy=session.snapshot().busy;
+    const line=(id,label,run,disabled=false)=>{const b=button(label,'menu-'+id,()=>{modal.close();run();},disabled);b.classList.add('gh-stage-menu-row');box.append(b);};
+    line('help','Hướng dẫn',()=>openHelp());line('history','Lịch sử',()=>openHistory(),busy);line('machine','Phe người máy',()=>openMachineSide());
+    for(const i of array(context.roomMenu?.items?.()))line('room-'+i.id,i.label,i.run);if(context.roomMenu?.version)box.append(el('p',context.roomMenu.version,'gh-stage-version'));
+    modalBody.replaceChildren(box);modalBody.scrollTop=0;if(!modal.open)modal.showModal();
   }
   // Pings: the leader portrait shows its piece to the viewer only; a double click or
   // double tap on a tile shows that tile to everyone in the room. Neither is a command.
@@ -631,7 +676,9 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     const privateOffer=privateHand?findAction(auth,'SELECT_CARD'):null,privateTargets=new Set(array(privateOffer?.targets).map(t=>t.id));
     if(!privateHand||!privateOffer?.enabled||!privateTargets.has(handDraft))handDraft=null;
     const actionMenu=compactGuide&&!setup&&!model.parallelPlacement&&!privateHand&&(!snap.busy&&(array(auth.legalActions).some(a=>a.enabled&&a.kind!=='SELECT_CARD')||auth.pendingChoice?.ownerId===viewer||auth.canUndo===true));
-    const undoButton=()=>button(model.undoLabel??'Quay lại','undo',()=>void session.undo(),!can);
+    // A step of somebody else is named on the button; the stage then gives it a row of its own.
+    const undoButton=()=>{const b=button(model.undoLabel??'Quay lại','undo',()=>void session.undo(),!can);if(model.undoLabel&&model.undoLabel!=='Quay lại')b.classList.add('gh-undo-named');return b;};
+    arrange(!!stage?.allowed()&&!setup&&!!model.stage);
     const pieceActions=compactGuide&&!snap.busy&&!auth.terminal&&!auth.pendingChoice&&!setup&&!model.parallelPlacement&&!privateHand&&array(model.board?.pieces).some(p=>p.id===model.actionMenu?.pieceId)?model.actionMenu:null;
     if(!pieceActions||menuLevel&&!['root','actions','items',...pieceActions.items.map(i=>i.id)].includes(menuLevel))menuLevel=null;menuAnchor=null;
     historyButton.hidden=!model.machineLibrary||!!setup;historyButton.disabled=snap.busy&&!historyView;historyButton.textContent=located?'Về lịch sử':'Lịch sử';helpButton.hidden=!model.help;choicePrompt=null;
@@ -689,7 +736,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
       return r;
     }));
     rosterTabs.replaceChildren();rosterTitle.textContent=auth.solo?'Hai phe của bạn':'Người chơi';if(!setup&&model.machineLibrary){rosterTabs.append(button('Phe thủ vệ','roster-defenders',()=>{rosterMode='defenders';lastRender='';render(snap);}),button('Phe người máy','roster-machine',()=>{rosterMode='machine';lastRender='';render(snap);}));for(const b of rosterTabs.children){b.setAttribute('aria-pressed',String(b.dataset.action==='roster-'+rosterMode));if(visual.turnSide&&b.dataset.action==='roster-'+visual.turnSide){const dot=el('span','','gh-turn-dot');dot.setAttribute('role','img');dot.setAttribute('aria-label','Đang tới lượt');dot.title='Đang tới lượt';b.append(dot);}}if(rosterMode==='machine'){rosterRows.replaceChildren();if(!visual.perimeterHud)for(const m of array(visual.hudCounters))metric(rosterRows,m);}}
-    guideBody.replaceChildren();if(!compactGuide&&!setup&&!model.parallelPlacement&&model.machineLibrary)guideBody.append(button("Bài Máy / Nhà máy","machine-library",()=>openLibrary(model.machineLibrary),snap.busy));mapShell.replaceChildren(hud,map);map.replaceChildren();map.className='gh-map';hud.replaceChildren();hud.hidden=setup!==null||(!visual.perimeterHud&&!array(visual.hudCounters).length);hud.className='gh-map-hud';
+    guideBody.replaceChildren();if(!compactGuide&&!setup&&!model.parallelPlacement&&model.machineLibrary)guideBody.append(button("Bài Máy / Nhà máy","machine-library",()=>openLibrary(model.machineLibrary),snap.busy));mapShell.replaceChildren(hud,map);map.replaceChildren();map.className='gh-map';hud.replaceChildren();hud.hidden=staged||setup!==null||(!visual.perimeterHud&&!array(visual.hudCounters).length);hud.className='gh-map-hud';
     if(!hud.hidden&&visual.perimeterHud){const h=visual.perimeterHud;hud.classList.add('gh-perimeter-hud');const inventory=el('div','','gh-map-inventory'),right=el('div','','gh-map-status'),burial=el('div','','gh-map-burial');inventory.dataset.hud='inventory';right.dataset.hud='toxic';burial.dataset.hud='burial';inventory.setAttribute('aria-label',(h.info?.inventory?.title??'Thành phần')+' · Đang có / giới hạn');for(const m of array(h.inventory))metric(inventory,m);if(h.direction)metric(inventory,h.direction);if(h.toxic)metric(right,h.toxic);burial.setAttribute('aria-label','Thủ vệ đã ngã xuống theo địa hình');addImage(burial,'pile-fallen','gh-burial-heading');for(const m of array(h.burial))metric(burial,m);hud.append(inventory,right,burial);if(h.rewild){const rewild=el('div','','gh-map-rewild');rewild.dataset.hud='rewild';metric(rewild,h.rewild);hud.append(rewild);}if(h.info)for(const box of hud.children){const zone=box.dataset.hud,title=h.info[zone]?.title;if(!title)continue;const b=button('','hud-info-'+zone,()=>{if(renderHudInfo(zone,h)&&!modal.open)modal.showModal();});b.className='gh-hud-hit';b.title='Xem chú thích: '+title;b.setAttribute('aria-label',b.title);box.append(b);}}else if(!hud.hidden)for(const m of visual.hudCounters)metric(hud,m);
     if(!setup&&visual.nextMachineCard&&!auth.terminal){
       const next=visual.nextMachineCard,item=el('div','','gh-resolving-card');
@@ -738,7 +785,8 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
         renderBoard(visual.board,camp,can,snap.currentEvent,null,null,{selectedId:campDraft,choose:id=>{campDraft=id;lastRender='';render(session.snapshot());}});
       }else{
         campDraft=null;const vote=findAction(auth,'VOTE_INITIAL_PLAYER'),targets=new Set(array(vote?.targets).map(t=>t.id)),mine=placement.votes.find(v=>v.actorId===viewer)?.candidateId;
-        if(compactGuide){guideBody.append(el('p',mine?'Đã chốt người đi đầu: '+nameFor(mine,rows)+'. Bạn có thể đổi phiếu trước khi đồng thuận.':'Cả nhóm cần chọn cùng một người đi đầu.'));if(targets.size)offerChoice({key:'first-player',can,quiet:!!mine,title:'Chọn người đi đầu',openLabel:mine?'Đổi người đi đầu':'Chọn người đi đầu',lead:array(model.firstPlayerNote),options:placement.participants.map(p=>{const votes=placement.votes.filter(v=>v.candidateId===p.actorId).length;return {id:p.actorId,label:nameFor(p.actorId,rows)+(p.actorId===context.sessionId?' (Bạn)':''),assetId:rows.find(r=>r.id===p.actorId)?.assetId,note:votes+'/'+placement.participants.length+' phiếu'+(mine===p.actorId?' · Phiếu của bạn':''),disabled:!targets.has(p.actorId)||mine===p.actorId};}),run:id=>sendTarget('VOTE_INITIAL_PLAYER',id)});}
+        if(staged)guideBody.append(el('p',mine?'Bạn chọn '+nameFor(mine,rows)+' đi đầu. Đổi được tới khi cả nhóm chọn cùng một người.':'Ai đi đầu? Cả nhóm cần chọn cùng một người.'));
+        else if(compactGuide){guideBody.append(el('p',mine?'Đã chốt người đi đầu: '+nameFor(mine,rows)+'. Bạn có thể đổi phiếu trước khi đồng thuận.':'Cả nhóm cần chọn cùng một người đi đầu.'));if(targets.size)offerChoice({key:'first-player',can,quiet:!!mine,title:'Chọn người đi đầu',openLabel:mine?'Đổi người đi đầu':'Chọn người đi đầu',lead:array(model.firstPlayerNote),options:placement.participants.map(p=>{const votes=placement.votes.filter(v=>v.candidateId===p.actorId).length;return {id:p.actorId,label:nameFor(p.actorId,rows)+(p.actorId===context.sessionId?' (Bạn)':''),assetId:rows.find(r=>r.id===p.actorId)?.assetId,note:votes+'/'+placement.participants.length+' phiếu'+(mine===p.actorId?' · Phiếu của bạn':''),disabled:!targets.has(p.actorId)||mine===p.actorId};}),run:id=>sendTarget('VOTE_INITIAL_PLAYER',id)});}
         else{guideBody.append(el('h3','Chọn người đi đầu'),el('p','Tất cả đã chốt trại. Cùng thống nhất người đi đầu.'));for(const p of placement.participants){const b=button(`${nameFor(p.actorId,rows)} · ${placement.votes.filter(v=>v.candidateId===p.actorId).length}/${placement.participants.length} phiếu`,'first-player-'+p.actorId,()=>sendTarget('VOTE_INITIAL_PLAYER',p.actorId),!can||!targets.has(p.actorId));b.setAttribute('aria-pressed',String(mine===p.actorId));guideBody.append(b);}}
         renderBoard(visual.board,null,false,snap.currentEvent,null,null,{selectedId:null,choose:()=>{}});
       }
@@ -758,9 +806,9 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
           const progress=total?' · '+submitted+'/'+total+' đã chốt':'';
           if(privateOffer?.enabled){
             const selected=array(hand?.cards).find(c=>c.id===handDraft);
-            guideBody.append(el('p',selected?'Đã chọn: '+selected.label+'. Chốt lựa chọn; không thể đổi lá sau khi chốt.':model.handPrompt??(rosterMode==='machine'?'Mở Phe thủ vệ, chọn Thủ vệ cho vòng này từ Tay bài.':'Chọn Thủ vệ cho vòng này từ Tay bài.')+progress));
+            guideBody.append(el('p',staged?(selected?'Đã chọn '+(selected.shortLabel??selected.label)+'. '+(model.stage.reach?.[handDraft]?.tiles.length?'Viền trắng: 1 điểm là tới. ':'')+'Chốt rồi không đổi được.':'Chọn Thủ vệ cho '+(auth.solo?'lượt này':'vòng này'+progress)):selected?'Đã chọn: '+selected.label+'. Chốt lựa chọn; không thể đổi lá sau khi chốt.':model.handPrompt??(rosterMode==='machine'?'Mở Phe thủ vệ, chọn Thủ vệ cho vòng này từ Tay bài.':'Chọn Thủ vệ cho vòng này từ Tay bài.')+progress));
             const mine=array(model.roster).find(p=>p.id===viewer)?.library;
-            if(mine)offerChoice({key:'defender-'+(auth.world?.extra?.dotwDigitalFlow?.selection?.selectionId??model.round),can,quiet:!!selected,openLabel:selected?'Đổi Thủ vệ':'Chọn Thủ vệ',open:()=>openLibrary(mine,0,viewer)});
+            if(mine&&!staged)offerChoice({key:'defender-'+(auth.world?.extra?.dotwDigitalFlow?.selection?.selectionId??model.round),can,quiet:!!selected,openLabel:selected?'Đổi Thủ vệ':'Chọn Thủ vệ',open:()=>openLibrary(mine,0,viewer)});
             guideBody.append(button('Chốt lựa chọn','confirm-defender',confirmDefender,!can||!handDraft||!privateTargets.has(handDraft)));
           }else guideBody.append(el('p','Bạn đã chốt Thủ vệ. Chờ '+(participants.filter(p=>p.status!=='submitted').map(p=>nameFor(p.actorId,rows)).join(', ')||'các người chơi còn lại')+' chọn'+progress+'.'));
         }else if(model.decision&&!snap.busy){
@@ -800,11 +848,12 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
         }else if(actionMenu){
           const offers=shown.filter(a=>a.kind!==hand?.actionKind&&a.enabled&&(!pieceActions||a.kind==='END_ACTIONS'));
           if(!snap.staged&&model.offerPrompt&&!pieceActions)guideBody.append(appendRuns(el('p'),model.offerPrompt));
-          else if(!snap.staged)guideBody.append(el('p',pieceActions?pieceActions.prompt:offers.length?'Chọn hành động.':model.waiting&&!auth.world?.phase?.active?model.waiting:auth.world?.phase?.active&&auth.world.phase.active!==viewer?model.waiting??'Chờ '+nameFor(auth.world.phase.active,rows)+' hành động.':'Bạn có thể quay lại bước trước.'));
+          else if(!snap.staged)guideBody.append(el('p',pieceActions?(staged?model.stage.tray?.prompt:null)??pieceActions.prompt:offers.length?'Chọn hành động.':model.waiting&&!auth.world?.phase?.active?model.waiting:auth.world?.phase?.active&&auth.world.phase.active!==viewer?model.waiting??'Chờ '+nameFor(auth.world.phase.active,rows)+' hành động.':'Bạn có thể quay lại bước trước.'));
           for(const a of offers){
             const summary=a.target==='none'?formatCosts(a.costs,resourceLabel):'',named=model.offerLabels?.[a.kind],b=button(named??a.label+(summary?' · '+summary:''),a.kind,()=>array(model.instantOffers).includes(a.kind)?confirmAction(a.kind):session.chooseAction(a.kind),!can);
             // One button stands out: ending the turn, once nothing is left to spend.
             if(a.kind==='END_ACTIONS'&&pieceActions?.spent)b.dataset.main='true';
+            if(staged&&a.kind==='END_ACTIONS'&&model.stage.endLabel)b.replaceChildren(el('span',model.stage.endLabel.title),el('small',model.stage.endLabel.note));
             if(a.kind!=='END_ACTIONS'||!snap.staged)guideBody.append(b);
           }
           if(!snap.staged){if(auth.canUndo===true)guideBody.append(undoButton());else if(pieceActions)guideBody.append(el('span','Chưa có bước nào để quay lại trong lượt này.','gh-undo-note'));}
@@ -842,7 +891,8 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
         guideBody.append(button('Bỏ chọn hành động','cancel-action',()=>session.cancelSelection(),!can));}
       if(!snap.busy)guideBody.append(button('Quay lại','undo',()=>void session.undo(),!can||auth.canUndo!==true));
       }
-      renderBoard(visual.board,active,can,snap.currentEvent,componentChoice||choice?.ownerId===viewer&&(choice.ordered?.target==='tile'||choice.presentation?.target==='tile')?choice:null,snap.staged,null,can?pieceActions:null,visual.resolvingCards);
+      marks=lookedAt(model,snap,privateHand&&privateOffer?.enabled);const looking=!!marks?.parts;
+      renderBoard(visual.board,looking?null:active,can&&!looking,snap.currentEvent,componentChoice||choice?.ownerId===viewer&&(choice.ordered?.target==='tile'||choice.presentation?.target==='tile')?choice:null,snap.staged,null,can&&!staged?pieceActions:null,visual.resolvingCards);
       if(hand&&!compactGuide&&!['library','history'].includes(modal.dataset.kind)){
         const a=findAction(auth,hand.actionKind),allowed=new Map(array(a?.targets).map(t=>[t.id,t]));modalTitle.textContent=hand.label??'Tay bài';modal.setAttribute('aria-label',modalTitle.textContent);
         modalBody.replaceChildren(...array(hand.cards).map(c=>{
@@ -852,7 +902,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
           },!can||!a?.enabled||!allowed.has(c.id));item.append(b);return item;
         }));
         if(!compactGuide&&hand.commitInModal===true&&snap.staged?.type==='target'&&snap.staged.kind===hand.actionKind){const chosen=array(hand.cards).find(c=>c.id===snap.staged.targetId);modalBody.append(el('p','Đã chọn: '+(chosen?.label??snap.staged.targetId)),button('Chốt lựa chọn','hand-commit',()=>void session.commitStaged(),!can),button('Đổi lựa chọn','hand-cancel-stage',()=>session.cancelSelection(),!can));}
-      }else if(!['library','history','hud','concept','help','choice','end'].includes(modal.dataset.kind)){modalBody.replaceChildren();if(modal.open)modal.close();}
+      }else if(!['library','history','hud','concept','help','choice','end','menu','machine-side','machine-kind'].includes(modal.dataset.kind)){modalBody.replaceChildren();if(modal.open)modal.close();}
 
     }
     if(snap.staged&&!snap.busy&&!model.parallelPlacement&&!privateHand){
@@ -864,27 +914,28 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
       else guideBody.append(el('p',lockText,'gh-lock'));
       guideBody.append(button(compactGuide||ordered||placement?'Chốt lựa chọn':'Chốt hành động','commit',()=>void session.commitStaged(),!can),button('Đổi lựa chọn','cancel-stage',()=>session.cancelSelection(),!can));
     }
-    pieceMenu.hidden=!menuLevel||!pieceActions;if(pieceMenu.hidden)pieceMenu.replaceChildren();else{renderMenu(pieceActions,auth,can);placeMenu();}
+    if(staged)menuLevel=null;pieceMenu.hidden=!menuLevel||!pieceActions;if(pieceMenu.hidden)pieceMenu.replaceChildren();else{renderMenu(pieceActions,auth,can);placeMenu();}
     if(snap.pending&&snap.error==='RECEIPT_UNKNOWN')guideBody.append(button('Gửi lại lệnh','retry',()=>void session.retry(),snap.sending));
     const ended=auth.terminal&&!snap.busy,resultText=ended?model.result??'Ván đã kết thúc.':'';
     if(compactGuide){if(ended){choicePrompt=null;guideBody.replaceChildren(el('p',resultText,'gh-guide-result'),...(model.ending?[button('Kết quả','open-ending',()=>openEnding())]:[]));}arrangeGuide();}
+    if(staged)drawStage(snap,{model,visual,auth,viewer,can,rows,pieceActions,privateHand,privateOffer,privateTargets,ended});
     feedback.textContent=snap.error?errorNames[snap.error]??'Chưa thực hiện được. Hãy thử lại.':'';
     eventBox.textContent=snap.currentEvent?eventLabel(snap.currentEvent,visual):'';eventBox.dataset.event=snap.currentEvent?.kind??'';
     eventBox.dataset.method=snap.currentEvent?.payload?.method==='random'?'random':'';
     if(compactGuide)eventBox.title=eventBox.textContent;
     if(snap.currentEvent)addImage(eventBox,eventAsset(snap.currentEvent,visual),'gh-event-art');
     result.hidden=compactGuide||!ended;result.textContent=result.hidden?'':resultText;
-    const shownKind=modal.dataset.kind,stays=['hud','machine-kind','concept','help','choice','end',...(historyView?['history']:[]),...(privateHand&&!auth.terminal||ended?['library','history']:[])].includes(shownKind);
+    const shownKind=modal.dataset.kind,stays=['hud','menu','machine-side','machine-kind','concept','help','choice','end',...(historyView?['history']:[]),...(privateHand&&!auth.terminal||ended?['library','history']:[])].includes(shownKind);
     if(modal.open&&(setup&&!['roster','concept','help'].includes(shownKind)||!setup&&shownKind==='roster'||(snap.busy||auth.terminal)&&!stays))modal.close();
     // A decision opens by itself once. Closed by the player, it waits behind its button.
     if(modal.open&&shownKind==='choice'){if(choicePrompt&&!choicePrompt.open){prompted=choicePrompt.key;renderChoice();}else{prompted=null;modal.close();}}
-    if(choicePrompt?.can&&!choicePrompt.quiet&&!modal.open&&prompted!==choicePrompt.key)openChoice();
+    if(choicePrompt?.can&&!choicePrompt.quiet&&!(staged&&stage.busyWithFlip())&&!modal.open&&prompted!==choicePrompt.key)openChoice();
     if(modal.open&&shownKind==='history'&&historyView&&!snap.busy&&session.history().length!==historyCount)renderHistory();
     if(ended&&model.ending&&!endShown&&!modal.open)openEnding(model.ending);
     // Entering a room at faction selection opens the welcome once; the ? button brings it back.
     if(setup&&model.help&&!helpShown){helpShown=true;if(!modal.open)openHelp(model.help);}
     if(modal.open&&modal.dataset.kind==='machine-kind'&&!openKind(modal.dataset.zone,modalBody.scrollTop??0))modal.close();
-    if(modal.open&&modal.dataset.kind==='hud'&&!renderHudInfo(modal.dataset.zone,visual.perimeterHud,modalBody.scrollTop??0))modal.close();
+    stageHud=visual.perimeterHud;if(modal.open&&modal.dataset.kind==='hud'&&!renderHudInfo(modal.dataset.zone,visual.perimeterHud,modalBody.scrollTop??0))modal.close();
     if(compactGuide&&modal.open&&modal.dataset.kind==='library'&&libraryView?.actorId){
       const library=array(model.roster).find(p=>p.id===libraryView.actorId)?.library;
       if(library)renderLibrary(library,snap,model,modalBody.scrollTop??0);else modal.close();
@@ -913,7 +964,30 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     const asset=event&&changedAsset(event),row=asset&&[...rosterRows.children].find(n=>n.dataset.actor===event.payload?.actorId);if(!row?.querySelectorAll)return;
     for(const img of row.querySelectorAll('img'))if(img.dataset.asset===asset)(img.closest('.gh-metric,.gh-item')??img).classList.add('gh-changed');
   }
-  function renderBoard(board,active,can,event,orderedChoice=null,staged=null,campPick=null,menu=null,resolving=[]){
+  function drawStage(snap,{model,visual,auth,viewer,can,rows,pieceActions,privateHand,privateOffer,privateTargets,ended}){
+    const look=visual.stage??model.stage,offer=kind=>findAction(auth,kind),placement=model.parallelPlacement,voteOffer=placement?.stage==='first-player'?findAction(auth,'VOTE_INITIAL_PLAYER'):null;
+    stageHud=visual.perimeterHud;
+    const people=rows.map(p=>({...p,ap:look.points?.[p.id]??null,factionLabel:look.factions?.[p.id]??'',offline:context.players?.get(p.id)?.status==='offline'}));
+    const step=look.track.findIndex(s=>s.state==='now'),mine=look.acting&&!snap.busy,key=(model.round??'')+':'+step+':'+mine;if(key!==turnKey){turnKey=key;if(mine)watching=null;preview=null;}
+    if(snap.busy||!look.preview?.cards.some(c=>c.id===preview?.card&&c.now))preview=null;
+    if(!pieceActions||snap.staged)openItem=null;
+    const withOffer=u=>({...u,enabled:offer(u.kind)?.enabled===true}),raw=pieceActions&&model.stage.tray?model.stage.tray:null,selected=snap.selectedAction;
+    const tray=raw?{...raw,can,selected,actions:raw.actions.map(withOffer),items:raw.items.map(i=>({...i,uses:i.uses.map(withOffer)})),openItem:openItem??raw.items.find(i=>i.uses.some(u=>u.kind===selected))?.id??null}:null;
+    const cards=privateHand&&privateOffer?.enabled?{draft:handDraft,can,pick:id=>{handDraft=handDraft===id?null:id;rerender();},cards:array(model.hand.cards).filter(c=>!c.active).map(c=>({...c,allowed:privateTargets.has(c.id)}))}:null;
+    const seats=new Map(rows.map(r=>[r.id,r])),chosen=voteOffer?placement.votes.find(v=>v.actorId===viewer)?.candidateId:null,targets=new Set(array(voteOffer?.targets).map(t=>t.id));
+    const vote=voteOffer?{can,total:placement.participants.length,run:id=>sendTarget('VOTE_INITIAL_PLAYER',id),options:placement.participants.map(p=>({id:p.actorId,label:nameFor(p.actorId,rows)+(p.actorId===context.sessionId?' (Bạn)':''),detail:look.factions?.[p.actorId],assetId:seats.get(p.actorId)?.assetId,mine:chosen===p.actorId,disabled:!targets.has(p.actorId)||chosen===p.actorId,voters:placement.votes.filter(v=>v.candidateId===p.actorId).map(v=>({assetId:seats.get(v.actorId)?.assetId}))}))}:null;
+    const shownCards=people.filter(p=>p.revealedCard?.cardFace),opened=!placement&&!auth.solo&&shownCards.length&&shownCards.length===people.filter(p=>!p.finished).length;
+    stage.render({track:look.track,round:visual.round||'Vòng 1',counters:look.counters,machineLabel:look.machine.label,goals:look.goals,watch:watching,watchable:!placement,viewer,mine,rows:people,
+      others:auth.solo&&cards?people:people.filter(p=>p.id!==viewer),preview:look.preview?{...look.preview,...preview}:null,me:people.find(p=>p.id===viewer),machine:look.machine,tray,hand:cards,vote,live,busy:snap.busy,zones:stageZones??{},confirming:!!snap.staged,
+      flip:{fresh:!opened,key:opened?'round-'+(visual.round??''):null,cards:shownCards.map(p=>({name:p.id===context.sessionId?'Bạn':p.name,card:p.revealedCard}))}});
+  }
+  // What is only being looked at: the next Machine card, or the reach of the card in hand.
+  function lookedAt(model,snap,choosing){
+    if(!staged||snap.busy)return null;const card=model.stage.preview?.cards.find(c=>c.id===preview?.card&&c.now);
+    if(card){const shown=preview.flipped&&card.flip?card.flip:card.now;return {...shown.marks,parts:shown.parts};}
+    const reach=choosing&&handDraft?model.stage.reach?.[handDraft]:null;return reach?.tiles.length?{owner:reach.owner,tiles:reach.tiles.map(tileId=>({tileId,tone:'see'}))}:null;
+  }
+  function renderBoard(board,active,can,event,orderedChoice=null,pendingTarget=null,campPick=null,menu=null,resolving=[]){
     const tiles=array(board?.tiles),pieces=array(board?.pieces);if(!tiles.length){map.append(el('p','Bàn cờ chưa được thiết lập.'));return;}
     const menuTile=menu&&pieces.find(p=>p.id===menu.pieceId)?.tileId,toggleMenu=()=>setMenu(menuLevel?null:'root');
     const opensMenu=node=>{node.disabled=false;node.classList.add('gh-opens-menu');node.title='Mở menu hành động';node.setAttribute('aria-haspopup','menu');node.setAttribute('aria-expanded',String(menuLevel!==null));};
@@ -924,27 +998,44 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     function markTile(button,cell,id){
       if(immediate(id))cell.dataset.actsAtOnce='true';
       if(orderedChoice){
-        const pressed=staged?.type==='choice'&&staged.choiceId===orderedChoice.choiceId&&staged.optionId===id;
+        const pressed=pendingTarget?.type==='choice'&&pendingTarget.choiceId===orderedChoice.choiceId&&pendingTarget.optionId===id;
         button.setAttribute('aria-pressed',String(pressed));
         if(pressed)cell.classList.add('gh-choice-selected');
       }
-      if(!orderedChoice&&!campPick&&staged?.type==='target'&&staged.targetId===id){button.setAttribute('aria-pressed','true');cell.classList.add('gh-choice-selected');}
+      if(!orderedChoice&&!campPick&&pendingTarget?.type==='target'&&pendingTarget.targetId===id){button.setAttribute('aria-pressed','true');cell.classList.add('gh-choice-selected');}
       if(campPick){const pressed=campPick.selectedId===id;button.setAttribute('aria-pressed',String(pressed));if(pressed)cell.classList.add('gh-choice-selected');}
     }
     if(board.layout==='axial'){
       const markers=array(board.edgeMarkers),geometry=axialBoardLayout(tiles,markers),stage=el('div','','gh-hex-stage');map.classList.add('gh-map-axial');if(board.compact)stage.classList.add('gh-compact');if(board.compactSlots)stage.classList.add('gh-compact-slots');stage.style.setProperty('--gh-ratio',String(geometry.ratio));
       const place=(node,point)=>{node.style.setProperty('left',point.left+'%');node.style.setProperty('top',point.top+'%');if(point.width!==undefined){node.style.setProperty('width',point.width+'%');node.style.setProperty('height',point.height+'%');}};
-      const byId=new Map(tiles.map(t=>[t.id,t]));
+      const byId=new Map(tiles.map(t=>[t.id,t])),effects=[];
+      const seen=staged?seenParts(board,viewerOf(session.snapshot().authoritative?.state),!campPick&&root.dataset.phase!=='setup-placement'):new Set();
+      // Every endless animation starts from one clock, so drawing the board again never makes it jump.
+      stage.style.setProperty('--gh-clock',-(Date.now()%18000)+'ms');
       for(const point of geometry.tiles){const tile=byId.get(point.id),cell=el('div','','gh-hex-cell');cell.dataset.tile=tile.id;if(located?.has(tile.id))cell.classList.add('gh-located');if(tile.slotLayout)cell.dataset.slotLayout=tile.slotLayout;place(cell,point);addImage(cell,tile.assetId,'gh-hex-art');
         if([payload.tileId,payload.from,payload.to].includes(tile.id)||pieces.some(p=>p.tileId===tile.id&&p.id===payload.pieceId))cell.classList.add('gh-flash');
         const part=orderedChoice&&pieces.find(p=>p.tileId===tile.id&&tileTargets.has(p.id)),legal=!!part||tileTargets.has(tile.id),tileMenu=menuTile===tile.id&&!legal,b=button(tile.label??tile.id,'tile-'+tile.id,()=>tileMenu?toggleMenu():void chooseTile(part?part.id:tile.id),!can||!legal);b.classList.add('gh-hex-hit');if(campPick||board.hideTileLabels||board.compact&&!tile.label){b.textContent='';b.setAttribute('aria-label',campPick?(legal?'Ô trại khởi đầu hợp lệ':'Ô không thể đặt trại'):(tile.terrainLabel??tile.label??'Ô bàn cờ')+(legal?' · Có thể chọn':''));}if(legal)cell.classList.add('gh-hex-target');else if(board.compactSlots&&can&&tileTargets.size&&tiles.some(t=>tileTargets.has(t.id)))cell.classList.add('gh-hex-ineligible');markTile(b,cell,tile.id);if(tileMenu)opensMenu(b);cell.append(b);
         const overlays=el('div','','gh-hex-overlays');
         const tilePieces=pieces.filter(p=>p.tileId===tile.id);
-        function piece(p){const own=menu?.pieceId===p.id&&!legal,pb=button(p.label??p.definitionId??p.id,'piece-'+p.id,()=>own?toggleMenu():void choosePart(p.id),!can||!tileTargets.has(p.id));if(own){opensMenu(pb);menuAnchor=pb;}pb.classList.add('gh-piece');if(board.compact&&p.assetId)compactArt(pb,p,'gh-piece-art');else addImage(pb,p.assetId,'gh-piece-art');if(tileTargets.has(p.id))pb.classList.add('gh-target');return pb;}
+        function piece(p){const own=menu?.pieceId===p.id&&!legal,pb=button(p.label??p.definitionId??p.id,'piece-'+p.id,()=>own?toggleMenu():void choosePart(p.id),!can||!tileTargets.has(p.id));if(own){opensMenu(pb);menuAnchor=pb;}pb.classList.add('gh-piece');if(board.compact&&p.assetId)compactArt(pb,p,'gh-piece-art');else addImage(pb,p.assetId,'gh-piece-art');if(tileTargets.has(p.id))pb.classList.add('gh-target');if(seen.has(p.id))pb.classList.add('gh-seen');return pb;}
         if(board.compactSlots){
           const slots={top:el('div','','gh-cell-top'),organizers:el('div','','gh-cell-organizers'),bottom:el('div','','gh-cell-bottom')};
-          for(const p of tilePieces){const pb=piece(p);pb.dataset.visualType=p.definitionId??'';if(p.factionColor)pb.dataset.factionColor=p.factionColor;if(p.visualActive)pb.classList.add('gh-piece-active');(slots[p.visualSlot]??slots.organizers).append(pb);}
-          slots.organizers.dataset.count=String(tilePieces.filter(p=>!p.visualSlot||p.visualSlot==='organizers').length);
+          for(const p of tilePieces){const pb=piece(p);addImage(pb,p.glowAssetId,'gh-piece-glow');pb.dataset.visualType=p.definitionId??'';if(p.factionColor)pb.dataset.factionColor=p.factionColor;if(p.visualActive)pb.classList.add('gh-piece-active');(slots[p.visualSlot]??slots.organizers).append(pb);}
+          const held=slot=>tilePieces.filter(p=>(p.visualSlot??'organizers')===slot).length,mechs=tile.counters?.mech??0;
+          slots.organizers.dataset.count=String(held('organizers'));
+          // What the tile holds decides where each group stands; the stylesheet has the places.
+          const holds={leaders:held('organizers'),side:held('bottom'),mechs:mechs>3&&tile.terrainId!=='core'?'many':tile.terrainId==='core'?Math.min(mechs,1):mechs};
+          for(const [k,v] of Object.entries(holds))cell.dataset[k]=String(v);if(tile.terrainId==='core')cell.dataset.core='true';
+          // Smoke rises over the edge of its tile, so it lies on the stage and not in the clipped cell.
+          const smoking=tilePieces.find(p=>p.effect==='smoke');
+          if(smoking){const fx=el('div','','gh-hex-fx');fx.setAttribute('aria-hidden','true');fx.dataset.effect='smoke';for(const [k,v] of Object.entries(cell.dataset))if(k!=='tile')fx.dataset[k]=v;place(fx,point);fx.append(...[0,1,2].map(()=>el('i','','gh-puff')));effects.push(fx);}
+          // A counter that fills the tile: one rising level with its number.
+          function fill(id){
+            const n=tile.counters?.[id]??0,node=el('div','','gh-cell-counter gh-cell-fill');if(n>0){
+              node.dataset.resource=id;node.setAttribute('role','img');node.setAttribute('aria-label',resourceLabel(id)+' '+n);node.title=resourceLabel(id)+' '+n;
+              const token=el('span','','gh-cell-token');token.dataset.count=String(n);token.dataset.level=String(Math.min(n,3));token.append(el('span',String(n),'gh-cell-token-count'));node.append(token);
+            }return node;
+          }
           function strip(id,side){
             const n=tile.counters?.[id]??0,node=el('div','','gh-cell-counter gh-cell-counter-'+side);if(n>0){
               node.dataset.resource=id;node.setAttribute('aria-label',resourceLabel(id)+' '+n);
@@ -956,13 +1047,14 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
               }
             }return node;
           }
-          overlays.append(slots.top,strip('mech','left'),slots.organizers,strip('pollution','right'),slots.bottom);
+          overlays.append(...array(board.fillCounters).map(fill),slots.top,strip('mech','left'),slots.organizers,...(array(board.fillCounters).includes('pollution')?[]:[strip('pollution','right')]),slots.bottom);
         }else{if(tile.counters)for(const [k,v] of Object.entries(tile.counters)){if(board.compact){if(v!==0)metric(overlays,{id:k,value:v});}else overlays.append(el('span',k+': '+v,'gh-counter'));}for(const p of tilePieces)overlays.append(piece(p));}
         cell.append(overlays);stage.append(cell);
       }
-      const byMarker=new Map(markers.map(m=>[m.id,m]));for(const point of geometry.markers){const m=byMarker.get(point.id),b=button(m.label??m.id,'edge-'+m.id,()=>void choosePart(m.id),!can||!tileTargets.has(m.id));b.classList.add('gh-edge-marker');b.dataset.edge=m.id;if(m.visualType)b.dataset.visualType=m.visualType;place(b,point);b.style.setProperty('--gh-edge-angle',point.angle+'deg');if(board.compact){b.style.setProperty('--gh-edge-width',point.sideWidth+'%');b.style.setProperty('--gh-edge-height',point.sideHeight+'%');}if(board.compact&&m.assetId)compactArt(b,m,'gh-edge-art');else addImage(b,m.assetId,'gh-edge-art');if(tileTargets.has(m.id))b.classList.add('gh-target');stage.append(b);}
+      const byMarker=new Map(markers.map(m=>[m.id,m]));for(const point of geometry.markers){const m=byMarker.get(point.id),b=button(m.label??m.id,'edge-'+m.id,()=>void choosePart(m.id),!can||!tileTargets.has(m.id));b.classList.add('gh-edge-marker');b.dataset.edge=m.id;if(m.visualType)b.dataset.visualType=m.visualType;place(b,point);b.style.setProperty('--gh-edge-angle',point.angle+'deg');if(board.compact){b.style.setProperty('--gh-edge-width',point.sideWidth+'%');b.style.setProperty('--gh-edge-height',point.sideHeight+'%');}if(board.compact&&m.assetId)compactArt(b,m,'gh-edge-art');else addImage(b,m.assetId,'gh-edge-art');if(tileTargets.has(m.id))b.classList.add('gh-target');if(seen.has(m.id))b.classList.add('gh-seen');stage.append(b);}
+      stage.append(...effects);if(marks)stage.append(...drawBoardMarks({el,addImage,tiles,marks}));
       if(!hud.hidden&&hud.className.split(' ').includes('gh-perimeter-hud')){mapShell.replaceChildren(map);stage.append(hud);}
-      map.append(stage);motion.play(stage,{pieces,edgeMarkers:markers},{event,duration:event?durationOf(event):600,art:id=>assetUrl(resourceAsset(id)),roll:event?rollView(event):null,notice:event?noticeView(event,resolving):null});pings.draw(stage);return;
+      map.append(stage);motion.play(stage,{pieces,edgeMarkers:markers},{event,duration:event?durationOf(event):600,art:id=>assetUrl(resourceAsset(id)),roll:event?rollView(event):null,notice:event?noticeView(event,resolving):null,floats:event?array(eventChanges?.(event)):[]});pings.draw(stage);return;
     }
     const xs=tiles.map(t=>t.x),ys=tiles.map(t=>t.y);if(![...xs,...ys].every(Number.isSafeInteger))throw new TypeError('Invalid projected board coordinates');
     const minX=Math.min(...xs),minY=Math.min(...ys),cols=Math.max(...xs)-minX+1,rows=Math.max(...ys)-minY+1;
@@ -990,8 +1082,9 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   // Connections come from the hub; the board only shows them. A new host may open the next game.
   let wasHost=context.host;
   const unwatch=context.players?.watch(()=>{if(disposed)return;const snap=session.snapshot();if(snap.authoritative){lastRender='';render(snap);}if(wasHost!==context.host){wasHost=context.host;if(modal.open&&modal.dataset.kind==='end')openEnding();}});
+  const resizeStage=()=>stage?.size(),unstage=stage?.onChange(()=>{if(!disposed&&session.snapshot().authoritative)rerender();});if(stage&&typeof window!=='undefined')window.addEventListener?.('resize',resizeStage);
   session.start();
-  function dispose(){if(disposed)return;disposed=true;unwatch?.();wide?.removeEventListener?.('change',placeHistory);session.dispose();document.removeEventListener?.('keydown',onKey);document.removeEventListener?.('pointerdown',onPress);if(typeof window!=='undefined'){window.removeEventListener('resize',placeMenu);window.removeEventListener('scroll',placeMenu,true);}if(locateTimer!==null)clearTimeout(locateTimer);if(modal.open)modal.close();helpButton.remove();stylesheet.remove();root.classList.remove('gh-game','gh-inline-guidance');root.replaceChildren();context.signal?.removeEventListener?.('abort',dispose);}
+  function dispose(){if(disposed)return;disposed=true;unwatch?.();unstage?.();if(staged)context.roomMenu?.compact?.(false);wide?.removeEventListener?.('change',placeHistory);session.dispose();document.removeEventListener?.('keydown',onKey);document.removeEventListener?.('pointerdown',onPress);if(typeof window!=='undefined'){window.removeEventListener('resize',placeMenu);window.removeEventListener('resize',resizeStage);window.removeEventListener('scroll',placeMenu,true);}if(locateTimer!==null)clearTimeout(locateTimer);if(modal.open)modal.close();helpButton.remove();stylesheet.remove();root.classList.remove('gh-game','gh-inline-guidance','gh-staged');root.replaceChildren();context.signal?.removeEventListener?.('abort',dispose);}
   context.signal?.addEventListener?.('abort',dispose,{once:true});if(context.signal?.aborted)dispose();
   return Object.freeze({dispose,refresh:session.refresh,snapshot:session.snapshot});
 }

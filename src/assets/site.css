@@ -163,3 +163,6 @@ button.secondary { background: var(--surface); color: var(--accent); border-colo
 .room-header .room-game-tools>.gh-history-top { order:1; display:inline-flex; align-items:center; justify-content:center; width:auto; min-width:0; height:34px; margin:0 0 0 auto; padding:0 .9rem; border:1px solid var(--line); border-radius:.4rem; font-size:.9rem; font-weight:650; }
 .room-header .room-game-tools>.gh-history-top[hidden] { display:none; }
 .room-header:has(.gh-history-top:not([hidden])) .room-players { margin-left:0; }
+/* A running game that fills the screen carries the room entries in its own menu. */
+body.game-screen>.site-header { display:none; }
+body.game-screen>main.layout { display:block; width:100%; max-width:none; margin:0; padding:0; }

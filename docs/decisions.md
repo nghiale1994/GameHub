@@ -544,3 +544,13 @@ Trạng thái: chờ user xem bản chạy.
 - **Ô báo màu (user, 28/12/2026):** mọi ô báo đỏ, cam, xanh có nền nhạt, viền đậm, chữ đậm, bao cả biểu tượng; không còn miếng trắng dưới biểu tượng. Thay quyết định "nền đỏ chữ trắng" trước đó; ngưỡng báo giữ nguyên. Điểm hành động bằng 0 trên thẻ phe cũng là ô đỏ.
 - **Màn chọn phe (user, 28/12/2026):** thanh ghi lựa chọn và nút chốt luôn dính ở đáy màn hình; thông báo lỗi của lựa chọn nằm trong thanh này.
 - **Thẻ phe (user yêu cầu cùng ngày):** bốn bộ đếm thành hai dòng ngang hai dòng vật phẩm: sinh lực và đục lỗ, rồi ủng hộ và trại. Thủ vệ đang hoạt động nằm trọn một dòng bên dưới. Điện thoại ngang vẫn mỗi phe một dải, chỉ đổi thứ tự số.
+
+## 01/01/2027 — Bố cục một màn hình
+
+User duyệt ("chốt hết, đưa vào game"): có thanh dưới trên máy tính (thay quyết định 24/12 "không có thanh dưới"); ô nhiễm là bùn kèm số, cơ giáp không có thẻ đỏ; công trình ở bên phải ô; thang độc tố ở danh sách trái; lò nung R2. Điện thoại xoay ngang và màn chọn phe giữ bố cục cũ. Giao diện chỉ hiện và chuyển lựa chọn; hành động nào được phép vẫn do máy chủ của ván quyết định.
+
+Xem trước lá Máy và tầm đi của Thủ vệ do máy chủ của ván tính (`extra.machineForecast`, `extra.dotwCardReach`), dùng chung hàm với lúc xử lý thật. Dữ liệu chỉ nói từng loại lá làm gì với bàn hiện tại, không cho biết lá nào sắp rút.
+
+Xem trước nằm ở thanh Máy, theo từng lá bài của phòng. Bấm các chỉ số Máy chỉ mở bảng Giới hạn cho phép.
+
+Màn hình dọc mở danh sách thẻ phe bằng ngăn ở cạnh phải bàn; không có nút Chỉ số riêng, bấm vào chính các số để xem giải thích. Mỗi thay đổi chỉ số hiện thành số bay lên tại Thủ lĩnh hoặc tại ô.

@@ -1,3 +1,4 @@
+import { stageModel } from './stage-model.js';
 import { createAssetResolver } from '../../../runtime/asset-pack.js';
 import { axialBoardLayout } from '../../../runtime/board-layout.js';
 import { defaultEventDuration } from '../../../runtime/presentation.js';
@@ -82,6 +83,15 @@ function machineDuration({kind,payload:p={}}){
 }
 export const dotwEventDuration=event=>damageRoll(event)?2300:event.kind==='PIECE_MOVED'&&Array.isArray(event.payload?.path)&&event.payload.path.length>2?Math.min(1500,450+250*(event.payload.path.length-1)):machineDuration(event)??defaultEventDuration(event);
 export const dotwChangedAsset=event=>event.kind==='DOTW_SURVEILLANCE_EXHAUSTED'?'pile-used':event.kind==='RESOURCE_CHANGED'?event.payload.resourceId==='damage'?'hud-hp':dotwResourceAsset(event.payload.resourceId):null;
+/** What a change says over the board: which number moved, by how much, and where. */
+export function dotwEventChanges(event){
+  const p=event.payload??{},by=Number.isSafeInteger(p.before)&&Number.isSafeInteger(p.after)?p.after-p.before:0;
+  if(event.kind==='RESOURCE_CHANGED'&&by&&dotwResourceAsset(p.resourceId))return [p.resourceId==='damage'?{actorId:p.actorId,resource:'hp',amount:-by}:{actorId:p.actorId,resource:p.resourceId,amount:by}];
+  if(event.kind==='CELL_COUNTER_CHANGED'&&by&&dotwResourceAsset(p.counterId))return [{tileId:p.tileId,resource:p.counterId,amount:by}];
+  if(event.kind==='PIECE_PLACED'&&p.definitionId==='camp')return [{actorId:p.ownerId,pieceId:p.pieceId,amount:1}];
+  const color=event.kind==='EDGE_MARKER_CHANGED'&&!p.repaired?/^breach-(.+)$/.exec(p.marker?.assetId??'')?.[1]:null;
+  return color?[{color,resource:'breach',amount:1}]:[];
+}
 export const dotwEventAsset=(event,live)=>{
   if(live&&damageRoll(event))return null;
   if(event?.kind==='DOTW_CRITTER_USED')return critterAssets[event.payload?.critter]??null;
@@ -111,7 +121,7 @@ export function bindDotwBoard(board,{coreRestored=false}={}){
     const a=byId.get(m.from),b=byId.get(m.to);
     if(!a||!b||Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.x-b.x+a.y-b.y))!==1)throw new TypeError('DOTW marker must be on a shared hex edge');
   }
-  return {...board,layout:'axial',compact:true,compactSlots:true,hideTileLabels:true,tiles,pieces:board.pieces.map(p=>({...p})),edgeMarkers};
+  return {...board,layout:'axial',compact:true,compactSlots:true,fillCounters:['pollution'],hideTileLabels:true,tiles,pieces:board.pieces.map(p=>({...p})),edgeMarkers};
 }
 // Definition previews, not runtime deck order. Own hand is still supplied by
 // the viewer-safe zone projection; this binding merely enriches visible IDs.
@@ -184,6 +194,8 @@ export function reduceDotwDigitalFlowPresentation(state,event){
     return state;
   }
   // The header, the turn dot and the highlighted player follow the event on screen.
+  // The turn bar follows the playback: whoever just finished is the one the Machine now answers.
+  if(event.kind==='PHASE_ENTERED'&&Array.isArray(state.world?.phase?.completed)){const w=state.world.phase;if(p.phaseId==='auto'&&w.active)w.completed=[...new Set([...w.completed,w.active])];else if(p.phaseId==='collect')w.completed=[];}
   if(event.kind==='PHASE_ENTERED'&&state.world?.phase&&typeof p.phaseId==='string')Object.assign(state.world.phase,{phaseId:p.phaseId,active:p.actorId??null,...(Number.isSafeInteger(p.round)?{round:p.round}:{})});
   // A client may read the last faction choice and the finished board in one go; the
   // board event names every faction, so pieces never appear without their owner.
@@ -264,13 +276,14 @@ export function createDotwViewBindings(pack,base,describe,cardArtPack=null,ruleC
       for(const item of [...(row.metrics??[]),...(row.items??[]),...(row.ongoing??[])])checkArt(item);
     }
     const roster=(view.roster??[]).map(row=>({...row,ongoing:(row.ongoing??[]).map(e=>({...e,groupAssetId:e.scope==='all'?'ability-group':undefined}))}));
-    return {...view,board,roster,hand:view.hand?{...view.hand,assetId:view.hand.assetId??'pile-hand'}:view.hand};
+    const shown={...view,board,roster,hand:view.hand?{...view.hand,assetId:view.hand.assetId??'pile-hand',cards:(view.hand.cards??[]).map(c=>withShortLine(c))}:view.hand};
+    return {...shown,stage:stageModel(shown,state,id,{solo:!!state.solo})};
   };
   const reducePresentation=(state,event,latest)=>{
     const e=event.kind==='SETUP_BOARD_READY'?{...event,payload:{...event.payload,board:bindDotwBoard(event.payload.board)}}:event;
     return reduceDotwDigitalFlowPresentation(reduceProjectedBoard(state,e,latest),e);
   };
-  return {describe:project,assetResolver:resolver,resourceAsset:dotwResourceAsset,resourceLabel:dotwResourceLabel,eventAsset:dotwEventAsset,eventLabel:dotwEventLabel,eventRoll:dotwEventRoll,rollFaces:dieFaces,eventNotice:dotwEventNotice,changedAsset:dotwChangedAsset,chains:dotwChains,sessionOptions:{reducePresentation,durationFor:dotwEventDuration}};
+  return {describe:project,assetResolver:resolver,resourceAsset:dotwResourceAsset,resourceLabel:dotwResourceLabel,eventAsset:dotwEventAsset,eventLabel:dotwEventLabel,eventRoll:dotwEventRoll,rollFaces:dieFaces,eventNotice:dotwEventNotice,changedAsset:dotwChangedAsset,eventChanges:dotwEventChanges,chains:dotwChains,sessionOptions:{reducePresentation,durationFor:dotwEventDuration}};
 }
 // Moving goes on from tile to tile until the player ends it; each step stays one Move action.
 const dotwChains=Object.freeze({MOVE:Object.freeze({end:'Kết thúc chuỗi di chuyển',progress:n=>'Đã đi '+n+' bước. Chọn ô tiếp theo hoặc kết thúc.'})});

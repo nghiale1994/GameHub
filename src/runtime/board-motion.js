@@ -11,7 +11,7 @@ const UP='cubic-bezier(.33,.67,.67,1)',DOWN='cubic-bezier(.33,0,.67,.33)';
 /** The six printed sides, and the turn that leaves the drawn face toward the players. */
 export function dieSides(faces,face){const sides=[...Array(6)].map((_,i)=>faces[i%faces.length]);let at=sides.indexOf(face);if(at<0){at=0;sides[0]=face;}return {sides,at,rest:DIE_TURNS[at][1]};}
 export function createBoardMotion({now=()=>performance.now(),reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
-  let last=null,edges=null,run=null;
+  let last=null,edges=null,run=null,floats=[],floatKey='';
   const remember=board=>new Map(board.pieces.map(p=>[p.id,p.tileId])),rememberEdges=board=>new Map((board.edgeMarkers??[]).map(m=>[m.id,{from:m.from,to:m.to,turn:m.rotationDeg}]));
   function plan(board,event,ms){
     const p=event?.payload??{},items=[];
@@ -37,13 +37,17 @@ export function createBoardMotion({now=()=>performance.now(),reduced=()=>typeof 
     if(event.kind==='DOTW_ENGINE_BEAT')for(const m of p.markers??[]){const from=edges?.get(m.id);if(!from)items.push({type:'pop',node:'edge-'+m.id});else if(from.from!==m.from||from.to!==m.to)items.push({type:'slide',node:'edge-'+m.id,from});}
     return items.length?{items,ms}:null;
   }
-  function play(stage,board,{event=null,duration=600,art=()=>null,roll=null,notice=null}={}){
+  function play(stage,board,{event=null,duration=600,art=()=>null,roll=null,notice=null,floats:changes=[]}={}){
     const key=event?.id??'';
     if(event?run?.key!==key:!run||run.key!==''||now()-run.start>=run.ms||[...remember(board)].some(([id,tile])=>last?.get(id)!==tile)){
       const next=plan(board,event,Math.max(200,duration-80));run=next||roll||notice?{key,start:now(),ms:next?.ms??duration,items:next?.items??[]}:null;
     }
     last=remember(board);edges=rememberEdges(board);
-    if(!run||typeof stage.animate!=='function'||typeof stage.getBoundingClientRect!=='function')return;
+    if(typeof stage.animate!=='function'||typeof stage.getBoundingClientRect!=='function')return;
+    if(event&&key!==floatKey){floatKey=key;for(const c of changes)float(c,board);}drawFloats(stage,board,art);
+    if(!run)return;
+    // The shared counters stand on the board or, in the one-screen layout, beside it.
+    const counter=id=>{const q='.gh-metric[data-resource='+JSON.stringify(id)+']';return stage.querySelector(q)??stage.closest?.('.gh-stage')?.querySelector('.gh-stage-counters '+q)??null;};
     const elapsed=now()-run.start,still=reduced(),origin=stage.getBoundingClientRect(),find=id=>stage.querySelector('[data-action='+JSON.stringify(id)+']'),cell=id=>stage.querySelector('.gh-hex-cell[data-tile='+JSON.stringify(id)+']');
     const start=(node,frames,ms,options={})=>{const a=node.animate(frames,{duration:ms,easing:'ease-in-out',fill:'both',...options});a.currentTime=Math.min(elapsed,ms);return a;};
     // End states follow the clock, not the frames: a slow or hidden page never keeps a piece invisible.
@@ -65,7 +69,7 @@ export function createBoardMotion({now=()=>performance.now(),reduced=()=>typeof 
         const now=board.edgeMarkers.find(m=>'edge-'+m.id===item.node)?.rotationDeg,turn=Number.isFinite(now)&&Number.isFinite(item.from.turn)?((item.from.turn-now)%360+540)%360-180:0,rest=getComputedStyle(node).transform,base=rest==='none'?'':rest;
         node.style.zIndex='5';start(node,[{transform:`translate(${x}px,${y}px) ${base} rotate(${turn}deg)`},{transform:`translate(0px,0px) ${base} rotate(0deg)`}],run.ms,{fill:'none'});at(run.ms,()=>{node.style.zIndex='';});
       }else if(item.type==='beat'){
-        const node=item.node?find(item.node):stage.querySelector('.gh-metric[data-resource='+JSON.stringify(item.metric)+']');if(node)start(node,[{scale:'1',filter:'none'},{scale:'1.35',filter:'drop-shadow(0 0 6px #ffb000)',offset:.4},{scale:'1',filter:'none'}],Math.min(run.ms,700),{fill:'none'});
+        const node=item.node?find(item.node):counter(item.metric);if(node)start(node,[{scale:'1',filter:'none'},{scale:'1.35',filter:'drop-shadow(0 0 6px #ffb000)',offset:.4},{scale:'1',filter:'none'}],Math.min(run.ms,700),{fill:'none'});
       }else if(item.type==='ring'){
         const r=cell(item.tileId)?.getBoundingClientRect();if(!r)continue;
         const ring=document.createElement('div');ring.className='gh-motion-ring';ring.style.width=r.width+'px';ring.style.height=r.height+'px';ring.style.left=r.left-origin.left+'px';ring.style.top=r.top-origin.top+'px';layer.append(ring);
@@ -74,7 +78,7 @@ export function createBoardMotion({now=()=>performance.now(),reduced=()=>typeof 
         // One token from its source to its destination, straight over whatever lies between.
         const origins=item.type==='leave'?item.tileId:item.from,home=cell(origins),src=art(item.resource);if(!home||!src)continue;
         const shown=item.type==='send'?[...(cell(item.tileId)?.querySelectorAll('.gh-cell-counter[data-resource='+JSON.stringify(item.resource)+'] .gh-cell-token')??[])].at(-1):null;
-        const target=item.type==='track'?stage.querySelector('.gh-metric[data-resource='+JSON.stringify(item.metric)+'] img'):shown??cell(item.type==='leave'?item.to:item.tileId);if(!target)continue;
+        const target=item.type==='track'?counter(item.metric)?.querySelector('img'):shown??cell(item.type==='leave'?item.to:item.tileId);if(!target)continue;
         const size=home.getBoundingClientRect().width*.3,a=centre(home.getBoundingClientRect()),b=centre(target.getBoundingClientRect()),t=token({left:b.x-size/2,top:b.y-size/2,width:size,height:size},src);
         // A stack showing a number stays; only a token of its own waits for the arrival.
         const wait=shown&&!shown.dataset.count?shown:null;if(wait)wait.style.visibility='hidden';
@@ -96,6 +100,24 @@ export function createBoardMotion({now=()=>performance.now(),reduced=()=>typeof 
       at(run.ms,()=>box.remove());
     }
     if(roll)die(layer,roll,{still,duration,start,at});
+  }
+  // A change of a number rises from its leader or tile and fades. It outlives its own event, so
+  // it is kept here and put back on every redrawn board; several at one place follow each other.
+  const FLOAT=1700,FLOAT_GAP=680;
+  const leaderOf=(board,f)=>board.pieces.find(p=>p.definitionId==='organizer'&&(f.color?p.factionColor===f.color:p.ownerId===f.actorId));
+  function float(change,board){const at=change.tileId??leaderOf(board,change)?.tileId??'',before=Math.max(...floats.filter(f=>f.at===at).map(f=>f.start+FLOAT_GAP),now());floats.push({...change,at,start:before});}
+  function drawFloats(stage,board,art){
+    floats=floats.filter(f=>now()-f.start<FLOAT);if(!floats.length)return;
+    const origin=stage.getBoundingClientRect(),layer=document.createElement('div');layer.className='gh-motion-layer gh-float-layer';layer.setAttribute('aria-hidden','true');stage.append(layer);
+    for(const f of floats){
+      const leader=f.tileId?null:leaderOf(board,f),home=stage.querySelector(f.tileId?'.gh-hex-cell[data-tile='+JSON.stringify(f.tileId)+']':'[data-action='+JSON.stringify('piece-'+leader?.id)+']');if(!home)continue;
+      const r=home.getBoundingClientRect(),c=centre(r),tag=document.createElement('div'),text=document.createElement('span');tag.className='gh-motion-float';text.textContent=(f.amount>0?'+':'−')+Math.abs(f.amount);tag.append(text);
+      const src=f.pieceId?stage.querySelector('[data-action='+JSON.stringify('piece-'+f.pieceId)+'] img')?.src:art(f.resource);if(src){const img=document.createElement('img');img.src=src;img.alt='';tag.append(img);}
+      tag.style.left=c.x-origin.left+'px';tag.style.top=c.y-origin.top+'px';layer.append(tag);
+      const passed=now()-f.start,rise=Math.max(34,(stage.querySelector('.gh-hex-cell')?.getBoundingClientRect().height??60)*1.15),place=y=>`translate(-50%,-50%) translateY(${-y}px)`,still=reduced();
+      const a=tag.animate([{opacity:0,transform:place(0)},{opacity:1,transform:place(still?0:rise*.25),offset:.12},{opacity:1,transform:place(still?0:rise*.65),offset:.55},{opacity:0,transform:place(still?0:rise)}],{duration:FLOAT,delay:Math.max(0,-passed),easing:'linear',fill:'both'});a.currentTime=Math.max(0,passed);
+      setTimeout(()=>tag.remove(),FLOAT-passed);
+    }
   }
   // A solid die thrown over the board. The event already names the face: the throw is planned
   // backwards from it, so the die always comes to rest on that side.

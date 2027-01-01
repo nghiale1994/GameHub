@@ -78,13 +78,16 @@ export function companyBoardSupply(state){
     camp:state.identity.assignments.length*(8-state.identity.assignments.length)-pieces.filter(p=>p.definitionId==='camp'&&p.tileId!==null).length};
 }
 
+/** Heading of an engine in degrees from +X, tail to head. */
+export function companyEngineRotation(marker){
+  const edge=sourceEdges.get(marker.edgeId),v=edge.vertices.map(id=>geometry.vertices.find(x=>x.id===id)),head=v.find(x=>vertexIds.get(x.id)===marker.data.headVertexId),tail=v.find(x=>x!==head);
+  need(head&&tail,'INVALID_DOTW_ENGINE_DIRECTION');
+  return Math.round(Math.atan2((head.xy[1]-tail.xy[1]),(head.xy[0]-tail.xy[0])*Math.sqrt(3))*180/Math.PI);
+}
 export function companyBoardMarkerView(marker,definition,state){
   if(marker.definitionId==='gate')return {label:'Cổng Lõi',...asset(definition,'core-gate')};
   if(marker.definitionId==='engine'){
-    const edge=sourceEdges.get(marker.edgeId),v=edge.vertices.map(id=>geometry.vertices.find(x=>x.id===id)),head=v.find(x=>vertexIds.get(x.id)===marker.data.headVertexId),tail=v.find(x=>x!==head);
-    need(head&&tail,'INVALID_DOTW_ENGINE_DIRECTION');
-    const rotationDeg=Math.round(Math.atan2((head.xy[1]-tail.xy[1]),(head.xy[0]-tail.xy[0])*Math.sqrt(3))*180/Math.PI);
-    return {label:'Động cơ',...asset(definition,'engine-board'),rotationDeg};
+    return {label:'Động cơ',...asset(definition,'engine-board'),rotationDeg:companyEngineRotation(marker)};
   }
   return {label:marker.data.breachedBy?'Tường đã đục lỗ':'Tường',...asset(definition,marker.data.breachedBy&&state?({'order':'breach-orange','sect':'breach-purple','council':'breach-gold','coven':'breach-blue'}[state.identity.assignments.find(a=>a.actorId===marker.data.breachedBy)?.group]??'wall'):'wall')};
 }
