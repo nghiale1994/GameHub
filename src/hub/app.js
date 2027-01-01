@@ -385,7 +385,7 @@ function showLobby(catalog, route, result, signal) {
       version: version.textContent,
       compact: on => document.body.classList.toggle('game-screen', !!on && !signal.aborted),
       items: () => [
-        { id: 'people', label: people.textContent, run: () => people.click() },
+        { id: 'people', icon: alone ? 'solo' : 'people', label: people.textContent, run: () => people.click() },
         ...(full ? [{ id: 'screen', label: full.getAttribute('aria-label'), run: () => full.click() }] : []),
         { id: 'games', label: 'Về danh sách game', run: () => back.click() }
       ]

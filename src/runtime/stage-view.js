@@ -6,6 +6,16 @@ const array=x=>Array.isArray(x)?x:[];
 const FLAT='(orientation:landscape) and (max-device-width:500px),(orientation:landscape) and (max-device-height:500px)';
 const glyphs={help:'?',menu:'☰'};
 
+// Line pictures for the rows of the menu, drawn in the colour of the text.
+const icons={help:'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18M9.3 9.4a2.8 2.8 0 1 1 4.3 2.4c-1 .6-1.6 1.1-1.6 2.3M12 17v.1',history:'M4 5v4.5h4.5M4.3 9.5A8.3 8.3 0 1 1 3.8 13M12 8v4.5l3 2',
+  music:'M9 18V5l10-2v13M9 18a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0M19 16a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0',effects:'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4M12 5V3',
+  loud:'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',quiet:'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5',
+  people:'M9 11.5a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14.3a6.5 6.5 0 0 1 3.5 5.7',solo:'M12 11.5a3.7 3.7 0 1 0 0-7.4a3.7 3.7 0 0 0 0 7.4M5 20.5a7 7 0 0 1 14 0',
+  screen:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',games:'M14 4h5v16h-5M4 12h10M8 8l-4 4l4 4'};
+export function menuIcon(id){
+  const box=document.createElement('span');box.className='gh-menu-icon';box.dataset.icon=id;box.setAttribute('aria-hidden','true');if(!icons[id]||typeof document.createElementNS!=='function')return box;
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 24 24');path.setAttribute('d',icons[id]);svg.append(path);box.append(svg);return box;
+}
 export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}){
   const query=typeof matchMedia==='function'?matchMedia(FLAT):null;
   const node=el('div','','gh-stage'),ribbon=el('div','','gh-ribbon'),round=el('strong','','gh-ribbon-round'),strip=el('div','','gh-ribbon-strip'),tools=el('div','','gh-ribbon-tools');
@@ -16,6 +26,9 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
   const toolButton=(id,label,run)=>{const b=button(glyphs[id],'stage-'+id,run);b.title=label;b.setAttribute('aria-label',label);return b;};
   tools.append(toolButton('help','Hướng dẫn',()=>api.openHelp()),...(api.soundButton?[api.soundButton()]:[]),toolButton('menu','Menu',()=>api.openMenu()));
   const narrowMenu=toolButton('menu','Menu',()=>api.openMenu());narrowMenu.classList.add('gh-ribbon-menu');
+  // A dot on the menu button says that somebody in the room lost the connection; the menu says who.
+  const menuButtons=[narrowMenu,...tools.children].filter(b=>b.dataset.action==='stage-menu');
+  const drawMenu=away=>{for(const b of menuButtons){if(away)b.dataset.alert='away';else delete b.dataset.alert;b.title='Menu';b.setAttribute('aria-label',away?'Menu. '+away:'Menu');}};
   ribbon.append(narrowMenu,round,strip,tools);dock.append(say,me,mid,commit,watchBar);node.append(ribbon,counters,board,drawer,side,dock,flip);
   let wide=true,drawerOpen=false,stepKey='',flipKey=null,flipOpen=false,note=null,noteKey='';
 
@@ -32,11 +45,11 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
   strip.addEventListener('wheel',e=>{if(strip.scrollWidth<=strip.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();strip.scrollLeft+=e.deltaY;},{passive:false});
   const reveal=target=>{if(!target?.getBoundingClientRect)return;const a=target.getBoundingClientRect(),b=strip.getBoundingClientRect();if(a.left<b.left+30)strip.scrollLeft+=a.left-b.left-46;else if(a.right>b.right-30)strip.scrollLeft+=a.right-b.right+46;};
 
-  function drawRibbon(track,roundLabel,watch){
+  function drawRibbon(track,roundLabel,watch,away){
     round.textContent=roundLabel;const left=strip.scrollLeft;
     const nodes=track.map((s,i)=>{
       const who=s.actorId??(s.kind==='machine'?'machine':null),b=who?button('','track-'+i,()=>api.watch(who)):el('span');b.classList.add('gh-step');b.dataset.kind=s.kind;b.dataset.state=s.state;
-      if(s.color)b.dataset.factionColor=s.color;if(who&&watch===who)b.classList.add('gh-watched');addImage(b,s.assetId,'gh-step-art');b.append(el('span',s.label,'gh-step-name'));b.title=s.label;b.setAttribute('aria-label',s.label+(s.state==='now'?', đang diễn ra':s.state==='done'?', đã xong':''));return b;
+      if(s.color)b.dataset.factionColor=s.color;if(who&&watch===who)b.classList.add('gh-watched');addImage(b,s.assetId,'gh-step-art');b.append(el('span',s.label,'gh-step-name'));const gone=away.has(s.actorId);if(gone)b.dataset.away='true';b.title=s.label+(gone?', mất kết nối':'');b.setAttribute('aria-label',b.title+(s.state==='now'?', đang diễn ra':s.state==='done'?', đã xong':''));return b;
     });
     strip.replaceChildren(...nodes.flatMap((n,i)=>i?[el('i','','gh-step-link'),n]:[n]));strip.scrollLeft=left;
     const now=track.findIndex(s=>s.state==='now'),key=roundLabel+':'+now;
@@ -51,6 +64,9 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
   const hearts=p=>{const hp=array(p.metrics).find(m=>m.id==='hp');if(!hp)return null;const box=el('span','','gh-pips');if(hp.alert)box.dataset.alert=hp.alert;box.setAttribute('role','img');box.setAttribute('aria-label','Sinh lực '+hp.value+'/'+hp.max);for(let i=0;i<hp.max;i++){const one=el('span','','gh-pip');if(i>=hp.value)one.dataset.off='true';addImage(one,hp.assetId??'hud-hp','');box.append(one);}return box;};
   const figures=p=>{const box=el('span','','gh-figures');for(const id of ['support','camp','breach']){const m=array(p.metrics).find(x=>x.id===id);if(m)metric(box,m);}return box;};
   const points=p=>{const ap=p.ap;if(!Number.isSafeInteger(ap?.left))return null;const box=el('span','','gh-pips gh-pips-ap');if(ap.left===0)box.dataset.alert='danger';box.setAttribute('role','img');box.setAttribute('aria-label','Còn '+ap.left+' điểm hành động');for(let i=0;i<Math.max(ap.left,ap.total);i++){const one=el('span','','gh-pip');if(i>=ap.left)one.dataset.off='true';addImage(one,'hud-ap','');box.append(one);}return box;};
+  const skill=f=>appendRuns(el('p'),[{text:f.abilityLabel??'',tone:'name'},...(f.abilityType?[{text:' ('},{text:f.abilityType==='reveal'?'Kỹ năng khi lật':'Kỹ năng duy trì',conceptId:f.abilityTypeConcept},{text:')'}]:[]),{text:': '},...withTerms(f.abilityRuns??f.abilityDescription)]);
+  // The Defender in play as in the own bar: picture, flag of the faction, ground it lives on.
+  const cardArt=(face,p)=>{const c=p.revealedCard;addImage(face,c?.assetId??p.assetId,'gh-me-art');if(!c)return;face.classList.add('gh-me-card');addImage(face,c.flagAssetId??p.flagAssetId,'gh-card-flag');if(c.habitatAssetId){const h=el('span','','gh-me-habitat');addImage(h,c.habitatAssetId,'');face.append(h);}};
   const fighting=(p,withName=true)=>{const box=el('span','','gh-fighter'),c=p.revealedCard;if(!c?.cardFace){box.append(el('span',p.detail??'Chưa có Thủ vệ'));return box;}if(withName)box.append(el('span',c.shortLabel??c.label));addImage(box,c.habitatAssetId,'gh-icon');addImage(box,'hud-ap','gh-icon');box.append(el('span',String(c.apLeft??c.cardFace.ap)));return box;};
   // Another player's things are only looked at; the viewer's own are used from here.
   function belongings(p,own,tray){
@@ -83,14 +99,14 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
   // On a tall screen the faction cards wait behind one tab at the right edge of the board.
   function drawDrawer(others){
     drawer.hidden=!others.length;if(!others.length)drawerOpen=false;drawer.dataset.open=String(drawerOpen);panel.hidden=!drawerOpen;
-    const tab=button('','stage-mates',()=>{drawerOpen=!drawerOpen;api.redraw();});tab.classList.add('gh-drawer-tab');tab.setAttribute('aria-expanded',String(drawerOpen));tab.setAttribute('aria-label',drawerOpen?'Đóng thẻ phe':'Mở thẻ phe');
-    const faces=el('span','','gh-drawer-faces');for(const p of others){const f=el('span','','gh-drawer-face');if(p.factionColor)f.dataset.factionColor=p.factionColor;if(array(p.metrics).find(m=>m.id==='hp')?.alert)f.dataset.alert='danger';addImage(f,p.assetId,'');faces.append(f);}
+    const tab=button('','stage-mates',()=>{drawerOpen=!drawerOpen;api.redraw();});tab.classList.add('gh-drawer-tab');tab.setAttribute('aria-expanded',String(drawerOpen));const gone=others.filter(p=>p.offline).map(p=>p.name);tab.setAttribute('aria-label',(drawerOpen?'Đóng thẻ phe':'Mở thẻ phe')+(gone.length?'. '+gone.join(', ')+' mất kết nối':''));
+    const faces=el('span','','gh-drawer-faces');for(const p of others){const f=el('span','','gh-drawer-face');if(p.factionColor)f.dataset.factionColor=p.factionColor;if(array(p.metrics).find(m=>m.id==='hp')?.alert)f.dataset.alert='danger';if(p.offline)f.dataset.away='true';addImage(f,p.assetId,'');faces.append(f);}
     tab.append(...(drawerOpen?[el('span','Đóng'),el('b','›')]:[el('b','‹'),faces]));drawer.replaceChildren(panel,tab);
   }
   function drawMe(p,tray,watchable){
     if(!p){me.replaceChildren();return;}
-    const face=button('','stage-me',()=>api.watch(p.id),!watchable);face.classList.add('gh-me-face');face.title='Tìm mình trên bàn cờ';face.setAttribute('aria-label',face.title);
-    if(p.factionColor)face.dataset.factionColor=p.factionColor;if(p.revealedCard)face.classList.add('gh-me-card');addImage(face,p.revealedCard?.assetId??p.assetId,'gh-me-art');if(p.revealedCard?.habitatAssetId){const h=el('span','','gh-me-habitat');addImage(h,p.revealedCard.habitatAssetId,'');face.append(h);}
+    const face=button('','stage-me',()=>{api.watch(p.id);api.ping(p.id);},!watchable);face.classList.add('gh-me-face');face.title='Chỉ ô của bạn trên bàn cờ';face.setAttribute('aria-label',face.title);
+    if(p.factionColor)face.dataset.factionColor=p.factionColor;cardArt(face,p);
     const name=button(p.revealedCard?.shortLabel??p.revealedCard?.label??p.name,'stage-my-card',()=>api.openCards(p.id));name.classList.add('gh-me-name');
     const stats=button('','stage-my-metrics',()=>api.openInfo('metrics:'+p.id));stats.classList.add('gh-me-figures');stats.setAttribute('aria-label','Xem chỉ số của bạn');stats.append(figures(p));
     const pips=button('','stage-my-pips',()=>api.openInfo('metrics:'+p.id));pips.classList.add('gh-me-pips');pips.setAttribute('aria-label','Xem chỉ số của bạn');for(const x of [hearts(p),points(p)])if(x)pips.append(x);
@@ -109,12 +125,14 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
       const item=tray.items.find(i=>i.id===tray.openItem),box=el('div','','gh-tray');
       if(item)box.dataset.mode='item';else if(tray.selected)box.dataset.mode='action';
       const tool=(a,{small=false}={})=>{
-        const on=tray.selected===a.kind,b=button('','act-'+a.kind,()=>a.enabled?on?api.cancel():api.choose(a.kind):(note={label:a.label,conceptId:a.concept,reason:a.reason},api.redraw()),!tray.can);b.classList.add('gh-tool');b.dataset.ready=String(a.enabled);b.setAttribute('aria-pressed',String(on));b.title=a.label;
-        b.setAttribute('aria-label',a.label+(on?', đang chọn, bấm để thôi':a.enabled?'':', chưa làm được, bấm để xem lý do'));const art=el('span','','gh-tool-art');if(a.badge)art.dataset.badge=a.badge;addImage(art,a.assetId,'');b.append(art);if(!small)b.append(el('span',a.label,'gh-tool-name'));if(on)b.append(el('span','×','gh-tool-off'));return b;
+        const on=tray.selected===a.kind,shut=!item&&!!tray.selected&&!on,b=button('','act-'+a.kind,()=>a.enabled?on&&!tray.armed?api.cancel():shut&&a.instant?api.arm(a.kind):api.choose(a.kind):(note={label:a.label,conceptId:a.concept,reason:a.reason},api.redraw()),!tray.can);b.classList.add('gh-tool');b.dataset.ready=String(a.enabled);b.setAttribute('aria-pressed',String(on));b.title=a.label;
+        b.setAttribute('aria-label',a.label+(on?tray.armed?', bấm lần nữa để làm ngay':', đang chọn, bấm để thôi':a.enabled?'':', chưa làm được, bấm để xem lý do'));const art=el('span','','gh-tool-art');if(a.badge)art.dataset.badge=a.badge;addImage(art,a.assetId,'');b.append(art);if(!small)b.append(el('span',a.label,'gh-tool-name'));if(on&&!tray.armed)b.append(el('span','×','gh-tool-off'));return b;
       };
       if(item){
-        const title=el('div','','gh-tray-item');addImage(title,item.assetId,'gh-metric-art');title.append(appendRuns(el('strong'),[{text:item.label,conceptId:item.concept}]),button('Thôi dùng','item-close',()=>api.openItem(null)));
-        box.append(title,...item.uses.map(u=>{const b=tool(u);if(u.note)b.append(el('small',u.note));return b;}));
+        // The line above names the item. Each use keeps its name, and under it what comes next:
+        // what changes, where to choose, or what is missing.
+        const plain=x=>typeof x==='string'?x:array(x).map(r=>r.text??'').join('');
+        box.append(...item.uses.map(u=>{const b=tool(u),name=[...b.children].find(n=>n.className==='gh-tool-name'),words=el('span','','gh-use-words'),line=u.enabled?u.note??(u.instant?'Làm ngay':'Chọn trên bàn'):plain(u.reason);b.replaceChildren(...[...b.children].map(n=>n===name?words:n));words.append(name);if(line)words.append(el('small',line));return b;}),button('Thôi dùng','item-close',()=>api.openItem(null)));
       }else{const ready=tray.actions.filter(a=>a.enabled),rest=tray.actions.filter(a=>!a.enabled);box.append(...ready.map(a=>tool(a)),el('i','','gh-tray-break'),...rest.map(a=>tool(a)));box.dataset.ready=String(ready.length);}
       out.push(box);
       if(note)out.push(appendRuns(el('p','','gh-tray-note'),withTerms([{text:note.label,conceptId:note.conceptId},{text:': '},...(typeof note.reason==='string'?[{text:note.reason}]:array(note.reason))])));
@@ -124,16 +142,13 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
   function drawCards(hand){
     const box=el('div','','gh-hand-row');box.dataset.count=String(hand.cards.length);
     for(const c of hand.cards){
-      const f=c.cardFace??{},on=hand.draft===c.id,b=button('','pick-'+c.id,()=>hand.pick(c.id),!hand.can||!c.allowed);b.classList.add('gh-pick');b.setAttribute('aria-pressed',String(on));addImage(b,c.assetId,'gh-pick-art');const text=el('span','','gh-pick-text');
+      const f=c.cardFace??{},on=hand.draft===c.id,b=button('','pick-'+c.id,()=>hand.pick(c.id),!hand.can||!c.allowed);b.classList.add('gh-pick');b.setAttribute('aria-pressed',String(on));addImage(b,c.assetId,'gh-pick-art');addImage(b,c.flagAssetId,'gh-card-flag');const text=el('span','','gh-pick-text');
       const facts=el('span','','gh-fighter');addImage(facts,c.habitatAssetId,'gh-icon');facts.append(el('span',c.habitatLabel??'','gh-pick-habitat'));if(f.ap!==undefined){addImage(facts,'hud-ap','gh-icon');facts.append(el('span',String(f.ap)));}if(f.abilityAssetId)addImage(facts,f.abilityAssetId,'gh-icon');
       text.append(el('strong',c.shortLabel??c.label),facts,el('small',f.abilityLabel??'','gh-pick-skill'));b.append(text);box.append(b);
     }
     const chosen=hand.cards.find(c=>c.id===hand.draft),about=el('div','','gh-pick-about');
-    if(chosen?.cardFace){
-      const f=chosen.cardFace,effect=f.abilityRuns??f.abilityDescription,kind=f.abilityType?[{text:' ('},{text:f.abilityType==='reveal'?'Kỹ năng khi lật':'Kỹ năng duy trì',conceptId:f.abilityTypeConcept},{text:')'}]:[];
-      about.append(appendRuns(el('p'),[{text:f.abilityLabel??'',tone:'name'},...kind,{text:': '},...withTerms(effect)]));
-    }
-    else about.append(el('p','Bấm một lá để đọc kỹ năng.'));
+    if(chosen?.cardFace)about.append(skill(chosen.cardFace));
+    else about.append(appendRuns(el('p'),withTerms(chosen?.description??'Bấm một lá để đọc kỹ năng.')));
     return [box,about];
   }
   function drawVote(vote){
@@ -167,8 +182,11 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
       words.append(title,el('span',(machine?.direction?'Hướng '+machine.direction+'. ':'')+'Đang nhấp nháy: '+(machine?.furnace?'lò nung và hai động cơ.':'hai động cơ.')));buttons.append(open('watch-machine','pile-deck','Bài Máy',()=>api.openMachine()),back);watchBar.replaceChildren(face,words,buttons);return;
     }
     const p=rows.find(r=>r.id===watch);if(!p){watchBar.hidden=true;dock.classList.remove('gh-dock-watching');return;}
-    const face=el('span','','gh-watch-face');if(p.factionColor)face.dataset.factionColor=p.factionColor;addImage(face,p.assetId,'');const title=el('strong',p.name);title.append(el('small',p.factionLabel??''));
-    const line=p.finished?el('span','Đã vào Lõi'):fighting(p),hp=hearts(p),stats=button('','watch-metrics',()=>api.openInfo('metrics:'+p.id)),goods=button('','watch-items',()=>api.openInfo('items:'+p.id));
+    const face=button('','watch-face',()=>api.ping(p.id));face.classList.add('gh-watch-face');face.title='Chỉ ô của '+p.name+' trên bàn cờ';face.setAttribute('aria-label',face.title);if(p.factionColor)face.dataset.factionColor=p.factionColor;cardArt(face,p);
+    // The picture and the name are the Defender's while one is in play; its name opens the card.
+    const c=p.finished?null:p.revealedCard,title=el('strong');if(c&&p.library){const name=button(c.shortLabel??c.label,'watch-card-name',()=>api.openCards(p.id));title.append(name);}else title.append(el('span',c?c.shortLabel??c.label:p.name));
+    title.append(el('small',c?'của '+p.name:p.factionLabel===p.name?'':p.factionLabel??''));
+    const line=p.finished?el('span','Đã vào Lõi'):fighting(p,false),hp=hearts(p),stats=button('','watch-metrics',()=>api.openInfo('metrics:'+p.id)),goods=button('','watch-items',()=>api.openInfo('items:'+p.id));
     stats.classList.add('gh-watch-stats');stats.setAttribute('aria-label','Xem chỉ số của '+p.name);stats.append(...(hp?[hp]:[]),figures(p));goods.classList.add('gh-watch-goods');goods.setAttribute('aria-label','Xem vật phẩm của '+p.name);goods.append(belongings(p,false));words.append(title,line,stats);
     buttons.append(...(p.library?[open('watch-cards','pile-hand','Bài',()=>api.openCards(p.id))]:[]),back);watchBar.replaceChildren(face,words,goods,buttons);
   }
@@ -177,13 +195,13 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
     const key=scene?.key??null;if(flipKey===null){flipKey=scene?.fresh?'':key??'';if(!scene?.fresh)return;}
     if(key&&key!==flipKey){
       flipKey=key;flipOpen=true;const row=el('div','','gh-flip-row');row.dataset.count=String(scene.cards.length);
-      for(const {name,card:c} of scene.cards){const item=el('div','','gh-flip-card');item.append(el('span',name,'gh-flip-who'));addImage(item,c.assetId,'gh-flip-art');item.append(el('strong',c.shortLabel??c.label));
+      for(const {name,card:c} of scene.cards){const item=el('div','','gh-flip-card');item.append(el('span',name,'gh-flip-who'));addImage(item,c.assetId,'gh-flip-art');addImage(item,c.flagAssetId,'gh-card-flag');item.append(el('strong',c.shortLabel??c.label));
         for(const [asset,text] of [[c.habitatAssetId,c.habitatLabel],['hud-ap',(c.apLeft??c.cardFace?.ap)+' điểm'],[c.cardFace?.abilityAssetId,c.cardFace?.abilityType==='reveal'?'Khi lật':'Duy trì']])if(text){const l=el('span','','gh-flip-line');addImage(l,asset,'gh-icon');l.append(el('span',text));item.append(l);}row.append(item);}
       const next=button('Xem tiếp','flip-close',()=>{flipOpen=false;flip.hidden=true;flip.replaceChildren();api.redraw();});next.classList.add('gh-open-choice');flip.replaceChildren(el('h2','Lật Thủ vệ'),row,next);flip.hidden=false;
     }else if(!key&&flipOpen){flipOpen=false;flip.hidden=true;flip.replaceChildren();}
   }
   function render(s){
-    size();drawRibbon(s.track,s.round,s.watch);drawCounters(s.counters,s.machineLabel);drawSide(s.goals,s.others,s.watch,s.round);
+    size();drawMenu(s.away);drawRibbon(s.track,s.round,s.watch,new Set(array(s.rows).filter(p=>p.offline).map(p=>p.id)));drawCounters(s.counters,s.machineLabel);drawSide(s.goals,s.others,s.watch,s.round);
     const special=s.hand?drawCards(s.hand):s.vote?drawVote(s.vote):null;dock.dataset.mode=s.hand?'hand':s.vote?'vote':s.tray?'act':'plain';dock.classList.toggle('gh-dock-busy',!!s.busy);dock.classList.toggle('gh-dock-confirming',!!s.confirming);
     say.replaceChildren(s.live,...(s.zones.text?[s.zones.text]:[]));drawMe(special?null:s.me,s.tray,s.watchable);
     const scroll=mid.children[0]?.scrollLeft??0;mid.replaceChildren(...(special??drawTray(s.tray,null)),...(s.zones.choices?[s.zones.choices]:[]));if(scroll&&mid.children[0])mid.children[0].scrollLeft=scroll;

@@ -1,4 +1,4 @@
-import { createStage } from './stage-view.js';
+import { createStage,menuIcon } from './stage-view.js';
 import { drawBoardMarks } from './board-marks.js';
 import { createActionSession } from './action-session.js';
 import { createSound } from './sound.js';
@@ -91,8 +91,8 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   const header=el('header','','gh-game-head'),phase=el('strong','Đang tải ván'),round=el('span'),status=el('span');header.append(phase,round,status);const historyButton=button('Lịch sử','history',()=>openHistory());historyButton.hidden=true;header.append(historyButton);
   const helpButton=button('?','help',()=>openHelp());helpButton.classList.add('gh-help-button');helpButton.title='Cách chơi';helpButton.setAttribute('aria-label','Cách chơi');helpButton.hidden=true;(context.headerSlot??header).append(helpButton);
   // Sound follows what is shown. Without it (an old browser, a test page) nothing asks about it.
-  const sounds=sound?createSound({bank:sound.bank,music:sound.music,storage:storageOf(),onChange:()=>paintSound()}):null,soundButtons=[];
-  function paintSound(){const off=sounds.settings().muted;for(const b of soundButtons){b.setAttribute('aria-pressed',String(off));b.title=off?'Bật âm thanh':'Tắt âm thanh';b.setAttribute('aria-label',b.title);}const row=root.querySelector?.('[data-action=menu-sound]');if(row)row.textContent=off?'Bật âm thanh':'Tắt âm thanh';}
+  const sounds=sound?createSound({bank:sound.bank,music:sound.music,storage:storageOf(),onChange:()=>paintSound()}):null,soundButtons=[];let menuSound=null;
+  function paintSound(){const off=sounds.settings().muted;for(const b of soundButtons){b.setAttribute('aria-pressed',String(off));b.title=off?'Bật âm thanh':'Tắt âm thanh';b.setAttribute('aria-label',b.title);}if(menuSound)menuSound.replaceChildren(menuIcon(off?'quiet':'loud'),el('span',off?'Bật âm thanh':'Tắt âm thanh'));}
   function soundButton(){const b=button('','sound',()=>{sounds.change({muted:!sounds.settings().muted});sounds.play('tap');});b.classList.add('gh-sound-button');soundButtons.push(b);paintSound();return b;}
   const tapped=e=>{if(e.target.closest?.('button,[role=button]'))sounds.play('tap');};
   if(sounds){root.addEventListener('click',tapped);context.headerSlot?.append(soundButton());}
@@ -114,10 +114,12 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   const stage=compactGuide?createStage({el,button,addImage,metric,appendRuns,withTerms:runs=>withTerms(runs),api:{
     ...(sounds?{soundButton}:{}),openHelp:()=>openHelp(),openMenu:()=>openStageMenu(),openMachine:()=>openMachineSide(),openRule:id=>{if(concepts?.get(id))openConcept(id);},
     openInfo:zone=>{if(renderHudInfo(zone,stageHud)&&!modal.open)modal.showModal();},openCards:id=>{const p=rosterNow.find(r=>r.id===id);if(p?.library)openLibrary(p.library,0,id);},
-    watch:id=>{preview=null;watching=watching===id&&id!==null?null:id;rerender();showBoard();},preview:id=>{preview=preview?.card!==id?{card:id,flipped:preview?.flipped===true}:null;rerender();showBoard();},flipPreview:()=>{if(preview)preview={...preview,flipped:!preview.flipped};rerender();},openItem:id=>{openItem=id;rerender();},redraw:()=>rerender(),
-    choose:kind=>{void session.chooseAction(kind);rerender();},cancel:()=>{openItem=null;session.cancelSelection();}}}):null;
-  let staged=false,watching=null,preview=null,marks=null,openItem=null,stageHud=null,turnKey='',stageZones=null;
-  const pings=createBoardPings();let seenPing=0,rosterNow=[],firstTap=null,pressAt=null;
+    watch:id=>{preview=null;watching=watching===id&&id!==null?null:id;rerender();showBoard();},ping:id=>pingHome(id),preview:id=>{preview=preview?.card!==id?{card:id,flipped:preview?.flipped===true}:null;rerender();showBoard();},flipPreview:()=>{if(preview)preview={...preview,flipped:!preview.flipped};rerender();},openItem:id=>{openItem=id;rerender();},redraw:()=>rerender(),
+    choose:kind=>{armed=null;void session.chooseAction(kind);rerender();},cancel:()=>{openItem=null;armed=null;session.cancelSelection();},
+    // A button that is only an icon first says what it does; the next press does it.
+    arm:kind=>{session.cancelSelection();armed={kind,revision:session.snapshot().authoritative?.revision};rerender();}}}):null;
+  let staged=false,watching=null,preview=null,marks=null,openItem=null,armed=null,menuPeople=null,stageHud=null,turnKey='',stageZones=null;
+  const pings=createBoardPings();let seenPing=0,rosterNow=[],piecesNow=[],firstTap=null,pressAt=null;
   const motion=createBoardMotion(),durationOf=e=>(sessionOptions.durationFor??defaultEventDuration)(e),assetUrl=id=>id&&assetResolver?assetResolver.resolve(id).url:null;
   function imageFor(assetId,cls){if(!assetId)return null;if(!assetResolver)throw new TypeError('Missing release asset resolver');const a=assetResolver.resolve(assetId),img=el('img','',cls);img.src=a.url;img.alt='';img.dataset.asset=assetId;img.draggable=false;return img;}
   function addImage(parent,assetId,cls){const img=imageFor(assetId,cls);if(img)parent.append(img);}
@@ -582,11 +584,14 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     if(staged){stageZones={text:text.children.length?text:null,choices:choices.children.length?choices:null,commit:commit.children.length?commit:null};guideBody.replaceChildren();return;}
     guideBody.replaceChildren(text,...[choices,commit].filter(zone=>zone.children.length));
   }
+  // Armed only for the position it was pressed in: any change on the table takes it back.
+  const armedOffer=snap=>{const a=staged&&armed&&!snap.busy&&!snap.staged&&!snap.selectedAction&&armed.revision===snap.authoritative?.revision?findAction(snap.authoritative.state,armed.kind):null;return a?.enabled?a:null;};
+  const itemPrompt=model=>{const item=openItem&&model.stage.tray?.items.find(i=>i.id===openItem);return item?'Chọn cách dùng '+item.label+'.':null;};
   // Moves the shared parts between the two layouts: the board, the event line and the guide.
   function arrange(on){
     if(on===staged)return;staged=on;root.classList.toggle('gh-staged',on);context.roomMenu?.compact?.(on);
-    if(on){root.replaceChildren(stage.node,result,modal,pieceMenu);stage.board.append(mapShell);}
-    else{layout.replaceChildren(mapShell,roster);header.append(live,guide);root.replaceChildren(header,result,layout,modal,pieceMenu);watching=null;preview=null;openItem=null;}
+    if(on){root.replaceChildren(stage.node,result,modal,pieceMenu,roomNote);stage.board.append(mapShell);}
+    else{layout.replaceChildren(mapShell,roster);header.append(live,guide);root.replaceChildren(header,result,layout,modal,pieceMenu,roomNote);watching=null;preview=null;openItem=null;}
     if(typeof window!=='undefined'&&typeof Event==='function')window.dispatchEvent?.(new Event('resize'));
   }
   function showBoard(){const box=map.getBoundingClientRect?.();if(box&&typeof window!=='undefined'&&(box.top<0||box.top>window.innerHeight-120))mapShell.scrollIntoView?.({block:'start'});}
@@ -604,17 +609,42 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   }
   function soundRows(){
     const row=(key,label)=>{const box=el('label','','gh-sound-row'),input=el('input');input.type='range';input.min='0';input.max='100';input.step='5';input.value=String(sounds.settings()[key]);input.dataset.action='sound-'+key;
-      input.addEventListener('input',()=>sounds.change({[key]:Number(input.value),muted:false}));if(key==='effects')input.addEventListener('change',()=>sounds.play('turn'));box.append(el('span',label),input);return box;};
-    const all=el('button',sounds.settings().muted?'Bật âm thanh':'Tắt âm thanh','gh-button gh-stage-menu-row');all.type='button';all.dataset.action='menu-sound';
-    all.addEventListener('click',()=>{sounds.change({muted:!sounds.settings().muted});sounds.play('tap');});
+      input.addEventListener('input',()=>sounds.change({[key]:Number(input.value),muted:false}));if(key==='effects')input.addEventListener('change',()=>sounds.play('turn'));box.append(menuIcon(key),el('span',label),input);return box;};
+    const all=menuSound=el('button','','gh-button gh-stage-menu-row');all.type='button';all.dataset.action='menu-sound';
+    all.addEventListener('click',()=>{sounds.change({muted:!sounds.settings().muted});sounds.play('tap');});paintSound();
     return [row('music','Nhạc nền'),row('effects','Tiếng động'),all];
+  }
+  const isAway=id=>id!==context.sessionId&&context.players?.get(id)?.status==='offline';
+  /** A line that waits for people. When all of them lost the connection, that is the reason to give; otherwise their names follow. */
+  function waitLine(text,ids,rows){
+    const wanted=[...new Set(array(ids))].filter(id=>id!==context.sessionId),gone=wanted.filter(isAway),names=gone.map(id=>nameFor(id,rows)).join(', ');
+    return el('p',!gone.length?text:gone.length===wanted.length?'Chờ '+names+' kết nối lại.':text+' '+names+' mất kết nối.',gone.length?'gh-away-line':'');
+  }
+  // One short line when somebody else leaves or returns. A short gap says nothing, and for the host the room has its own line.
+  const roomNote=el('p','','gh-room-note'),told=new Map();let settleTimer=null,noteTimer=null;roomNote.setAttribute('role','status');roomNote.hidden=true;root.append(roomNote);
+  function tellRoom(){
+    clearTimeout(settleTimer);if(!told.size){for(const p of array(context.players?.list?.()))told.set(p.id,p.status);return;}
+    settleTimer=setTimeout(()=>{
+      const left=[],back=[];for(const p of array(context.players?.list?.())){const was=told.get(p.id);told.set(p.id,p.status);if(was&&was!==p.status&&!p.host&&p.id!==context.sessionId)(p.status==='offline'?left:back).push(p.displayName);}
+      if(!left.length&&!back.length)return;
+      roomNote.textContent=[left.length?left.join(', ')+' mất kết nối.':'',back.length?back.join(', ')+' đã kết nối lại.':''].filter(Boolean).join(' ');roomNote.dataset.tone=left.length?'away':'back';roomNote.hidden=false;
+      clearTimeout(noteTimer);noteTimer=setTimeout(()=>{roomNote.hidden=true;},5000);
+    },1500);
+  }
+  // Who has lost the connection, in words; empty while everybody is there.
+  const awayText=()=>{const list=array(context.players?.list?.()).filter(p=>p.status==='offline');return list.length?list.map(p=>p.id===context.sessionId?'Bạn':p.displayName).join(', ')+' mất kết nối':'';};
+  /** The row of the room: one dot for each player, green while connected and red when not, and the names of those who are not. */
+  function paintPeople(){
+    if(!menuPeople)return;const {row,item}=menuPeople,list=array(context.players?.list?.()),fresh=array(context.roomMenu?.items?.()).find(i=>i.id===item.id)??item,away=awayText(),words=el('span','','gh-menu-words');
+    words.append(el('span',fresh.label));if(away)words.append(el('small',away));row.replaceChildren(menuIcon(fresh.icon??'people'),words);
+    if(list.length>1){const dots=el('span','','gh-menu-dots');dots.setAttribute('aria-hidden','true');for(const p of list){const dot=el('i');dot.dataset.status=p.status;dots.append(dot);}row.append(dots);}
   }
   function openStageMenu(){
     modal.dataset.kind='menu';modalTitle.textContent='Menu';modal.setAttribute('aria-label','Menu');const box=el('div','','gh-stage-menu'),busy=session.snapshot().busy;
-    const line=(id,label,run,disabled=false)=>{const b=button(label,'menu-'+id,()=>{modal.close();run();},disabled);b.classList.add('gh-stage-menu-row');box.append(b);};
-    line('help','Hướng dẫn',()=>openHelp());line('history','Lịch sử',()=>openHistory(),busy);line('machine','Phe người máy',()=>openMachineSide());
+    const line=(id,label,icon,run,disabled=false)=>{const b=button('','menu-'+id,()=>{modal.close();run();},disabled);b.classList.add('gh-stage-menu-row');b.append(icon,el('span',label));box.append(b);return b;},robot=menuIcon('machine');addImage(robot,'mech','');
+    line('help','Hướng dẫn',menuIcon('help'),()=>openHelp());line('history','Lịch sử',menuIcon('history'),()=>openHistory(),busy);line('machine','Phe người máy',robot,()=>openMachineSide());
     if(sounds)box.append(...soundRows());
-    for(const i of array(context.roomMenu?.items?.()))line('room-'+i.id,i.label,i.run);if(context.roomMenu?.version)box.append(el('p',context.roomMenu.version,'gh-stage-version'));
+    menuPeople=null;for(const i of array(context.roomMenu?.items?.())){const row=line('room-'+i.id,i.label,menuIcon(i.icon??i.id),i.run);if(i.id==='people'){menuPeople={row,item:i};paintPeople();}}if(context.roomMenu?.version)box.append(el('p',context.roomMenu.version,'gh-stage-version'));
     modalBody.replaceChildren(box);modalBody.scrollTop=0;if(!modal.open)modal.showModal();
   }
   // Pings: the leader portrait shows its piece to the viewer only; a double click or
@@ -623,6 +653,11 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   function pingLeader(piece,color){
     const box=map.getBoundingClientRect?.();if(box&&typeof window!=='undefined'&&(box.top<0||box.bottom>window.innerHeight))mapShell.scrollIntoView?.({block:'center'});
     pings.add({tileId:piece.tileId,pieceId:piece.id,color},stageNode());
+  }
+  // The face in the bottom bar: rings on the tile its Organizer stands on, again at every press.
+  function pingHome(id){
+    const piece=piecesNow.find(x=>x.definitionId==='organizer'&&x.ownerId===id);
+    if(piece?.tileId)pings.add({tileId:piece.tileId,color:colorOf(id)},stageNode());
   }
   // Parts of the Machine: rings for this player only, like the leader's portrait.
   function pingParts(parts){
@@ -697,7 +732,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     // Avoid recreating focused controls on an unchanged polling response.
     const key=JSON.stringify(snap);if(key===lastRender)return;
     try{
-    const auth=snap.authoritative.state,display=snap.display?.state??auth,viewer=viewerOf(auth),model=describe(auth,viewer),visual=describe(display,viewerOf(display)),rows=array(snap.busy&&!model.parallelPlacement?visual.roster:model.roster);rosterNow=array(model.roster);
+    const auth=snap.authoritative.state,display=snap.display?.state??auth,viewer=viewerOf(auth),model=describe(auth,viewer),visual=describe(display,viewerOf(display)),rows=array(snap.busy&&!model.parallelPlacement?visual.roster:model.roster);rosterNow=array(model.roster);piecesNow=array(visual.board?.pieces);
     const setup=model.publicSelection?.phase==='collecting'?model.publicSelection:null,firstPlayer=auth.world?.firstPlayerSelection;
     const can=snap.canInteract&&!auth.terminal,privateHand=compactGuide&&!setup&&!model.parallelPlacement&&model.hand?.commitInModal===true&&model.hand.actionKind==='SELECT_CARD'&&!(snap.busy&&visual.turnSide==='machine');
     const privateOffer=privateHand?findAction(auth,'SELECT_CARD'):null,privateTargets=new Set(array(privateOffer?.targets).map(t=>t.id));
@@ -808,13 +843,13 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
         if(!own?.remaining)campDraft=null;
         if(!compactGuide)guideBody.append(el('h3','Đặt trại khởi đầu'));
         guideBody.append(el('p',placement.campPrompt??`${placement.participants.filter(p=>!p.remaining).length}/${placement.participants.length} người đã chốt`));
-        guideBody.append(el('p',own?.remaining?(campDraft&&!legal.has(campDraft)?'Ô đã chọn không còn hợp lệ. Hãy chọn ô khác.':'Chọn một ô sáng trên bàn cờ, rồi chốt Trại và Thủ lĩnh.'): 'Bạn đã chốt trại khởi đầu. Chờ '+(placement.participants.filter(p=>p.remaining).map(p=>nameFor(p.actorId,rows)).join(', ')||'các người chơi còn lại')+' chốt trại.'));
+        guideBody.append(waitLine(own?.remaining?(campDraft&&!legal.has(campDraft)?'Ô đã chọn không còn hợp lệ. Hãy chọn ô khác.':'Chọn một ô sáng trên bàn cờ, rồi chốt Trại và Thủ lĩnh.'): 'Bạn đã chốt trại khởi đầu. Chờ '+(placement.participants.filter(p=>p.remaining).map(p=>nameFor(p.actorId,rows)).join(', ')||'các người chơi còn lại')+' chốt trại.',placement.participants.filter(p=>p.remaining).map(p=>p.actorId),rows));
         if(own?.remaining){guideBody.append(button('Chốt trại khởi đầu','confirm-initial-camp',async()=>{const id=campDraft;if(id)await confirmInitialCamp(id);},!can||!campDraft||!legal.has(campDraft)));if(campDraft&&!compactGuide)guideBody.append(button('Đổi ô','clear-initial-camp-draft',()=>{campDraft=null;lastRender='';render(session.snapshot());},!can));}
         renderBoard(visual.board,camp,can,snap.currentEvent,null,null,{selectedId:campDraft,choose:id=>{campDraft=id;lastRender='';render(session.snapshot());}});
       }else{
         campDraft=null;const vote=findAction(auth,'VOTE_INITIAL_PLAYER'),targets=new Set(array(vote?.targets).map(t=>t.id)),mine=placement.votes.find(v=>v.actorId===viewer)?.candidateId;
         if(staged)guideBody.append(el('p',mine?'Bạn chọn '+nameFor(mine,rows)+' đi đầu. Đổi được tới khi cả nhóm chọn cùng một người.':'Ai đi đầu? Cả nhóm cần chọn cùng một người.'));
-        else if(compactGuide){guideBody.append(el('p',mine?'Đã chốt người đi đầu: '+nameFor(mine,rows)+'. Bạn có thể đổi phiếu trước khi đồng thuận.':'Cả nhóm cần chọn cùng một người đi đầu.'));if(targets.size)offerChoice({key:'first-player',can,quiet:!!mine,title:'Chọn người đi đầu',openLabel:mine?'Đổi người đi đầu':'Chọn người đi đầu',lead:array(model.firstPlayerNote),options:placement.participants.map(p=>{const votes=placement.votes.filter(v=>v.candidateId===p.actorId).length;return {id:p.actorId,label:nameFor(p.actorId,rows)+(p.actorId===context.sessionId?' (Bạn)':''),assetId:rows.find(r=>r.id===p.actorId)?.assetId,note:votes+'/'+placement.participants.length+' phiếu'+(mine===p.actorId?' · Phiếu của bạn':''),disabled:!targets.has(p.actorId)||mine===p.actorId};}),run:id=>sendTarget('VOTE_INITIAL_PLAYER',id)});}
+        else if(compactGuide){guideBody.append(el('p',mine?'Đã chốt người đi đầu: '+nameFor(mine,rows)+'. Bạn có thể đổi phiếu trước khi đồng thuận.':'Cả nhóm cần chọn cùng một người đi đầu.'));const unheard=placement.participants.map(p=>p.actorId).filter(id=>isAway(id)&&!placement.votes.some(v=>v.actorId===id&&v.candidateId));if(unheard.length)guideBody.append(waitLine('',unheard,rows));if(targets.size)offerChoice({key:'first-player',can,quiet:!!mine,title:'Chọn người đi đầu',openLabel:mine?'Đổi người đi đầu':'Chọn người đi đầu',lead:array(model.firstPlayerNote),options:placement.participants.map(p=>{const votes=placement.votes.filter(v=>v.candidateId===p.actorId).length;return {id:p.actorId,label:nameFor(p.actorId,rows)+(p.actorId===context.sessionId?' (Bạn)':''),assetId:rows.find(r=>r.id===p.actorId)?.assetId,note:votes+'/'+placement.participants.length+' phiếu'+(mine===p.actorId?' · Phiếu của bạn':''),disabled:!targets.has(p.actorId)||mine===p.actorId};}),run:id=>sendTarget('VOTE_INITIAL_PLAYER',id)});}
         else{guideBody.append(el('h3','Chọn người đi đầu'),el('p','Tất cả đã chốt trại. Cùng thống nhất người đi đầu.'));for(const p of placement.participants){const b=button(`${nameFor(p.actorId,rows)} · ${placement.votes.filter(v=>v.candidateId===p.actorId).length}/${placement.participants.length} phiếu`,'first-player-'+p.actorId,()=>sendTarget('VOTE_INITIAL_PLAYER',p.actorId),!can||!targets.has(p.actorId));b.setAttribute('aria-pressed',String(mine===p.actorId));guideBody.append(b);}}
         renderBoard(visual.board,null,false,snap.currentEvent,null,null,{selectedId:null,choose:()=>{}});
       }
@@ -838,7 +873,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
             const mine=array(model.roster).find(p=>p.id===viewer)?.library;
             if(mine&&!staged)offerChoice({key:'defender-'+(auth.world?.extra?.dotwDigitalFlow?.selection?.selectionId??model.round),can,quiet:!!selected,openLabel:selected?'Đổi Thủ vệ':'Chọn Thủ vệ',open:()=>openLibrary(mine,0,viewer)});
             guideBody.append(button('Chốt lựa chọn','confirm-defender',confirmDefender,!can||!handDraft||!privateTargets.has(handDraft)));
-          }else guideBody.append(el('p','Bạn đã chốt Thủ vệ. Chờ '+(participants.filter(p=>p.status!=='submitted').map(p=>nameFor(p.actorId,rows)).join(', ')||'các người chơi còn lại')+' chọn'+progress+'.'));
+          }else guideBody.append(waitLine('Bạn đã chốt Thủ vệ. Chờ '+(participants.filter(p=>p.status!=='submitted').map(p=>nameFor(p.actorId,rows)).join(', ')||'các người chơi còn lại')+' chọn'+progress+'.',participants.filter(p=>p.status!=='submitted').map(p=>p.actorId),rows));
         }else if(model.decision&&!snap.busy){
           const d=model.decision,kinds=new Map(d.options.map(o=>[o.id,o.kind]));
           guideBody.append(el('p',d.prompt));
@@ -846,7 +881,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
           if(auth.canUndo===true)guideBody.append(undoButton());
         }else if(choice){
           const own=choice.ownerId===viewer,tileChoice=componentChoice||own&&(choice.ordered?.target==='tile'||choice.presentation?.target==='tile');
-          guideBody.append(el('p',own?(choice.ordered?.prompt??choice.presentation?.prompt??(tileChoice?'Chọn một ô hợp lệ trên bàn cờ.':'Chọn một phương án.')):model.waiting??'Chờ '+nameFor(choice.ownerId,rows)+' hoàn tất lựa chọn.'));
+          guideBody.append(waitLine(own?(choice.ordered?.prompt??choice.presentation?.prompt??(tileChoice?'Chọn một ô hợp lệ trên bàn cờ.':'Chọn một phương án.')):model.waiting??'Chờ '+nameFor(choice.ownerId,rows)+' hoàn tất lựa chọn.',own?[]:model.waitingFor??[choice.ownerId],rows));
           if(own&&model.choiceNote)guideBody.append(appendRuns(el('span','','gh-action-description'),model.choiceNote));
           const linked=new Set(array(model.choiceNote).map(r=>r.conceptId)),rules=own?array(model.choiceConcepts).filter(id=>!linked.has(id)).map(id=>concepts?.get(id)).filter(Boolean):[];
           if(rules.length)guideBody.append(appendRuns(el('span','','gh-choice-rules'),[{text:'Luật: '},...rules.flatMap((c,i)=>[...(i?[{text:' · '}]:[]),{text:c.title,conceptId:c.id}])]));
@@ -873,10 +908,14 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
             const leave=button(chain?chain.end:'Bỏ chọn','cancel-action',()=>session.cancelSelection(),!can);if(chain)leave.dataset.main='true';guideBody.append(leave);
             if(chain)guideBody.append(auth.canUndo===true?undoButton():el('span','Bước trước đã chốt, không quay lại được.','gh-undo-note'));
           }
+        }else if(pieceActions&&armedOffer(snap)){
+          const offer=armedOffer(snap),cost=costChange(offer.costs,model.balances),name=model.stage.tray?.actions.find(a=>a.kind===offer.kind)?.label??offer.label;
+          guideBody.append(appendRuns(el('p'),[{text:name,conceptId:model.kindConcepts?.[offer.kind]},{text:' — Bấm lần nữa để làm ngay.'}]));if(cost)guideBody.append(el('span',cost,'gh-cost'));guideRisk(offer,model);
+          guideBody.append(button('Bỏ chọn','cancel-action',()=>{armed=null;rerender();},!can));
         }else if(actionMenu){
           const offers=shown.filter(a=>a.kind!==hand?.actionKind&&a.enabled&&(!pieceActions||a.kind==='END_ACTIONS'));
           if(!snap.staged&&model.offerPrompt&&!pieceActions)guideBody.append(appendRuns(el('p'),model.offerPrompt));
-          else if(!snap.staged)guideBody.append(el('p',pieceActions?(staged?model.stage.tray?.prompt:null)??pieceActions.prompt:offers.length?'Chọn hành động.':model.waiting&&!auth.world?.phase?.active?model.waiting:auth.world?.phase?.active&&auth.world.phase.active!==viewer?model.waiting??'Chờ '+nameFor(auth.world.phase.active,rows)+' hành động.':'Bạn có thể quay lại bước trước.'));
+          else if(!snap.staged)guideBody.append(el('p',pieceActions?(staged?itemPrompt(model)??model.stage.tray?.prompt:null)??pieceActions.prompt:offers.length?'Chọn hành động.':model.waiting&&!auth.world?.phase?.active?model.waiting:auth.world?.phase?.active&&auth.world.phase.active!==viewer?model.waiting??'Chờ '+nameFor(auth.world.phase.active,rows)+' hành động.':'Bạn có thể quay lại bước trước.'));
           for(const a of offers){
             const summary=a.target==='none'?formatCosts(a.costs,resourceLabel):'',named=model.offerLabels?.[a.kind],b=button(named??a.label+(summary?' · '+summary:''),a.kind,()=>array(model.instantOffers).includes(a.kind)?confirmAction(a.kind):session.chooseAction(a.kind),!can);
             // One button stands out: ending the turn, once nothing is left to spend.
@@ -886,7 +925,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
           }
           if(!snap.staged){if(auth.canUndo===true)guideBody.append(undoButton());else if(pieceActions)guideBody.append(el('span','Chưa có bước nào để quay lại trong lượt này.','gh-undo-note'));}
         }else if(!snap.busy&&model.waiting){
-          guideBody.append(el('p',model.waiting));
+          guideBody.append(waitLine(model.waiting,model.waitingFor,rows));
         }else if(snap.busy||visual.resolvingCards?.length){
           const names=array(visual.resolvingCards).map(x=>x.card?.label).filter(Boolean);
           guideBody.append(el('p',names.length?'Đang xử lý: '+names.join(' → ')+'.':'Đang xử lý hiệu ứng trên bàn cờ.'));
@@ -999,13 +1038,13 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     const step=look.track.findIndex(s=>s.state==='now'),mine=look.acting&&!snap.busy,key=(model.round??'')+':'+step+':'+mine;if(key!==turnKey){turnKey=key;if(mine)watching=null;preview=null;}
     if(snap.busy||!look.preview?.cards.some(c=>c.id===preview?.card&&c.now))preview=null;
     if(!pieceActions||snap.staged)openItem=null;
-    const withOffer=u=>({...u,enabled:offer(u.kind)?.enabled===true}),raw=pieceActions&&model.stage.tray?model.stage.tray:null,selected=snap.selectedAction;
-    const tray=raw?{...raw,can,selected,actions:raw.actions.map(withOffer),items:raw.items.map(i=>({...i,uses:i.uses.map(withOffer)})),openItem:openItem??raw.items.find(i=>i.uses.some(u=>u.kind===selected))?.id??null}:null;
+    const withOffer=u=>({...u,enabled:offer(u.kind)?.enabled===true,instant:offer(u.kind)?.target==='none'&&offer(u.kind).undo!=='lock'}),raw=pieceActions&&model.stage.tray?model.stage.tray:null,selected=snap.selectedAction??armedOffer(snap)?.kind??null;
+    const tray=raw?{...raw,can,selected,armed:!snap.selectedAction&&selected!==null,actions:raw.actions.map(withOffer),items:raw.items.map(i=>({...i,uses:i.uses.map(withOffer)})),openItem:openItem??raw.items.find(i=>i.uses.some(u=>u.kind===selected))?.id??null}:null;
     const cards=privateHand&&privateOffer?.enabled?{draft:handDraft,can,pick:id=>{handDraft=handDraft===id?null:id;rerender();},cards:array(model.hand.cards).filter(c=>!c.active).map(c=>({...c,allowed:privateTargets.has(c.id)}))}:null;
     const seats=new Map(rows.map(r=>[r.id,r])),chosen=voteOffer?placement.votes.find(v=>v.actorId===viewer)?.candidateId:null,targets=new Set(array(voteOffer?.targets).map(t=>t.id));
     const vote=voteOffer?{can,total:placement.participants.length,run:id=>sendTarget('VOTE_INITIAL_PLAYER',id),options:placement.participants.map(p=>({id:p.actorId,label:nameFor(p.actorId,rows)+(p.actorId===context.sessionId?' (Bạn)':''),detail:look.factions?.[p.actorId],assetId:seats.get(p.actorId)?.assetId,mine:chosen===p.actorId,disabled:!targets.has(p.actorId)||chosen===p.actorId,voters:placement.votes.filter(v=>v.candidateId===p.actorId).map(v=>({assetId:seats.get(v.actorId)?.assetId}))}))}:null;
     const shownCards=people.filter(p=>p.revealedCard?.cardFace),opened=!placement&&!auth.solo&&shownCards.length&&shownCards.length===people.filter(p=>!p.finished).length;
-    stage.render({track:look.track,round:visual.round||'Vòng 1',counters:look.counters,machineLabel:look.machine.label,goals:look.goals,watch:watching,watchable:!placement,viewer,mine:snap.busy?false:mine?'turn':tray||cards||vote||stageZones?.commit||stageZones?.choices?'task':false,rows:people,
+    stage.render({away:awayText(),track:look.track,round:visual.round||'Vòng 1',counters:look.counters,machineLabel:look.machine.label,goals:look.goals,watch:watching,watchable:!placement,viewer,mine:snap.busy?false:mine?'turn':tray||cards||vote||stageZones?.commit||stageZones?.choices?'task':false,rows:people,
       others:auth.solo&&cards?people:people.filter(p=>p.id!==viewer),preview:look.preview?{...look.preview,...preview}:null,me:people.find(p=>p.id===viewer),machine:look.machine,tray,hand:cards,vote,live,busy:snap.busy,zones:stageZones??{},confirming:!!snap.staged,
       flip:{fresh:!opened,key:opened?'round-'+(visual.round??''):null,cards:shownCards.map(p=>({name:p.id===context.sessionId?'Bạn':p.name,card:p.revealedCard}))}});
   }
@@ -1110,10 +1149,10 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   if(typeof window!=='undefined'){window.addEventListener('resize',placeMenu);window.addEventListener('scroll',placeMenu,true);}
   // Connections come from the hub; the board only shows them. A new host may open the next game.
   let wasHost=context.host;
-  const unwatch=context.players?.watch(()=>{if(disposed)return;const snap=session.snapshot();if(snap.authoritative){lastRender='';render(snap);}if(wasHost!==context.host){wasHost=context.host;if(modal.open&&modal.dataset.kind==='end')openEnding();}});
+  const unwatch=context.players?.watch(()=>{if(disposed)return;tellRoom();paintPeople();const snap=session.snapshot();if(snap.authoritative){lastRender='';render(snap);}if(wasHost!==context.host){wasHost=context.host;if(modal.open&&modal.dataset.kind==='end')openEnding();}});
   const resizeStage=()=>stage?.size(),unstage=stage?.onChange(()=>{if(!disposed&&session.snapshot().authoritative)rerender();});if(stage&&typeof window!=='undefined')window.addEventListener?.('resize',resizeStage);
   session.start();
-  function dispose(){if(disposed)return;disposed=true;root.removeEventListener?.('click',tapped);sounds?.dispose();unwatch?.();unstage?.();if(staged)context.roomMenu?.compact?.(false);wide?.removeEventListener?.('change',placeHistory);session.dispose();document.removeEventListener?.('keydown',onKey);document.removeEventListener?.('pointerdown',onPress);if(typeof window!=='undefined'){window.removeEventListener('resize',placeMenu);window.removeEventListener('resize',resizeStage);window.removeEventListener('scroll',placeMenu,true);}if(locateTimer!==null)clearTimeout(locateTimer);if(modal.open)modal.close();helpButton.remove();stylesheet.remove();root.classList.remove('gh-game','gh-inline-guidance','gh-staged');root.replaceChildren();context.signal?.removeEventListener?.('abort',dispose);}
+  function dispose(){if(disposed)return;disposed=true;clearTimeout(settleTimer);clearTimeout(noteTimer);roomNote.remove?.();root.removeEventListener?.('click',tapped);sounds?.dispose();unwatch?.();unstage?.();if(staged)context.roomMenu?.compact?.(false);wide?.removeEventListener?.('change',placeHistory);session.dispose();document.removeEventListener?.('keydown',onKey);document.removeEventListener?.('pointerdown',onPress);if(typeof window!=='undefined'){window.removeEventListener('resize',placeMenu);window.removeEventListener('resize',resizeStage);window.removeEventListener('scroll',placeMenu,true);}if(locateTimer!==null)clearTimeout(locateTimer);if(modal.open)modal.close();helpButton.remove();stylesheet.remove();root.classList.remove('gh-game','gh-inline-guidance','gh-staged');root.replaceChildren();context.signal?.removeEventListener?.('abort',dispose);}
   context.signal?.addEventListener?.('abort',dispose,{once:true});if(context.signal?.aborted)dispose();
   return Object.freeze({dispose,refresh:session.refresh,snapshot:session.snapshot});
 }

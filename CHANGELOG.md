@@ -1,5 +1,10 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
+- **Unreleased lost connections during a game:** The order of turns and the folded faction cards show a faded face with a red dot for a player who lost the connection, the waiting line says so, and a short line tells when somebody leaves or returns. The notice at the top of the page no longer pushes the game screen down.
+- **Unreleased menu pictures and connection dots:** Every row of the game menu has a picture. A red dot on the menu button says that somebody lost the connection; the menu, the list of players and the lobby show one dot for each player and name who is away.
+- **Unreleased Defender in the bar:** Looking at another player in the action phase shows the Defender they have in play in place of their leader, next to their figures and items; its name opens the card.
+- **Unreleased tile pointer:** Pressing the picture in the bottom bar, the own one or the one being looked at, rings the tile its owner stands on, for the viewer only. The guide says so.
+- **Unreleased action buttons:** An action that happens at once is never done by a button that is only an icon: the first press shows its name, cost and possible damage, the next press does it. An open item names each use and what comes next, the board no longer draws over the faction drawer, and every Defender card carries the flag of its faction.
 - **Unreleased linked guidance:** Words in the guidance, in skill texts and in the reasons for a closed action open their rule, and a picked Defender says whether its skill is a reveal or an ongoing one.
 - **Unreleased guidance fix:** Looking at a faction no longer hides what you have to do: the guidance line stays, the own face only points at the board, the way back is a yellow button, and choosing a lit tile returns by itself.
 - **Unreleased game pictures:** The cover and the six pictures of DOTW in the game list were taken again from a real game, so they show the one-screen table.

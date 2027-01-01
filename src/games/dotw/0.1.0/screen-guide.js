@@ -72,11 +72,11 @@ function stageGuide(rich,older,{critterMoon=false,solo=false}){
       {mark:3,area:'goals',lines:['Xây trại 2/6','Vào Lõi']},{mark:5,area:'menu',lines:['☰']},
       {mark:6,area:'mate',art:[{assetId:'portrait-bear',face:true}],metrics:[figure('support',1,2,'hud-support','Ủng hộ'),figure('camp',2,6,'camp-purple','Trại'),figure('breach',1,6,'hud-breach','Tường đã đục')]}]},
       items:[
-        {mark:1,text:rich('Thứ tự lượt: ai đang đi, ai đi tiếp. Sau mỗi '+(solo?'lượt':'người')+', Máy [rút một lá|BUOC_RUT_BAI_MAY]. Bấm một mặt: Thủ lĩnh đó trên bàn nhấp nháy và thanh dưới hiện người đó. Thanh dài thì vuốt ngang để xem tiếp.')},
+        {mark:1,text:rich('Thứ tự lượt: ai đang đi, ai đi tiếp. Sau mỗi '+(solo?'lượt':'người')+', Máy [rút một lá|BUOC_RUT_BAI_MAY]. Bấm một mặt: Thủ lĩnh đó trên bàn nhấp nháy, thanh dưới hiện Thủ vệ đang hoạt động, chỉ số và vật phẩm của người đó; bấm hình lớn ở thanh dưới để vòng sáng chỉ ô người đó đang đứng. Thanh dài thì vuốt ngang để xem tiếp.'+(solo?'':' Mặt mờ có chấm đỏ là người đang mất kết nối.'))},
         {mark:2,text:rich('Bộ đếm của Máy. Mỗi số có một [giới hạn|THIEU_KHO], vượt quá thì '+everyone+' thua. Nền đỏ là sắp tới giới hạn. Dòng cuối là [hướng Máy|HUONG_MAY]. Bấm một dòng để đọc ý nghĩa.')},
         {mark:3,text:rich('Mục tiêu: [xây đủ trại|XAY_TRAI], rồi [xâm nhập Lõi|XAM_NHAP_LOI].')},
         {mark:4,text:rich('Bàn chơi. Ô viền vàng là chỗ bấm được. Khi bạn chọn Thủ vệ, ô viền trắng là nơi Thủ vệ đó đi 1 điểm là tới.')},
-        {mark:5,text:rich('Menu: Hướng dẫn, Lịch sử, Phe người máy, âm thanh và phòng chơi.')},
+        {mark:5,text:rich('Menu: Hướng dẫn, Lịch sử, Phe người máy, âm thanh và phòng chơi.'+(solo?'':' Chấm đỏ trên nút này báo có người mất kết nối; mở Menu để biết là ai.'))},
         {mark:6,text:rich((solo?'Phe còn lại':'Đồng đội')+': sinh lực, Thủ vệ, ủng hộ, trại, tường đã đục và vật phẩm. '+'Bấm từng phần để xem bài, chỉ số, vật phẩm hoặc tìm Thủ lĩnh. Trên điện thoại để dọc, bấm nút có các mặt ở cạnh phải bàn để mở danh sách Thẻ phe.')}],
       legend:{title:map.legend.title,items:map.legend.items.map(i=>i.assetId==='portrait-boar'?{...i,text:rich('Thủ lĩnh của mỗi phe.')}:i.assetId==='pollution'?{...i,text:rich('Ô nhiễm là lớp bùn xanh dâng từ đáy ô, có ghi số. Mỗi ô tối đa 3.')}:i)}},
     {id:'mine',title:'Khung của bạn',scene:{kind:'stage',label:'Thanh dưới với Thủ vệ, chỉ số, vật phẩm, hành động, bài và nút kết thúc lượt',groups:[
@@ -86,14 +86,14 @@ function stageGuide(rich,older,{critterMoon=false,solo=false}){
       {mark:4,area:'tools',tools:[{assetId:'status-active-run',text:'Di chuyển'},{assetId:'pollution',text:'Dọn ô nhiễm'},{assetId:'factory',off:true}]},
       {mark:5,area:'cards',tools:[{assetId:'pile-hand',text:'Bài'}]},{mark:6,area:'end',tools:[{text:'Kết thúc lượt'}]}]},
       items:[
-        {mark:1,text:rich('[Thủ vệ đang hoạt động|THU_VE_DANG_HOAT_DONG]. Bấm hình để tìm Thủ lĩnh của bạn trên bàn. Trên máy tính, bấm tên để đọc lá.')},
+        {mark:1,text:rich('[Thủ vệ đang hoạt động|THU_VE_DANG_HOAT_DONG], hoặc Thủ lĩnh khi chưa có Thủ vệ. Bấm hình: vòng sáng chỉ ô bạn đang đứng'+(solo?'. ':', chỉ bạn thấy. ')+'Trên máy tính, bấm tên để đọc lá.')},
         {mark:2,text:rich('[Ủng hộ|UNG_HO], [trại|TRAI_VA_TRAI_KHOI_DAU], tường đã [đục|DUC_LO_TUONG], [sinh lực|SAT_THUONG_VA_SINH_LUC] và [điểm hành động|HANH_DONG_AP]. Bấm để đọc ý nghĩa từng số.')},
         {mark:3,text:rich('[Vật phẩm|DUNG_VAT_PHAM]'+(critterMoon?' và [Linh trùng|LINH_TRUNG]':'')+'. Hình mờ là chưa có; bấm để biết công dụng và chỗ lấy.')},
-        {mark:4,text:rich('Hành động. Bấm một nút: bàn có chỗ sáng thì bấm tiếp vào đó, không có thì game làm ngay tại ô đang đứng. Nút đang chọn có dấu ×, bấm lại để thôi. Nút mờ là chưa làm được; bấm để biết lý do.')},
+        {mark:4,text:rich('Hành động. Bấm một nút: bàn có chỗ sáng thì bấm tiếp vào đó, không có thì game làm ngay tại ô đang đứng. Nút thu gọn chỉ còn hình thì bấm lần đầu để hiện tên, bấm lần nữa mới làm. Nút đang chọn có dấu ×, bấm lại để thôi. Nút mờ là chưa làm được; bấm để biết lý do.')},
         {mark:5,text:rich('Bài của bạn: Tay bài, Bộ bài, Đã dùng và Đã ngã xuống.')},
         {mark:6,text:rich('Kết thúc lượt. Sau đó Máy rút một lá.')}]},
     {...machine,note:rich('Mở phần này bằng nút “Bài Máy” cạnh bộ đếm, hoặc trong Menu.')}],
-    tip:{...older.tip,lines:['Tìm Thủ lĩnh: bấm mặt người đó. Hình nhấp nháy tới khi bạn xem người khác'+(solo?'.':', và chỉ bạn thấy.'),'Bấm Máy trên thanh lượt để tìm lò nung và hai động cơ, xem lá Máy nào còn, lá nào đã rút, và bấm một lá để xem trước trên bàn.']}};
+    tip:{...older.tip,lines:['Tìm Thủ lĩnh: bấm mặt người đó. Hình nhấp nháy tới khi bạn xem người khác'+(solo?'.':', và chỉ bạn thấy.'),'Chỉ ô đang đứng: bấm hình Thủ lĩnh hoặc Thủ vệ ở thanh dưới. Vòng sáng hiện ở ô đó, bấm lại để xem lần nữa.','Bấm Máy trên thanh lượt để tìm lò nung và hai động cơ, xem lá Máy nào còn, lá nào đã rút, và bấm một lá để xem trước trên bàn.']}};
 }
 function olderGuide(rich,{critterMoon=false,solo=false}={}){
   const everyone=solo?'bạn':'cả nhóm',panel=machinePanel({left:exampleLeft,total:7,factoriesLeft:11,counters:example,board:null,ended:false});

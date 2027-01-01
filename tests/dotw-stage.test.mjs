@@ -36,11 +36,11 @@ function play(solo,stop){
 }
 const describe=(state,viewer)=>createDotwViewBindings(pack,base,describeDotw,cardArtPack).describe(state,viewer).stage;
 const acting=s=>s.world.phase?.phaseId==='act';
-function show(t,e,{lying=false}={}){
+function show(t,e,{lying=false,players=null}={}){
   const old=[globalThis.document,globalThis.matchMedia],query={matches:lying,listeners:new Set(),addEventListener(_,f){this.listeners.add(f);},removeEventListener(_,f){this.listeners.delete(f);}};
   globalThis.document={head:new TestElement('head'),createElement:tag=>new TestElement(tag)};globalThis.matchMedia=q=>/max-device/.test(q)?query:{matches:true,addEventListener(){},removeEventListener(){}};
   const root=new TestElement('section'),abort=new AbortController(),errors=[],sent=[],compact=[],opened=[];
-  const view=mountDotwView(root,{sessionId:'a',signal:abort.signal,headerSlot:new TestElement('span'),read:async()=>({view:e.view('a'),events:[]}),submit:async c=>{sent.push(c);return {receipt:e.dispatch('a',{...c,actorId:'a'})};},
+  const view=mountDotwView(root,{sessionId:'a',signal:abort.signal,headerSlot:new TestElement('span'),players,read:async()=>({view:e.view('a'),events:[]}),submit:async c=>{sent.push(c);return {receipt:e.dispatch('a',{...c,actorId:'a'})};},
     roomMenu:{version:'v9',compact:on=>compact.push(on),items:()=>[{id:'people',label:'Người chơi 2/2',run:()=>opened.push('people')}]}},
     {pack,cardArtPack,ruleConcepts,base,describe:describeDotw,setupActions:{select:'SELECT_FACTION',clear:'CLEAR_FACTION',finalize:'START_SETUP'},sessionOptions:{pollSchedule:()=>1,pollCancel:()=>{},onError:x=>errors.push(x)}});
   t.after(()=>{abort.abort();view.dispose();[globalThis.document,globalThis.matchMedia]=old;});
@@ -97,6 +97,55 @@ test('words of the guidance open their rule, and a picked Defender says what kin
   // Reading a rule keeps the picked card and sends nothing.
   const picked=m.cls('gh-pick').filter(n=>n.attributes['aria-pressed']==='true').length;await m.press('rule-HANH_DONG_AP');assert.match(m.cls('gh-modal')[0]?.textContent??m.root.textContent,/điểm hành động/);
   assert.equal(m.cls('gh-pick').filter(n=>n.attributes['aria-pressed']==='true').length,picked);assert.equal(picked,1);assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
+});
+
+test('an open item names every use and says under it what happens, where to choose or what is missing',async t=>{
+  const e=play(false,acting),seen=e.view.bind(e),engine={dispatch:e.dispatch.bind(e),view:who=>{const v=structuredClone(seen(who)),own=v.state.world.extra.publicResources.a;
+    for(const id of ['item-potions','item-rockets'])own[id]=1;const rest=v.state.legalActions.filter(a=>!/^USE_(POTIONS|ROCKETS)/.test(a.kind)),offer=(kind,target)=>({kind,label:kind,enabled:true,target,undo:'allow',targets:target==='id'?[{id:v.state.world.board.edges?.[0]?.id??'x',label:'x',undo:'allow'}]:[],costs:[]});
+    v.state.legalActions=[...rest,offer('USE_POTIONS_CLEAR','none'),offer('USE_ROCKETS_BREACH','id')];return v;}},m=show(t,engine);await m.view.refresh();
+  const words=()=>m.cls('gh-use-words').map(n=>n.children.map(c=>c.textContent));
+  await m.press('item-item-potions');assert.match(m.cls('gh-dock-say')[0].textContent,/Chọn cách dùng Thuốc\./);
+  assert.deepEqual(words(),[['Hồi phục','Chưa mất sinh lực.'],['Dọn ô nhiễm','Làm ngay']]);assert.ok(!/4 → 4/.test(m.root.textContent));
+  await m.press('act-USE_POTIONS_HEAL');assert.equal(m.sent.length,0);assert.match(m.cls('gh-tray-note')[0].textContent,/Hồi phục: Chưa mất sinh lực/);
+  await m.press('item-close');assert.equal(m.cls('gh-use-words').length,0);assert.match(m.cls('gh-dock-say')[0].textContent,/Chọn một hành động hoặc vật phẩm/);
+  await m.press('item-item-rockets');assert.deepEqual(words()[1],['Đục lỗ tường','Chọn trên bàn']);assert.deepEqual(m.errors,[]);
+});
+
+test('every card to choose from and the card in play carry the flag of their faction',async t=>{
+  const flags=node=>all(node,n=>hasClass(n,'gh-card-flag')).map(n=>n.dataset.asset),collecting=s=>s.world.phase?.phaseId==='collect'&&!s.world.extra.dotwSetupPlacement;
+  await t.test('own hand',async t=>{const m=show(t,play(false,collecting));await m.view.refresh();const own=m.cls('gh-pick');assert.ok(own.length>0);for(const card of own)assert.deepEqual(flags(card),['faction-flag-council']);});
+  // One person holds the cards of two factions: also the deck card must say whose it is.
+  await t.test('shared hand',async t=>{const solo=show(t,play(true,s=>collecting(s)&&s.legalActions.some(a=>a.kind==='SELECT_CARD'&&a.enabled)));await solo.view.refresh();const picks=solo.cls('gh-pick');assert.ok(picks.length>1);
+  for(const card of picks){assert.equal(flags(card).length,1);assert.match(flags(card)[0],/^faction-flag-/);}});
+  await t.test('card in play',async t=>{const turn=show(t,play(false,acting));await turn.view.refresh();assert.deepEqual(flags(turn.find('stage-me')),['faction-flag-council']);});
+  // What the board draws over its tiles may not cover the drawer that slides over the board.
+  const css=await readFile(new URL('../src/games/dotw/0.1.0/style.css',import.meta.url),'utf8');assert.match(css,/\.gh-stage-board\{isolation:isolate\}/);
+});
+
+test('an action that happens at once is never done by a button that is only an icon',async t=>{
+  const e=play(false,acting),m=show(t,e);await m.view.refresh();
+  const offers=e.view('a').state.legalActions.filter(a=>a.enabled&&m.find('act-'+a.kind)),now=offers.find(a=>a.target==='none')?.kind;assert.ok(now);assert.ok(offers.some(a=>a.kind==='MOVE'));
+  // Choosing where to go folds the other buttons: the first press on one only says what it does.
+  await m.press('act-MOVE');assert.equal(m.cls('gh-tray')[0].dataset.mode,'action');await m.press('act-'+now);
+  assert.equal(m.sent.length,0);assert.equal(m.find('act-'+now).attributes['aria-pressed'],'true');assert.equal(m.find('act-MOVE').attributes['aria-pressed'],'false');assert.equal(m.cls('gh-hex-target').length,0);
+  assert.match(m.cls('gh-dock-say')[0].textContent,/ — Bấm lần nữa để làm ngay\./);
+  // It can be put away, and another action takes its place without doing it.
+  await m.press('cancel-action');assert.equal(m.cls('gh-tray')[0].dataset.mode,undefined);assert.equal(m.sent.length,0);
+  await m.press('act-MOVE');await m.press('act-'+now);await m.press('act-MOVE');assert.equal(m.sent.length,0);assert.ok(m.cls('gh-hex-target').length>0);
+  await m.press('act-'+now);assert.equal(m.sent.length,0);await m.press('act-'+now);assert.deepEqual(m.sent.map(c=>c.kind),[now]);assert.deepEqual(m.errors,[]);
+});
+
+test('the picture in the bottom bar points at the tile its owner stands on, every time it is pressed',async t=>{
+  // Just enough of a real page for the rings to be drawn: one still ring, as with reduced motion.
+  const P=TestElement.prototype,box={left:0,top:0,right:100,bottom:100,width:100,height:100},add={animate:()=>({currentTime:0}),getBoundingClientRect:()=>box,remove(){if(this.parent)this.parent.children=this.parent.children.filter(n=>n!==this);},
+    querySelector(q){const tile=/^\[data-tile="(.+)"\]$/.exec(q)?.[1];return all(this,n=>tile?n.dataset.tile===tile:q[0]==='.'&&hasClass(n,q.slice(1)))[0]??null;}};
+  const before=Object.keys(add).map(k=>[k,Object.getOwnPropertyDescriptor(P,k)]);Object.assign(P,add);t.after(()=>{for(const [k,d] of before)if(d)Object.defineProperty(P,k,d);else delete P[k];});
+  const e=play(false,acting),asked=[],old=P.querySelector,m=show(t,e);P.querySelector=function(q){if(q.startsWith('[data-tile='))asked.push(JSON.parse(q.slice(11,-1)));return old.call(this,q);};await m.view.refresh();
+  const home=who=>e.view('a').state.world.board.pieces.find(p=>p.definitionId==='organizer'&&p.ownerId===who).tileId,rings=()=>m.cls('gh-ping-ring');
+  assert.equal(rings().length,0);await m.press('stage-me');assert.equal(rings().length,1);assert.deepEqual([...new Set(asked)],[home('a')]);assert.equal(rings()[0].dataset.factionColor,'gold');
+  asked.length=0;await m.press('stage-me');assert.equal(rings().length,1);assert.deepEqual([...new Set(asked)],[home('a')]);
+  await m.press('mate-b');asked.length=0;await m.press('watch-face');assert.ok(asked.includes(home('b')));assert.ok(rings().some(r=>r.dataset.factionColor==='purple'));
+  assert.equal(m.cls('gh-watch')[0].hidden,false);assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
 });
 
 test('looking at another player never acts for them, and leads back to the own turn',async t=>{
@@ -166,11 +215,44 @@ test('a Defender in hand shows how far one point takes it, exactly as the move i
   const shown=m.cls('gh-mark-tile');assert.ok(shown.length>0);assert.ok(shown.every(n=>n.dataset.tone==='see'));assert.ok(Object.values(card.a).some(x=>x.length===shown.length));assert.match(m.cls('gh-dock-say')[0].textContent,/Viền trắng: 1 điểm là tới/);
   await m.press('pick-'+id);assert.equal(m.cls('gh-mark-tile').length,0);assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
 });
+test('every row of the menu has a picture, and who lost the connection is told by dots and by name, also while the menu is open',async t=>{
+  let list=['a','b'].map(id=>({id,displayName:id==='a'?'An':'Bình',host:id==='a',status:'online'})),tell=()=>{};
+  const m=show(t,play(false,acting),{players:{list:()=>list,get:id=>list.find(p=>p.id===id)??null,watch:fn=>{tell=fn;return ()=>{};}}});await m.view.refresh();
+  const buttons=()=>all(m.root,n=>n.dataset.action==='stage-menu'),dots=()=>m.cls('gh-menu-dots')[0].children.map(n=>n.dataset.status);
+  assert.ok(buttons().length>0&&buttons().every(b=>b.dataset.alert===undefined&&b.attributes['aria-label']==='Menu'));
+  await m.press('stage-menu');const rows=[...m.cls('gh-stage-menu-row'),...m.cls('gh-sound-row')];assert.ok(rows.length>=4);for(const r of rows)assert.equal(all(r,n=>hasClass(n,'gh-menu-icon')).length,1,r.textContent);
+  assert.deepEqual(dots(),['online','online']);assert.doesNotMatch(m.find('menu-room-people').textContent,/mất kết nối/);
+  list=list.map(p=>p.id==='b'?{...p,status:'offline'}:p);tell(list);
+  assert.deepEqual(dots(),['online','offline']);assert.match(m.find('menu-room-people').textContent,/Bình mất kết nối/);assert.ok(buttons().every(b=>b.dataset.alert==='away'&&b.attributes['aria-label']==='Menu. Bình mất kết nối'));
+  list=list.map(p=>({...p,status:'online'}));tell(list);assert.deepEqual(dots(),['online','online']);assert.ok(buttons().every(b=>b.dataset.alert===undefined));assert.deepEqual(m.errors,[]);
+});
+test('a lost connection shows on the order of turns, on the folded faction cards and as the reason to wait; leaving and returning is told once',async t=>{
+  let list=['a','b'].map(id=>({id,displayName:id==='a'?'An':'Bình',host:id==='a',status:'online'})),tell=()=>{};const pause=ms=>new Promise(r=>setTimeout(r,ms));
+  const e=play(false,acting);let n=0;for(let i=0;i<20&&e.view('a').state.world.phase.active!=='b';i++){const s=e.view('a').state,c=s.pendingChoice,who=c?.ownerId??'a',p=c&&e.view(who).state.pendingChoice;assert.equal(e.dispatch(who,{actorId:who,commandId:'z'+(++n),expectedRevision:e.view(who).revision,kind:c?'ANSWER_CHOICE':'END_ACTIONS',payload:c?{choiceId:c.choiceId,optionId:p.options[0].id}:{}}).status,'committed');}
+  const m=show(t,e,{players:{list:()=>list,get:id=>list.find(p=>p.id===id)??null,watch:fn=>{tell=fn;fn(list);return ()=>{};}}});await m.view.refresh();
+  const set=status=>{list=list.map(p=>p.id==='b'?{...p,status}:p);tell(list);},steps=()=>m.cls('gh-step').filter(n=>n.dataset.away==='true'),note=m.cls('gh-room-note')[0],line=()=>m.cls('gh-away-line').map(n=>n.textContent);
+  assert.equal(steps().length,0);assert.deepEqual(line(),[]);assert.equal(note.hidden,true);
+  // A gap shorter than the wait says nothing.
+  set('offline');set('online');await pause(1600);assert.equal(note.hidden,true);
+  set('offline');assert.ok(steps().length>0);for(const n of steps())assert.match(n.attributes['aria-label'],/, mất kết nối/);
+  assert.deepEqual(line(),['Chờ Bình kết nối lại.']);assert.match(m.find('stage-mates').attributes['aria-label'],/Bình mất kết nối/);assert.equal(m.cls('gh-drawer-face').filter(n=>n.dataset.away==='true').length,1);
+  await pause(1600);assert.ok(m.cls('gh-room-note')[0]===note);assert.equal(note.hidden,false);assert.equal(note.textContent,'Bình mất kết nối.');assert.equal(note.attributes.role,'status');
+  set('online');assert.equal(steps().length,0);assert.deepEqual(line(),[]);await pause(1600);assert.equal(note.textContent,'Bình đã kết nối lại.');assert.equal(note.dataset.tone,'back');assert.deepEqual(m.errors,[]);
+});
 test('each part of a faction card opens its own thing, from the card and from the bottom bar',async t=>{
   const m=show(t,play(false,acting));await m.view.refresh();const box=m.cls('gh-dialog')[0],opens=async id=>{box.open=false;await m.press(id);assert.equal(box.open,true,id);box.open=false;};
   for(const id of ['mate-metrics-b','mate-items-b','mate-cards-b'])await opens(id);assert.equal(m.cls('gh-watch')[0].hidden,true);
-  await m.press('mate-b');assert.equal(m.cls('gh-watch')[0].hidden,false);for(const id of ['watch-metrics','watch-items','watch-cards'])await opens(id);
+  await m.press('mate-b');assert.equal(m.cls('gh-watch')[0].hidden,false);for(const id of ['watch-metrics','watch-items','watch-cards','watch-card-name'])await opens(id);
   assert.equal(all(m.cls('gh-watch-buttons')[0],n=>n.tag==='button').length,2);assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
+});
+test('looking at someone in the action phase shows the Defender in play, and the leader only when there is none',async t=>{
+  const look=async m=>{await m.view.refresh();const step=all(m.root,n=>/^track-/.test(n.dataset.action??'')&&/Bình/.test(n.attributes['aria-label']??''))[0];await m.press(step?.dataset.action??'mate-b');const bar=m.cls('gh-watch')[0];assert.equal(bar.hidden,false);return bar;};
+  await t.test('action phase',async t=>{
+    const e=play(false,acting),m=show(t,e),bar=await look(m),name=m.find('watch-card-name').textContent,face=m.find('watch-face');
+    assert.ok(hasClass(face,'gh-me-card'));assert.deepEqual(all(face,n=>hasClass(n,'gh-card-flag')).map(n=>n.dataset.asset),['faction-flag-sect']);assert.ok(name&&name!=='Bình');assert.ok(m.find('mate-cards-b').textContent.includes(name),name);assert.match(bar.textContent,/của Bình/);
+    assert.ok(m.find('watch-metrics')&&m.find('watch-items'));assert.deepEqual(m.errors,[]);
+  });
+  await t.test('choosing Defenders',async t=>{const m=show(t,play(false,choosing)),bar=await look(m);assert.equal(hasClass(m.find('watch-face'),'gh-me-card'),false);assert.match(bar.textContent,/^Bình/);assert.ok(m.find('watch-metrics')&&m.find('watch-items'));assert.deepEqual(m.errors,[]);});
 });
 test('on a tall screen one tab opens the faction cards, and finding a leader closes them',async t=>{
   const old=globalThis.window;globalThis.window={innerWidth:390,innerHeight:844,addEventListener(){},removeEventListener(){}};t.after(()=>{globalThis.window=old;});

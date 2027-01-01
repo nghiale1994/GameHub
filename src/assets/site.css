@@ -94,6 +94,9 @@ button.secondary { background: var(--surface); color: var(--accent); border-colo
 .player-name { display:grid; min-width:0; }
 .player-name small { color:var(--subtle); font-size:.9rem; }
 .members li[data-status=offline] small, .room-players[data-status=offline] { color:#8a3a10; font-weight:650; }
+.members li[data-status] .player-name { flex:1; position:relative; padding-left:22px; }
+.members li[data-status] .player-name::before { content:''; position:absolute; left:2px; top:.5em; width:12px; height:12px; border-radius:50%; background:#2e9e57; }
+.members li[data-status=offline] .player-name::before { background:#fff; box-shadow:inset 0 0 0 4px #d3302a; }
 .players-dialog { width:min(26rem, calc(100vw - 2rem)); box-sizing:border-box; border:1px solid var(--line); border-radius:.75rem; padding:1.1rem 1.25rem; color:var(--ink); }
 .players-dialog::backdrop { background:rgb(20 30 24 / .45); }
 .players-dialog h2 { margin:0; font-size:1.2rem; }

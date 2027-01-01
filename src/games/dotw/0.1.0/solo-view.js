@@ -47,9 +47,9 @@ export function soloPlacement(placement,roster,rich){
 }
 /** The shared hand: both factions' cards, and a deck where the hand has none of that faction. */
 export function soloHand(rows,targets,described){
-  const cards=rows.flatMap(({r,active,held},i)=>{
+  const cards=rows.flatMap(({r,flagAssetId,active,held},i)=>{
     const top='deck-top-'+i,section=r.name;
-    return [...active,...held,...(targets.has(top)?[{id:top,label:'Lá trên cùng bộ bài',description:'Tay bài chung không có lá của '+r.name+'. Bạn chỉ biết đây là lá nào sau khi chốt.',assetId:'pile-deck',active:false}]:[])].map(c=>({...c,section}));
+    return [...active,...held,...(targets.has(top)?[{id:top,label:'Lá trên cùng bộ bài',description:'Tay bài chung không có lá của '+r.name+'. Bạn chỉ biết đây là lá nào sau khi chốt.',assetId:'pile-deck',flagAssetId,active:false}]:[])].map(c=>({...c,section}));
   }),count=rows.reduce((n,x)=>n+x.held.length,0);
   return {cards,count,hand:{label:'Tay bài chung ('+count+')',actionKind:'SELECT_CARD',cards,viewOnlyAllowed:true,assetId:'pile-hand'},tab:{label:'Tay bài chung',cards,pileAssetId:'pile-hand',count}};
 }
