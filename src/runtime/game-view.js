@@ -84,7 +84,7 @@ const errorNames={STALE_REVISION:'Trạng thái vừa thay đổi. Hãy chọn l
 /** A reusable game view, loaded only from a joined game runtime. describe()
  * supplies labels/visible board/hand/roster from the viewer's projection.
  * The UI never decides legal targets, effects, costs or outcomes. */
-export function mountGameView(root,context,{describe,setupActions,resourceLabel=id=>id,resourceAsset=()=>null,eventLabel=defaultEventLabel,assetResolver=null,eventAsset=()=>null,eventRoll=()=>null,rollFaces=[],eventNotice=()=>null,changedAsset=()=>null,eventChanges=null,sound=null,historyView=null,chains={},sessionOptions={},setupRenderer=null,compactGuide=false,concepts=null}={}){
+export function mountGameView(root,context,{describe,setupActions,resourceLabel=id=>id,resourceAsset=()=>null,eventLabel=defaultEventLabel,assetResolver=null,eventAsset=()=>null,eventRoll=()=>null,rollFaces=[],eventNotice=()=>null,changedAsset=()=>null,eventChanges=null,sound=null,historyView=null,chains={},sessionOptions={},setupRenderer=null,compactGuide=false,concepts=null,linkTerms=null}={}){
   if(typeof describe!=='function'||typeof resourceLabel!=='function'||typeof resourceAsset!=='function'||typeof eventLabel!=='function'||typeof eventAsset!=='function'||(assetResolver!==null&&typeof assetResolver.resolve!=='function')||!setupActions||!['select','clear','finalize'].every(k=>typeof setupActions[k]==='string'))throw new TypeError('Invalid game view adapter');
   const stylesheet=el('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('game-view.css',import.meta.url).href;document.head.append(stylesheet);
   root.classList.add('gh-game');if(compactGuide)root.classList.add('gh-inline-guidance');
@@ -111,7 +111,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   root.replaceChildren(header,result,layout,modal,pieceMenu);
   let disposed=false,lastRender='',campDraft=null,campOwner=null,handDraft=null,libraryView=null,menuLevel=null,menuAnchor=null,ruleHistory=[],ruleOrigin=null,ruleReturn=null,helpShown=false,choicePrompt=null,choiceDraft=null,prompted=null,endShown=false,historyState=null,historyCount=0,located=null,locateTimer=null;
   // The one-screen layout, for a game whose view model describes it.
-  const stage=compactGuide?createStage({el,button,addImage,metric,appendRuns,api:{
+  const stage=compactGuide?createStage({el,button,addImage,metric,appendRuns,withTerms:runs=>withTerms(runs),api:{
     ...(sounds?{soundButton}:{}),openHelp:()=>openHelp(),openMenu:()=>openStageMenu(),openMachine:()=>openMachineSide(),openRule:id=>{if(concepts?.get(id))openConcept(id);},
     openInfo:zone=>{if(renderHudInfo(zone,stageHud)&&!modal.open)modal.showModal();},openCards:id=>{const p=rosterNow.find(r=>r.id===id);if(p?.library)openLibrary(p.library,0,id);},
     watch:id=>{preview=null;watching=watching===id&&id!==null?null:id;rerender();showBoard();},preview:id=>{preview=preview?.card!==id?{card:id,flipped:preview?.flipped===true}:null;rerender();showBoard();},flipPreview:()=>{if(preview)preview={...preview,flipped:!preview.flipped};rerender();},openItem:id=>{openItem=id;rerender();},redraw:()=>rerender(),
@@ -307,6 +307,16 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     link.addEventListener('click',open);link.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open(e);});return link;
   }
   function appendRuns(parent,runs,selfId=null){for(const r of typeof runs==='string'?[{text:runs}]:array(runs))if(r.assetId)addImage(parent,r.assetId,'gh-inline-icon');else parent.append(r.conceptId&&r.conceptId!==selfId?ruleLink(r.text,r.conceptId):r.tone?toned(r):el('span',r.text));return parent;}
+  // Guidance is written as plain sentences; the game says which of its words open a rule.
+  // A rule already linked in the same message is not linked again.
+  const termRuns=(text,seen)=>linkTerms&&concepts?linkTerms(text,seen):[{text}];
+  const withTerms=(runs,seen=new Set())=>{const list=typeof runs==='string'?[{text:runs}]:array(runs);for(const r of list)if(r.conceptId)seen.add(r.conceptId);return list.flatMap(r=>r.conceptId||r.assetId||r.tone||!r.text?[r]:termRuns(r.text,seen));};
+  function linkGuide(nodes){
+    if(!linkTerms||!concepts)return;const seen=new Set(),texts=[];
+    const walk=node=>{const action=node.dataset?.action;if(action){if(action.startsWith('rule-'))seen.add(action.slice(5));}else if(node.children.length)for(const child of [...node.children])walk(child);else if(node.textContent)texts.push(node);};
+    for(const node of nodes)walk(node);
+    for(const node of texts){const runs=termRuns(node.textContent,seen);if(runs.some(r=>r.conceptId)){node.replaceChildren();appendRuns(node,runs);}}
+  }
   function toned(r){const node=el('strong',r.text,'gh-tone-word');node.dataset.tone=r.tone;return node;}
   // One shape for every decision that is not made on the map: what is being chosen,
   // why, the options, then an explicit confirmation. Closing it only shows the board.
@@ -315,7 +325,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     foot.append(button('Xem bàn chơi','choice-close',()=>modal.close()),el('span',chosen?'Đang chọn: '+chosen:'Chưa chọn','gh-choice-picked'),commit);return foot;
   }
   function renderChoice(){
-    const p=choicePrompt,scroll=modalBody.scrollTop??0,draft=choiceDraft?.key===p.key&&p.options.some(o=>o.id===choiceDraft.id&&!o.disabled)?choiceDraft.id:null;
+    const p=choicePrompt,seen=new Set(),scroll=modalBody.scrollTop??0,draft=choiceDraft?.key===p.key&&p.options.some(o=>o.id===choiceDraft.id&&!o.disabled)?choiceDraft.id:null;
     modal.dataset.kind='choice';modalTitle.textContent=p.title;modal.setAttribute('aria-label',p.title);
     const pick=o=>()=>{choiceDraft={key:p.key,id:o.id};rerender();},cards=p.options.some(o=>o.card),list=el('div','',cards?'gh-choice-cards gh-library-body':'gh-choice-list');
     for(const o of p.options){
@@ -323,7 +333,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
       if(cards){const item=el('div','','gh-hand-card');if(o.card)renderCardFace(item,o.card);else item.append(el('strong',o.label));if(chosen)item.classList.add('gh-card-selected');b.classList.add('gh-hand-select');item.append(b);list.append(item);continue;}
       addImage(b,o.assetId,'gh-choice-art');const words=el('span','','gh-choice-words');words.append(el('strong',o.label));if(o.note)words.append(el('small',o.note));b.append(words);list.append(b);
     }
-    modalBody.replaceChildren(...array(p.lead).map(runs=>appendRuns(el('p','','gh-choice-lead'),runs)),list,...(p.lock?[el('p','Không thể quay lại sau khi chốt.','gh-lock')]:[]),
+    modalBody.replaceChildren(...array(p.lead).map(runs=>appendRuns(el('p','','gh-choice-lead'),withTerms(runs,seen))),list,...(p.lock?[el('p','Không thể quay lại sau khi chốt.','gh-lock')]:[]),
       choiceFoot('choice-commit',draft!==null,p.can,async()=>{if(draft!==null&&await p.run(draft)&&modal.open&&modal.dataset.kind==='choice'&&(!choicePrompt||choicePrompt.key===p.key))modal.close();},p.options.find(o=>o.id===draft)?.label));
     modalBody.scrollTop=scroll;
   }
@@ -568,6 +578,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     stageZones=null;
     const text=el('div','','gh-guide-text'),choices=el('div','','gh-guide-choices'),commit=el('div','','gh-guide-commit');
     const nodes=[...guideBody.children],isLock=n=>n.className.includes('gh-lock');for(const node of [...nodes.filter(isLock),...nodes.filter(n=>!isLock(n))]){const action=node.dataset.action;(!action?text:/^(confirm-|commit$|cancel-|retry$|undo$|END_ACTIONS$)/.test(action)?commit:choices).append(node);}
+    linkGuide([...text.children]);
     if(staged){stageZones={text:text.children.length?text:null,choices:choices.children.length?choices:null,commit:commit.children.length?commit:null};guideBody.replaceChildren();return;}
     guideBody.replaceChildren(text,...[choices,commit].filter(zone=>zone.children.length));
   }
@@ -994,7 +1005,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     const seats=new Map(rows.map(r=>[r.id,r])),chosen=voteOffer?placement.votes.find(v=>v.actorId===viewer)?.candidateId:null,targets=new Set(array(voteOffer?.targets).map(t=>t.id));
     const vote=voteOffer?{can,total:placement.participants.length,run:id=>sendTarget('VOTE_INITIAL_PLAYER',id),options:placement.participants.map(p=>({id:p.actorId,label:nameFor(p.actorId,rows)+(p.actorId===context.sessionId?' (Bạn)':''),detail:look.factions?.[p.actorId],assetId:seats.get(p.actorId)?.assetId,mine:chosen===p.actorId,disabled:!targets.has(p.actorId)||chosen===p.actorId,voters:placement.votes.filter(v=>v.candidateId===p.actorId).map(v=>({assetId:seats.get(v.actorId)?.assetId}))}))}:null;
     const shownCards=people.filter(p=>p.revealedCard?.cardFace),opened=!placement&&!auth.solo&&shownCards.length&&shownCards.length===people.filter(p=>!p.finished).length;
-    stage.render({track:look.track,round:visual.round||'Vòng 1',counters:look.counters,machineLabel:look.machine.label,goals:look.goals,watch:watching,watchable:!placement,viewer,mine,rows:people,
+    stage.render({track:look.track,round:visual.round||'Vòng 1',counters:look.counters,machineLabel:look.machine.label,goals:look.goals,watch:watching,watchable:!placement,viewer,mine:snap.busy?false:mine?'turn':tray||cards||vote||stageZones?.commit||stageZones?.choices?'task':false,rows:people,
       others:auth.solo&&cards?people:people.filter(p=>p.id!==viewer),preview:look.preview?{...look.preview,...preview}:null,me:people.find(p=>p.id===viewer),machine:look.machine,tray,hand:cards,vote,live,busy:snap.busy,zones:stageZones??{},confirming:!!snap.staged,
       flip:{fresh:!opened,key:opened?'round-'+(visual.round??''):null,cards:shownCards.map(p=>({name:p.id===context.sessionId?'Bạn':p.name,card:p.revealedCard}))}});
   }
@@ -1009,7 +1020,8 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     const menuTile=menu&&pieces.find(p=>p.id===menu.pieceId)?.tileId,toggleMenu=()=>setMenu(menuLevel?null:'root');
     const opensMenu=node=>{node.disabled=false;node.classList.add('gh-opens-menu');node.title='Mở menu hành động';node.setAttribute('aria-haspopup','menu');node.setAttribute('aria-expanded',String(menuLevel!==null));};
     const targetIds=new Set(array(active?.targets).map(t=>t.id)),tileTargets=orderedChoice?new Set(array(orderedChoice.options).map(o=>o.id)):targetIds,payload=event?.payload??{};
-    const chooseTile=id=>campPick?campPick.choose(id):orderedChoice?session.chooseChoice(id):session.chooseTarget(id);
+    // Choosing on the board comes back from whatever was being looked at.
+    const chooseTile=id=>(watching=null,campPick)?campPick.choose(id):orderedChoice?session.chooseChoice(id):session.chooseTarget(id);
     const choosePart=id=>orderedChoice?session.chooseChoice(id):session.chooseTarget(id);
     const immediate=id=>can&&!campPick&&(orderedChoice?tileTargets.has(id)&&orderedChoice.undo!=='lock':array(active?.targets).some(t=>t.id===id&&t.undo!=='lock'));
     function markTile(button,cell,id){

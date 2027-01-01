@@ -1,4 +1,5 @@
 // The one-screen layout: where it is used, what the turn bar says, and what its menu offers.
+import { linkTerms,termConcepts } from '../src/games/dotw/0.1.0/term-links.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -68,6 +69,34 @@ test('choosing an action lights its tiles and sends nothing until a tile is pres
   const e=play(false,acting),m=show(t,e);await m.view.refresh();await m.press('act-MOVE');assert.equal(m.sent.length,0);
   const open=e.view('a').state.legalActions.find(a=>a.kind==='MOVE').targets.length;assert.equal(m.cls('gh-hex-target').length,open);assert.ok(open>0);
   await m.press('act-MOVE');assert.equal(m.cls('gh-hex-target').length,0);assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
+});
+
+test('the line that says what to do and the way back stay while looking around',async t=>{
+  // Found in a real game: pressing the own face while placing the first camp hid the guidance and the button that settles it.
+  const e=play(false,s=>!!s.world?.extra?.dotwSetupPlacement),m=show(t,e);await m.view.refresh();
+  const bar=()=>m.cls('gh-watch')[0],say=()=>m.cls('gh-dock-say')[0].textContent,own=all(m.root,n=>/^track-/.test(n.dataset.action??'')&&/^(Bạn|Lượt của bạn)/.test(n.attributes['aria-label']??''))[0].dataset.action;
+  assert.match(say(),/Chọn một ô sáng/);await m.press(own);assert.equal(bar().hidden,true);assert.match(say(),/Chọn một ô sáng/);
+  await m.press('mate-b');assert.equal(bar().hidden,false);assert.match(say(),/Chọn một ô sáng/);assert.equal(m.find('watch-close').textContent,'Về việc của bạn');assert.ok(hasClass(m.find('watch-close'),'gh-watch-back'));
+  // Choosing a tile goes back to the own work, where the button to settle it is ready.
+  await m.press('tile-'+m.cls('gh-hex-target')[0].dataset.tile);assert.equal(bar().hidden,true);assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
+});
+
+test('words of the guidance open their rule, and a picked Defender says what kind of skill it has',async t=>{
+  const shown=runs=>runs.map(r=>r.conceptId?'['+r.text+'|'+r.conceptId+']':r.text).join(''),known=new Set(ruleConcepts.concepts.map(c=>c.id));
+  assert.deepEqual(termConcepts.filter(id=>!known.has(id)),[]);
+  assert.equal(shown(linkTerms('Chọn một hành động hoặc vật phẩm')),'Chọn một [hành động|HANH_DONG_AP] hoặc [vật phẩm|DUNG_VAT_PHAM]');
+  assert.equal(shown(linkTerms('Bài Máy. Gỡ 1 dấu đục lỗ khỏi tường, nhận +1 ủng hộ.')),'[Bài Máy|BUOC_RUT_BAI_MAY]. Gỡ 1 [dấu đục lỗ|DUC_LO_TUONG] khỏi tường, nhận +1 [ủng hộ|UNG_HO].');
+  assert.equal(shown(linkTerms('Chờ An quyết định “Đọc thẻ đục lỗ”. Bấm Cáo trên bản đồ.')),'Chờ An quyết định “Đọc thẻ đục lỗ”. Bấm Cáo trên bản đồ.','skill names and the board itself are not rules');
+  const e=play(false,s=>s.world.phase?.phaseId==='collect'&&!s.world.extra.dotwSetupPlacement),m=show(t,e);await m.view.refresh();
+  const links=node=>all(node,n=>hasClass(n,'gh-rule-link')).map(n=>n.dataset.action);
+  assert.deepEqual(links(m.cls('gh-dock-say')[0]),['rule-THU_VE_DANG_HOAT_DONG']);
+  for(const pick of all(m.root,n=>/^pick-/.test(n.dataset.action??'')&&!n.disabled).map(n=>n.dataset.action)){
+    await m.press(pick);const about=m.cls('gh-pick-about')[0];assert.match(about.textContent,/ \(Kỹ năng (khi lật|duy trì)\): /);
+    assert.ok(links(about).includes(/khi lật\)/.test(about.textContent)?'rule-KY_NANG_KHI_LAT':'rule-KY_NANG_DUY_TRI'));assert.ok(links(m.cls('gh-dock-say')[0]).includes('rule-HANH_DONG_AP'));
+  }
+  // Reading a rule keeps the picked card and sends nothing.
+  const picked=m.cls('gh-pick').filter(n=>n.attributes['aria-pressed']==='true').length;await m.press('rule-HANH_DONG_AP');assert.match(m.cls('gh-modal')[0]?.textContent??m.root.textContent,/điểm hành động/);
+  assert.equal(m.cls('gh-pick').filter(n=>n.attributes['aria-pressed']==='true').length,picked);assert.equal(picked,1);assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
 });
 
 test('looking at another player never acts for them, and leads back to the own turn',async t=>{

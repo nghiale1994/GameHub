@@ -13,7 +13,7 @@ const lines=s=>{const st=s.state();return dotwHistory(s.e.history('a').map(e=>({
 test('Strange Reflection in the view: how to answer, the borrowed face, and who it came from',()=>{
   const s=scene('strange-reflection',()=>{},{n:3,other:'high-ground',skip:false});let v=view(s);
   assert.deepEqual(v.decision.options.map(o=>o.label),['Mượn kỹ năng','Dùng 4 điểm hành động của lá này']);const plain=me(v).revealedCard;assert.equal(plain.cardFace.borrowed,undefined);
-  s.send('a','USE_REVEAL');v=view(s);assert.equal(v.choiceInfo.title,'Chọn kỹ năng để mượn');assert.match(v.choiceInfo.options.b.note,/Duy trì\. Khi ở ô Núi/);s.answer('b');v=view(s);
+  s.send('a','USE_REVEAL');v=view(s);assert.equal(v.choiceInfo.title,'Chọn kỹ năng để mượn');assert.match(v.choiceInfo.options.b.note,/Kỹ năng duy trì\. Khi ở ô Núi/);s.answer('b');v=view(s);
   const card=me(v).revealedCard,f=card.cardFace;assert.equal(f.abilityLabel,'Chiếm điểm cao');assert.equal(card.shortLabel,'Chiếm điểm cao');assert.equal(f.abilityType,'ongoing');assert.equal(f.ap,3);assert.match(f.borrowed.from,/\(.+\)$/);assert.equal(f.borrowed.own.abilityLabel,'Ảnh phản chiếu lạ');
   assert.equal(card.habitatAssetId,plain.habitatAssetId);assert.equal(card.assetId,plain.assetId);assert.equal(me(v).library.tabs[0].cards[0].cardFace.borrowed.from,f.borrowed.from);assert.equal(me(view(s,'b')).revealedCard.cardFace.abilityLabel,'Chiếm điểm cao');
   if(s.state().canUndo)assert.match(v.undoLabel,/mượn Chiếm điểm cao$|lựa chọn của bạn$/);assert.ok(lines(s).some(x=>/mượn kỹ năng Chiếm điểm cao của/.test(x.text)));

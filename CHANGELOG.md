@@ -1,5 +1,7 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
+- **Unreleased linked guidance:** Words in the guidance, in skill texts and in the reasons for a closed action open their rule, and a picked Defender says whether its skill is a reveal or an ongoing one.
+- **Unreleased guidance fix:** Looking at a faction no longer hides what you have to do: the guidance line stays, the own face only points at the board, the way back is a yellow button, and choosing a lit tile returns by itself.
 - **Unreleased game pictures:** The cover and the six pictures of DOTW in the game list were taken again from a real game, so they show the one-screen table.
 - **Unreleased sound:** Twenty short sounds follow what happens on the table, and a quiet tune grows tenser as the group nears a loss. Both are on at first; the menu has two sliders and a mute row, and wide screens a speaker button. Everything is drawn from code, no audio file is loaded, and the choice is kept in the browser.
 - **Unreleased overview pictures:** Eighteen rule pictures now show the one-screen layout: the action button, the lit tile or "at once", the item steps, the new furnace and the pollution at the foot of a tile.

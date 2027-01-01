@@ -20,7 +20,7 @@ export function turnTrack(view,state,viewer,solo){
 }
 const faces={reboot:['Khởi động lại','engine-profile'],pollution:['Ô nhiễm','pollution'],mechs:['Cơ giáp','mech'],construction:['Xây dựng','wall']};
 // The next card is only known while this ongoing ability shows it to everyone.
-const readerOf=roster=>{const face=arr(roster).find(r=>r.revealedCard?.cardFace?.abilityId==='punch-card-reader')?.revealedCard;return face?'Kỹ năng '+face.cardFace.abilityLabel+' của '+face.label.split(' - ')[0]:'Kỹ năng Đọc thẻ đục lỗ';};
+const readerOf=roster=>{const face=arr(roster).find(r=>r.revealedCard?.cardFace?.abilityId==='punch-card-reader')?.revealedCard;return face?'Kỹ năng “'+face.cardFace.abilityLabel+'” của '+face.label.split(' - ')[0]:'Kỹ năng “Đọc thẻ đục lỗ”';};
 /** The Machine deck of this room, card by card, and what each card would do to the board now.
  * The tiles, edges and turns come from the authority; only the wording is made here. */
 export function machinePreview(view,state,solo){

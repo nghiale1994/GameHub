@@ -125,7 +125,7 @@ function choiceInfo(choice,{stage,asked,critter,me,roster}){
     return {title:prompt,openLabel:roster.some(r=>ids.includes(r.id))?'Chọn người chơi':'Chọn vật phẩm',options};
   }
   if(asked?.abilityId==='strange-reflection'){
-    for(const o of arr(choice.options)){const person=roster.find(r=>r.id===o.id),face=person?.revealedCard?.cardFace;options[o.id]={assetId:person?.assetId,note:[person?.name+' · '+(face?.activation?.endsWith('_REVEAL')?'Khi lật':'Duy trì'),face?.abilityDescription].filter(Boolean).join('. ')};}
+    for(const o of arr(choice.options)){const person=roster.find(r=>r.id===o.id),face=person?.revealedCard?.cardFace;options[o.id]={assetId:person?.assetId,note:[person?.name+' · '+(face?.activation?.endsWith('_REVEAL')?'Kỹ năng khi lật':'Kỹ năng duy trì'),face?.abilityDescription].filter(Boolean).join('. ')};}
     return {title:'Chọn kỹ năng để mượn',openLabel:'Chọn kỹ năng để mượn',options};
   }
   if(ids.includes('reroll'))return {title:'Tung lại xúc xắc sát thương?',openLabel:'Chọn tung lại',purpose:rich('Mỗi lần tung [xúc xắc sát thương|XUC_XAC_SAT_THUONG], bạn có thể tung lại một lần.'),options:{reroll:{assetId:'hud-random-damage-r1',note:'Dùng kết quả mới, không quay lại được'},keep:{assetId:'hud-hp',note:'Áp dụng kết quả vừa tung'}}};

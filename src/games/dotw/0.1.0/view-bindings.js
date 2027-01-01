@@ -1,3 +1,4 @@
+import { linkTerms } from './term-links.js';
 import { stageModel } from './stage-model.js';
 import { dotwEventSounds,dotwSound,dotwTension } from './sounds.js';
 import { createAssetResolver } from '../../../runtime/asset-pack.js';
@@ -365,5 +366,5 @@ export function createRuleConcepts(data,overviewPack=null,base=null,topics={}){
 }
 export function mountDotwView(root,context,{pack,cardArtPack=null,ruleConcepts=null,overviewPack=null,topics={},base,describe,setupActions,sessionOptions={},setupLayout=false,compactGuide=true,history=null}){
   const concepts=createRuleConcepts(ruleConcepts,overviewPack,base,topics),bindings=createDotwViewBindings(pack,base,describe,cardArtPack,concepts?.cards);
-  return mountGameView(root,context,{...bindings,concepts,historyView:history?(events,state,viewer)=>history(events,state,{roster:bindings.describe(state,viewer).roster}):null,setupActions,compactGuide,setupRenderer:setupLayout?createDotwSetupRenderer():null,sessionOptions:{...sessionOptions,...bindings.sessionOptions}});
+  return mountGameView(root,context,{...bindings,concepts,linkTerms,historyView:history?(events,state,viewer)=>history(events,state,{roster:bindings.describe(state,viewer).roster}):null,setupActions,compactGuide,setupRenderer:setupLayout?createDotwSetupRenderer():null,sessionOptions:{...sessionOptions,...bindings.sessionOptions}});
 }

@@ -6,7 +6,7 @@ const array=x=>Array.isArray(x)?x:[];
 const FLAT='(orientation:landscape) and (max-device-width:500px),(orientation:landscape) and (max-device-height:500px)';
 const glyphs={help:'?',menu:'☰'};
 
-export function createStage({el,button,addImage,metric,appendRuns,api}){
+export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}){
   const query=typeof matchMedia==='function'?matchMedia(FLAT):null;
   const node=el('div','','gh-stage'),ribbon=el('div','','gh-ribbon'),round=el('strong','','gh-ribbon-round'),strip=el('div','','gh-ribbon-strip'),tools=el('div','','gh-ribbon-tools');
   const counters=el('div','','gh-stage-counters'),board=el('div','','gh-stage-board'),side=el('div','','gh-stage-side'),dock=el('section','','gh-dock');
@@ -117,7 +117,7 @@ export function createStage({el,button,addImage,metric,appendRuns,api}){
         box.append(title,...item.uses.map(u=>{const b=tool(u);if(u.note)b.append(el('small',u.note));return b;}));
       }else{const ready=tray.actions.filter(a=>a.enabled),rest=tray.actions.filter(a=>!a.enabled);box.append(...ready.map(a=>tool(a)),el('i','','gh-tray-break'),...rest.map(a=>tool(a)));box.dataset.ready=String(ready.length);}
       out.push(box);
-      if(note)out.push(appendRuns(el('p','','gh-tray-note'),[{text:note.label,conceptId:note.conceptId},{text:': '},...(typeof note.reason==='string'?[{text:note.reason}]:array(note.reason))]));
+      if(note)out.push(appendRuns(el('p','','gh-tray-note'),withTerms([{text:note.label,conceptId:note.conceptId},{text:': '},...(typeof note.reason==='string'?[{text:note.reason}]:array(note.reason))])));
     }
     if(choices)out.push(choices);return out;
   }
@@ -129,7 +129,10 @@ export function createStage({el,button,addImage,metric,appendRuns,api}){
       text.append(el('strong',c.shortLabel??c.label),facts,el('small',f.abilityLabel??'','gh-pick-skill'));b.append(text);box.append(b);
     }
     const chosen=hand.cards.find(c=>c.id===hand.draft),about=el('div','','gh-pick-about');
-    if(chosen?.cardFace)about.append(appendRuns(el('p'),[{text:(chosen.cardFace.abilityLabel??'')+': ',tone:'name'},...(typeof chosen.cardFace.abilityDescription==='string'?[{text:chosen.cardFace.abilityDescription}]:array(chosen.cardFace.abilityDescription))]));
+    if(chosen?.cardFace){
+      const f=chosen.cardFace,effect=f.abilityRuns??f.abilityDescription,kind=f.abilityType?[{text:' ('},{text:f.abilityType==='reveal'?'Kỹ năng khi lật':'Kỹ năng duy trì',conceptId:f.abilityTypeConcept},{text:')'}]:[];
+      about.append(appendRuns(el('p'),[{text:f.abilityLabel??'',tone:'name'},...kind,{text:': '},...withTerms(effect)]));
+    }
     else about.append(el('p','Bấm một lá để đọc kỹ năng.'));
     return [box,about];
   }
@@ -142,18 +145,22 @@ export function createStage({el,button,addImage,metric,appendRuns,api}){
   // that is pressed shows on the board what it would do now.
   function drawPreview(p,mine){
     const card=p.cards.find(c=>c.id===p.card&&c.now),shown=card&&(p.flipped&&card.flip?card.flip:card.now),words=el('div','','gh-watch-words'),deck=el('div','','gh-deck'),row=el('div','','gh-watch-buttons');
-    const line=el('span',!card?'Bài Máy còn '+p.left+'/'+p.total+' lá, hết thì xáo lại. '+(p.reader?p.reader+' công khai lá sắp rút (viền vàng). ':'')+'Bấm một lá để xem trước trên bàn.':(card.left?'':'Lá này đã rút. ')+(card.flip?(p.flipped?'Nếu đảo sang '+p.other:'Hướng '+p.direction)+': ':'')+shown.text,'gh-preview-text');
+    const line=appendRuns(el('span','','gh-preview-text'),withTerms(!card?'Bài Máy còn '+p.left+'/'+p.total+' lá, hết thì xáo lại. '+(p.reader?p.reader+' công khai lá sắp rút (viền vàng). ':'')+'Bấm một lá để xem trước trên bàn.':(card.left?'':'Lá này đã rút. ')+(card.flip?(p.flipped?'Nếu đảo sang '+p.other:'Hướng '+p.direction)+': ':'')+shown.text));
     if(shown?.alert)line.dataset.alert='danger';line.setAttribute('role','status');words.append(line);deck.setAttribute('role','group');deck.setAttribute('aria-label','Bài Máy');
     for(const c of p.cards){
       const state=c.next?'Sắp rút':c.left?'Còn':'Đã rút',b=button('','preview-'+c.id,()=>api.preview(c.id),!c.now);b.classList.add('gh-deck-card');b.dataset.left=String(c.left);if(c.next)b.dataset.next='true';b.setAttribute('aria-pressed',String(c===card));b.setAttribute('aria-label',c.label+(c.hard?', lá khó':'')+', '+state);
       addImage(b,c.assetId,'gh-metric-art');if(c.hard)b.append(el('b','Khó','gh-deck-hard'));const name=el('span','','gh-deck-name');name.append(el('strong',c.label),el('small',state));b.append(name);deck.append(b);
     }
-    const flipIt=button(p.flipped?'Về hướng nay':'Nếu đảo hướng','preview-flip',()=>api.flipPreview(),!card?.flip),cards=button('Bài Máy','watch-machine',()=>api.openMachine()),close=button(mine?'Về lượt bạn':'Đóng','watch-close',()=>api.watch(null));flipIt.setAttribute('aria-pressed',String(!!p.flipped&&!!card?.flip));for(const b of [flipIt,cards,close])b.classList.add('gh-quiet');
+    const flipIt=button(p.flipped?'Về hướng nay':'Nếu đảo hướng','preview-flip',()=>api.flipPreview(),!card?.flip),cards=button('Bài Máy','watch-machine',()=>api.openMachine()),close=backButton(mine);flipIt.setAttribute('aria-pressed',String(!!p.flipped&&!!card?.flip));for(const b of mine?[flipIt,cards]:[flipIt,cards,close])b.classList.add('gh-quiet');
     row.append(flipIt,cards,close);watchBar.replaceChildren(words,deck,row);
   }
-  function drawWatch(watch,rows,machine,viewer,mine,preview){
+  // Whatever is being looked at, the line above it still says what the viewer has to do.
+  const backButton=mine=>{const b=button(mine==='turn'?'Về lượt bạn':mine?'Về việc của bạn':'Đóng','watch-close',()=>api.watch(null));if(mine)b.classList.add('gh-watch-back');return b;};
+  function drawWatch(watched,rows,machine,viewer,mine,preview){
+    // The bar already shows the viewer's own things: looking at oneself only points at the board.
+    const watch=watched===viewer?null:watched;
     watchBar.hidden=!watch;dock.classList.toggle('gh-dock-watching',!!watch);const planning=watch==='machine'&&!!preview;watchBar.classList.toggle('gh-previewing',planning);if(planning){drawPreview(preview,mine);return;}if(!watch){watchBar.replaceChildren();return;}
-    const back=button(mine?'Về lượt bạn':'Đóng','watch-close',()=>api.watch(null)),buttons=el('div','','gh-watch-buttons'),words=el('div','','gh-watch-words');
+    const back=backButton(mine),buttons=el('div','','gh-watch-buttons'),words=el('div','','gh-watch-words');
     const open=(action,assetId,label,run)=>{const b=button('',action,run);addImage(b,assetId,'gh-metric-art');b.append(el('span',label));return b;};
     if(watch==='machine'){
       const face=el('span','','gh-watch-face');addImage(face,'mech','');const title=el('strong','Người máy');
@@ -163,7 +170,7 @@ export function createStage({el,button,addImage,metric,appendRuns,api}){
     const face=el('span','','gh-watch-face');if(p.factionColor)face.dataset.factionColor=p.factionColor;addImage(face,p.assetId,'');const title=el('strong',p.name);title.append(el('small',p.factionLabel??''));
     const line=p.finished?el('span','Đã vào Lõi'):fighting(p),hp=hearts(p),stats=button('','watch-metrics',()=>api.openInfo('metrics:'+p.id)),goods=button('','watch-items',()=>api.openInfo('items:'+p.id));
     stats.classList.add('gh-watch-stats');stats.setAttribute('aria-label','Xem chỉ số của '+p.name);stats.append(...(hp?[hp]:[]),figures(p));goods.classList.add('gh-watch-goods');goods.setAttribute('aria-label','Xem vật phẩm của '+p.name);goods.append(belongings(p,false));words.append(title,line,stats);
-    buttons.append(...(p.library?[open('watch-cards','pile-hand',p.id===viewer?'Tay bài':'Bài',()=>api.openCards(p.id))]:[]),back);watchBar.replaceChildren(face,words,goods,buttons);
+    buttons.append(...(p.library?[open('watch-cards','pile-hand','Bài',()=>api.openCards(p.id))]:[]),back);watchBar.replaceChildren(face,words,goods,buttons);
   }
   // All Defenders turn over at once: shown once a round, when it happens, never on a reload.
   function drawFlip(scene){
