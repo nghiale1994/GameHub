@@ -1,12 +1,14 @@
 import { createStage } from './stage-view.js';
 import { drawBoardMarks } from './board-marks.js';
 import { createActionSession } from './action-session.js';
+import { createSound } from './sound.js';
 import { axialBoardLayout } from './board-layout.js';
 import { createBoardMotion,createBoardPings } from './board-motion.js';
 import { defaultEventDuration } from './presentation.js';
 
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,action,click,disabled=false)=>{const b=el('button',text,'gh-button');b.type='button';b.dataset.action=action;b.disabled=disabled;b.addEventListener('click',click);return b;};
+const storageOf=()=>{try{return globalThis.localStorage??null;}catch{return null;}};
 const array=x=>Array.isArray(x)?x:[];
 const findAction=(state,kind)=>array(state?.legalActions).find(a=>a.kind===kind);
 const formatCosts=(costs,label)=>array(costs).map(c=>`${Math.abs(c.amount)} ${label(c.resourceId)}`).join(' + ');
@@ -82,12 +84,18 @@ const errorNames={STALE_REVISION:'Trạng thái vừa thay đổi. Hãy chọn l
 /** A reusable game view, loaded only from a joined game runtime. describe()
  * supplies labels/visible board/hand/roster from the viewer's projection.
  * The UI never decides legal targets, effects, costs or outcomes. */
-export function mountGameView(root,context,{describe,setupActions,resourceLabel=id=>id,resourceAsset=()=>null,eventLabel=defaultEventLabel,assetResolver=null,eventAsset=()=>null,eventRoll=()=>null,rollFaces=[],eventNotice=()=>null,changedAsset=()=>null,eventChanges=null,historyView=null,chains={},sessionOptions={},setupRenderer=null,compactGuide=false,concepts=null}={}){
+export function mountGameView(root,context,{describe,setupActions,resourceLabel=id=>id,resourceAsset=()=>null,eventLabel=defaultEventLabel,assetResolver=null,eventAsset=()=>null,eventRoll=()=>null,rollFaces=[],eventNotice=()=>null,changedAsset=()=>null,eventChanges=null,sound=null,historyView=null,chains={},sessionOptions={},setupRenderer=null,compactGuide=false,concepts=null}={}){
   if(typeof describe!=='function'||typeof resourceLabel!=='function'||typeof resourceAsset!=='function'||typeof eventLabel!=='function'||typeof eventAsset!=='function'||(assetResolver!==null&&typeof assetResolver.resolve!=='function')||!setupActions||!['select','clear','finalize'].every(k=>typeof setupActions[k]==='string'))throw new TypeError('Invalid game view adapter');
   const stylesheet=el('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('game-view.css',import.meta.url).href;document.head.append(stylesheet);
   root.classList.add('gh-game');if(compactGuide)root.classList.add('gh-inline-guidance');
   const header=el('header','','gh-game-head'),phase=el('strong','Đang tải ván'),round=el('span'),status=el('span');header.append(phase,round,status);const historyButton=button('Lịch sử','history',()=>openHistory());historyButton.hidden=true;header.append(historyButton);
   const helpButton=button('?','help',()=>openHelp());helpButton.classList.add('gh-help-button');helpButton.title='Cách chơi';helpButton.setAttribute('aria-label','Cách chơi');helpButton.hidden=true;(context.headerSlot??header).append(helpButton);
+  // Sound follows what is shown. Without it (an old browser, a test page) nothing asks about it.
+  const sounds=sound?createSound({bank:sound.bank,music:sound.music,storage:storageOf(),onChange:()=>paintSound()}):null,soundButtons=[];
+  function paintSound(){const off=sounds.settings().muted;for(const b of soundButtons){b.setAttribute('aria-pressed',String(off));b.title=off?'Bật âm thanh':'Tắt âm thanh';b.setAttribute('aria-label',b.title);}const row=root.querySelector?.('[data-action=menu-sound]');if(row)row.textContent=off?'Bật âm thanh':'Tắt âm thanh';}
+  function soundButton(){const b=button('','sound',()=>{sounds.change({muted:!sounds.settings().muted});sounds.play('tap');});b.classList.add('gh-sound-button');soundButtons.push(b);paintSound();return b;}
+  const tapped=e=>{if(e.target.closest?.('button,[role=button]'))sounds.play('tap');};
+  if(sounds){root.addEventListener('click',tapped);context.headerSlot?.append(soundButton());}
   // On a wide page the history stands in the room's top bar; elsewhere it stays with the guide.
   const wide=compactGuide&&context.headerSlot&&typeof matchMedia==='function'?matchMedia('(min-width:901px) and (min-height:561px) and (min-device-width:501px) and (min-device-height:501px)'):null;
   function placeHistory(){historyButton.classList.toggle('gh-history-top',wide.matches);if(wide.matches)context.headerSlot.append(historyButton);else header.append(historyButton);}
@@ -104,7 +112,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   let disposed=false,lastRender='',campDraft=null,campOwner=null,handDraft=null,libraryView=null,menuLevel=null,menuAnchor=null,ruleHistory=[],ruleOrigin=null,ruleReturn=null,helpShown=false,choicePrompt=null,choiceDraft=null,prompted=null,endShown=false,historyState=null,historyCount=0,located=null,locateTimer=null;
   // The one-screen layout, for a game whose view model describes it.
   const stage=compactGuide?createStage({el,button,addImage,metric,appendRuns,api:{
-    openHelp:()=>openHelp(),openMenu:()=>openStageMenu(),openMachine:()=>openMachineSide(),openRule:id=>{if(concepts?.get(id))openConcept(id);},
+    ...(sounds?{soundButton}:{}),openHelp:()=>openHelp(),openMenu:()=>openStageMenu(),openMachine:()=>openMachineSide(),openRule:id=>{if(concepts?.get(id))openConcept(id);},
     openInfo:zone=>{if(renderHudInfo(zone,stageHud)&&!modal.open)modal.showModal();},openCards:id=>{const p=rosterNow.find(r=>r.id===id);if(p?.library)openLibrary(p.library,0,id);},
     watch:id=>{preview=null;watching=watching===id&&id!==null?null:id;rerender();showBoard();},preview:id=>{preview=preview?.card!==id?{card:id,flipped:preview?.flipped===true}:null;rerender();showBoard();},flipPreview:()=>{if(preview)preview={...preview,flipped:!preview.flipped};rerender();},openItem:id=>{openItem=id;rerender();},redraw:()=>rerender(),
     choose:kind=>{void session.chooseAction(kind);rerender();},cancel:()=>{openItem=null;session.cancelSelection();}}}):null;
@@ -583,10 +591,18 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     if(model.machineSide)opponentPanel(box,model.machineSide,{last:array(model.resolvingCards).length?null:lastDrawn(snap,model)});else box.append(button('Xem tất cả lá','roster-machine-library',()=>openLibrary(rosterLibrary)));
     modalBody.replaceChildren(box);modalBody.scrollTop=0;if(!modal.open)modal.showModal();
   }
+  function soundRows(){
+    const row=(key,label)=>{const box=el('label','','gh-sound-row'),input=el('input');input.type='range';input.min='0';input.max='100';input.step='5';input.value=String(sounds.settings()[key]);input.dataset.action='sound-'+key;
+      input.addEventListener('input',()=>sounds.change({[key]:Number(input.value),muted:false}));if(key==='effects')input.addEventListener('change',()=>sounds.play('turn'));box.append(el('span',label),input);return box;};
+    const all=el('button',sounds.settings().muted?'Bật âm thanh':'Tắt âm thanh','gh-button gh-stage-menu-row');all.type='button';all.dataset.action='menu-sound';
+    all.addEventListener('click',()=>{sounds.change({muted:!sounds.settings().muted});sounds.play('tap');});
+    return [row('music','Nhạc nền'),row('effects','Tiếng động'),all];
+  }
   function openStageMenu(){
     modal.dataset.kind='menu';modalTitle.textContent='Menu';modal.setAttribute('aria-label','Menu');const box=el('div','','gh-stage-menu'),busy=session.snapshot().busy;
     const line=(id,label,run,disabled=false)=>{const b=button(label,'menu-'+id,()=>{modal.close();run();},disabled);b.classList.add('gh-stage-menu-row');box.append(b);};
     line('help','Hướng dẫn',()=>openHelp());line('history','Lịch sử',()=>openHistory(),busy);line('machine','Phe người máy',()=>openMachineSide());
+    if(sounds)box.append(...soundRows());
     for(const i of array(context.roomMenu?.items?.()))line('room-'+i.id,i.label,i.run);if(context.roomMenu?.version)box.append(el('p',context.roomMenu.version,'gh-stage-version'));
     modalBody.replaceChildren(box);modalBody.scrollTop=0;if(!modal.open)modal.showModal();
   }
@@ -679,6 +695,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
     // A step of somebody else is named on the button; the stage then gives it a row of its own.
     const undoButton=()=>{const b=button(model.undoLabel??'Quay lại','undo',()=>void session.undo(),!can);if(model.undoLabel&&model.undoLabel!=='Quay lại')b.classList.add('gh-undo-named');return b;};
     arrange(!!stage?.allowed()&&!setup&&!!model.stage);
+    if(sounds&&!snap.busy)sounds.tune(sound.tension(model,auth));
     const pieceActions=compactGuide&&!snap.busy&&!auth.terminal&&!auth.pendingChoice&&!setup&&!model.parallelPlacement&&!privateHand&&array(model.board?.pieces).some(p=>p.id===model.actionMenu?.pieceId)?model.actionMenu:null;
     if(!pieceActions||menuLevel&&!['root','actions','items',...pieceActions.items.map(i=>i.id)].includes(menuLevel))menuLevel=null;menuAnchor=null;
     historyButton.hidden=!model.machineLibrary||!!setup;historyButton.disabled=snap.busy&&!historyView;historyButton.textContent=located?'Về lịch sử':'Lịch sử';helpButton.hidden=!model.help;choicePrompt=null;
@@ -1070,7 +1087,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
       map.append(cell);
     }
   }
-  const session=createActionSession({reducePresentation:reduceProjectedBoard,chainKinds:Object.keys(chains),...sessionOptions,context:{...context,read:async after=>{const next=await context.read(after);if(!disposed)receivePings(next?.pings);return next;}},onChange:render});
+  const session=createActionSession({reducePresentation:reduceProjectedBoard,chainKinds:Object.keys(chains),...sessionOptions,context:{...context,read:async after=>{const next=await context.read(after);if(!disposed)receivePings(next?.pings);return next;}},onChange:render,...(sounds?{onEvent:e=>{const state=session.snapshot().authoritative?.state;for(const [id,info] of sound.events(e,seatsOf(state)))sounds.play(id,info);}}:{})});
   // Escape closes the menu or drops an unsent action; it never answers a pending choice.
   const onKey=e=>{if(e.key!=='Escape'||modal.open)return;if(menuLevel){setMenu(null);menuAnchor?.focus?.();}else{const s=session.snapshot();if(s.selectedAction||s.staged&&s.staged.type!=='choice')session.cancelSelection();}};
   const onPress=e=>{if(menuLevel&&!modal.open&&!pieceMenu.contains(e.target)&&!e.target.closest?.('.gh-opens-menu')){
@@ -1084,7 +1101,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   const unwatch=context.players?.watch(()=>{if(disposed)return;const snap=session.snapshot();if(snap.authoritative){lastRender='';render(snap);}if(wasHost!==context.host){wasHost=context.host;if(modal.open&&modal.dataset.kind==='end')openEnding();}});
   const resizeStage=()=>stage?.size(),unstage=stage?.onChange(()=>{if(!disposed&&session.snapshot().authoritative)rerender();});if(stage&&typeof window!=='undefined')window.addEventListener?.('resize',resizeStage);
   session.start();
-  function dispose(){if(disposed)return;disposed=true;unwatch?.();unstage?.();if(staged)context.roomMenu?.compact?.(false);wide?.removeEventListener?.('change',placeHistory);session.dispose();document.removeEventListener?.('keydown',onKey);document.removeEventListener?.('pointerdown',onPress);if(typeof window!=='undefined'){window.removeEventListener('resize',placeMenu);window.removeEventListener('resize',resizeStage);window.removeEventListener('scroll',placeMenu,true);}if(locateTimer!==null)clearTimeout(locateTimer);if(modal.open)modal.close();helpButton.remove();stylesheet.remove();root.classList.remove('gh-game','gh-inline-guidance','gh-staged');root.replaceChildren();context.signal?.removeEventListener?.('abort',dispose);}
+  function dispose(){if(disposed)return;disposed=true;root.removeEventListener?.('click',tapped);sounds?.dispose();unwatch?.();unstage?.();if(staged)context.roomMenu?.compact?.(false);wide?.removeEventListener?.('change',placeHistory);session.dispose();document.removeEventListener?.('keydown',onKey);document.removeEventListener?.('pointerdown',onPress);if(typeof window!=='undefined'){window.removeEventListener('resize',placeMenu);window.removeEventListener('resize',resizeStage);window.removeEventListener('scroll',placeMenu,true);}if(locateTimer!==null)clearTimeout(locateTimer);if(modal.open)modal.close();helpButton.remove();stylesheet.remove();root.classList.remove('gh-game','gh-inline-guidance','gh-staged');root.replaceChildren();context.signal?.removeEventListener?.('abort',dispose);}
   context.signal?.addEventListener?.('abort',dispose,{once:true});if(context.signal?.aborted)dispose();
   return Object.freeze({dispose,refresh:session.refresh,snapshot:session.snapshot});
 }

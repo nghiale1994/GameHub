@@ -76,7 +76,7 @@ function stageGuide(rich,older,{critterMoon=false,solo=false}){
         {mark:2,text:rich('Bộ đếm của Máy. Mỗi số có một [giới hạn|THIEU_KHO], vượt quá thì '+everyone+' thua. Nền đỏ là sắp tới giới hạn. Dòng cuối là [hướng Máy|HUONG_MAY]. Bấm một dòng để đọc ý nghĩa.')},
         {mark:3,text:rich('Mục tiêu: [xây đủ trại|XAY_TRAI], rồi [xâm nhập Lõi|XAM_NHAP_LOI].')},
         {mark:4,text:rich('Bàn chơi. Ô viền vàng là chỗ bấm được. Khi bạn chọn Thủ vệ, ô viền trắng là nơi Thủ vệ đó đi 1 điểm là tới.')},
-        {mark:5,text:rich('Menu: Hướng dẫn, Lịch sử, Phe người máy và phòng chơi.')},
+        {mark:5,text:rich('Menu: Hướng dẫn, Lịch sử, Phe người máy, âm thanh và phòng chơi.')},
         {mark:6,text:rich((solo?'Phe còn lại':'Đồng đội')+': sinh lực, Thủ vệ, ủng hộ, trại, tường đã đục và vật phẩm. '+'Bấm từng phần để xem bài, chỉ số, vật phẩm hoặc tìm Thủ lĩnh. Trên điện thoại để dọc, bấm nút có các mặt ở cạnh phải bàn để mở danh sách Thẻ phe.')}],
       legend:{title:map.legend.title,items:map.legend.items.map(i=>i.assetId==='portrait-boar'?{...i,text:rich('Thủ lĩnh của mỗi phe.')}:i.assetId==='pollution'?{...i,text:rich('Ô nhiễm là lớp bùn xanh dâng từ đáy ô, có ghi số. Mỗi ô tối đa 3.')}:i)}},
     {id:'mine',title:'Khung của bạn',scene:{kind:'stage',label:'Thanh dưới với Thủ vệ, chỉ số, vật phẩm, hành động, bài và nút kết thúc lượt',groups:[

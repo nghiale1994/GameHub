@@ -554,3 +554,5 @@ Xem trước lá Máy và tầm đi của Thủ vệ do máy chủ của ván t�
 Xem trước nằm ở thanh Máy, theo từng lá bài của phòng. Bấm các chỉ số Máy chỉ mở bảng Giới hạn cho phép.
 
 Màn hình dọc mở danh sách thẻ phe bằng ngăn ở cạnh phải bàn; không có nút Chỉ số riêng, bấm vào chính các số để xem giải thích. Mỗi thay đổi chỉ số hiện thành số bay lên tại Thủ lĩnh hoặc tại ô.
+
+**Âm thanh (01/01/2027, user duyệt):** Lấy cả 20 tiếng, nhạc nền đổi theo mức nguy hiểm, mặc định bật cả hai. Âm thanh tạo bằng Web Audio trong mã, không có tệp âm thanh hay nguồn ngoài. Mức nguy hiểm chỉ đọc thông tin công khai: 2 khi một lá Máy còn lại có thể làm cả nhóm thua, 1 khi cơ giáp, tường hoặc ô nhiễm đạt 80% giới hạn, nhà máy 60%, Thủ vệ ngã 50%, còn lại là 0. Âm lượng và trạng thái tắt lưu trong trình duyệt của từng người.

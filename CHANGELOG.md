@@ -1,5 +1,6 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
+- **Unreleased sound:** Twenty short sounds follow what happens on the table, and a quiet tune grows tenser as the group nears a loss. Both are on at first; the menu has two sliders and a mute row, and wide screens a speaker button. Everything is drawn from code, no audio file is loaded, and the choice is kept in the browser.
 - **Unreleased overview pictures:** Eighteen rule pictures now show the one-screen layout: the action button, the lit tile or "at once", the item steps, the new furnace and the pollution at the foot of a tile.
 - **Unreleased faction drawer:** On an upright phone a button at the right edge of the board opens the list of faction cards, also in a solo game. Each part of a card opens its own thing: leader, cards, figures or items. The figures in the bottom bar open their explanation, so the separate button is gone. A change of health, action points, support, items, camps, breaches, pollution or mechs rises over its place on the board and fades.
 - **Unreleased look-ahead:** Pressing the Machine in the turn bar lists its seven cards, left or already drawn; each shows on the board what it would do now, also for the other direction, and says when it would lose the game. A Defender picked from the hand frames the tiles one point away.

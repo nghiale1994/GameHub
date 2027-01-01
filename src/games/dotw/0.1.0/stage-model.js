@@ -28,7 +28,7 @@ export function machinePreview(view,state,solo){
   const everyone=solo?'bạn':'cả nhóm',sides={LEFT:'Trái',RIGHT:'Phải'},turned=m.machineDirection==='LEFT'?'RIGHT':'LEFT',supply=m.supply;
   const furnace=view.board.pieces.find(p=>p.definitionId==='furnace'),engines=arr(view.board.edgeMarkers).filter(e=>e.definitionId==='engine'),both=engines.map(e=>e.id),tile=id=>view.board.tiles.find(t=>t.id===id);
   // A card past a limit ends the game at once, so there is nothing more to show on the board.
-  const over=(what,parts)=>({text:what+' sẽ vượt giới hạn cho phép: rút lá này là '+everyone+' thua.',alert:true,parts,marks:{}});
+  const over=(what,parts)=>({text:what+' sẽ vượt giới hạn cho phép: rút lá này là '+everyone+' thua.',alert:true,lethal:true,parts,marks:{}});
   // What a hard card puts on the Core stands before its gate instead.
   const outside=id=>tile(id)?.terrainId==='core'?m.gateLocation:id;
   const make={
@@ -50,7 +50,7 @@ export function machinePreview(view,state,solo){
     construction:(hard,side)=>{
       const p=f[side].construction,n=p.factories.length;if(p.stop==='supply')return over('Tường',both);if(n>supply.factory)return over('Nhà máy',both);if(supply.mech<n+(hard?1:0))return over('Cơ giáp',both);
       const extra=hard&&!p.stop&&!n?outside(furnace.tileId):null;
-      return {text:'Hai động cơ đi theo mũi tên'+(p.walls.length?' và dựng '+p.walls.length+' tường vàng':'')+(n?', rồi xây nhà máy ở '+n+' ô bị vây kín.':'.')+(p.stop?' Động cơ hết đường đi: rút lá này là '+everyone+' thua.':hard?' Lá khó thêm 1 cơ giáp ở '+(extra&&extra!==furnace.tileId?'ô trước cổng Lõi.':'lò nung.'):''),alert:!!p.stop||n>0,parts:both,
+      return {text:'Hai động cơ đi theo mũi tên'+(p.walls.length?' và dựng '+p.walls.length+' tường vàng':'')+(n?', rồi xây nhà máy ở '+n+' ô bị vây kín.':'.')+(p.stop?' Động cơ hết đường đi: rút lá này là '+everyone+' thua.':hard?' Lá khó thêm 1 cơ giáp ở '+(extra&&extra!==furnace.tileId?'ô trước cổng Lõi.':'lò nung.'):''),alert:!!p.stop||n>0,lethal:!!p.stop,parts:both,
         marks:{tiles:[...p.factories.map(tileId=>({tileId,assetId:'factory'})),...(extra?[{tileId:extra,badge:'+1'}]:[])],walls:p.walls,arrows:p.paths.filter(w=>w.steps.length).map(w=>({points:['tail','head'].map(end=>({...w.steps.at(-1),end}))}))}};
     }};
   const ready=!!f&&!!furnace;

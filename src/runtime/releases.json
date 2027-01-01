@@ -20,6 +20,7 @@
         "games/dotw/0.1.0/solo-view.js",
         "games/dotw/0.1.0/screen-guide.js",
         "games/dotw/0.1.0/stage-model.js",
+        "games/dotw/0.1.0/sounds.js",
         "games/dotw/0.1.0/view-bindings.js",
         "games/dotw/0.1.0/asset-pack.json",
         "games/dotw/0.1.0/style.css",

@@ -14,7 +14,7 @@ export function createStage({el,button,addImage,metric,appendRuns,api}){
   const mates=el('div','','gh-mates'),drawer=el('aside','','gh-drawer'),panel=el('div','','gh-drawer-panel');drawer.setAttribute('aria-label','Thẻ phe');panel.append(el('strong','Thẻ phe','gh-drawer-title'));
   strip.setAttribute('role','group');strip.setAttribute('aria-label','Thứ tự lượt, kéo ngang để xem tiếp');dock.setAttribute('aria-label','Việc của bạn');watchBar.hidden=true;flip.hidden=true;
   const toolButton=(id,label,run)=>{const b=button(glyphs[id],'stage-'+id,run);b.title=label;b.setAttribute('aria-label',label);return b;};
-  tools.append(toolButton('help','Hướng dẫn',()=>api.openHelp()),toolButton('menu','Menu',()=>api.openMenu()));
+  tools.append(toolButton('help','Hướng dẫn',()=>api.openHelp()),...(api.soundButton?[api.soundButton()]:[]),toolButton('menu','Menu',()=>api.openMenu()));
   const narrowMenu=toolButton('menu','Menu',()=>api.openMenu());narrowMenu.classList.add('gh-ribbon-menu');
   ribbon.append(narrowMenu,round,strip,tools);dock.append(say,me,mid,commit,watchBar);node.append(ribbon,counters,board,drawer,side,dock,flip);
   let wide=true,drawerOpen=false,stepKey='',flipKey=null,flipOpen=false,note=null,noteKey='';
