@@ -30,15 +30,17 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
   const menuButtons=[narrowMenu,...tools.children].filter(b=>b.dataset.action==='stage-menu');
   const drawMenu=away=>{for(const b of menuButtons){if(away)b.dataset.alert='away';else delete b.dataset.alert;b.title='Menu';b.setAttribute('aria-label',away?'Menu. '+away:'Menu');}};
   ribbon.append(narrowMenu,round,strip,tools);dock.append(say,me,mid,commit,watchBar);node.append(ribbon,counters,board,drawer,side,dock,flip);
-  let wide=true,drawerOpen=false,stepKey='',flipKey=null,flipOpen=false,note=null,noteKey='';
+  let wide=true,short=false,drawerOpen=false,stepKey='',flipKey=null,flipOpen=false,note=null,noteKey='',goalList=null,pin=null;
 
   const allowed=()=>query!==null&&!query.matches;
   // Wide screens get columns beside the board. On a tall one the board takes the full width.
   function size(){
     if(typeof window==='undefined')return;const w=window.innerWidth,h=window.innerHeight;wide=w>=900&&w>h;
     node.classList.toggle('gh-stage-wide',wide);node.classList.toggle('gh-stage-tall',!wide);
-    node.classList.toggle('gh-stage-short',!wide&&h-Math.min(w,600)*.9073-136<332);placeMates();fade();
+    const was=short;short=!wide&&h-Math.min(w,600)*.9073-136<332;node.classList.toggle('gh-stage-short',short);placeMates();if(was!==short)placeGoals();fade();
   }
+  // A low phone has one strip for the goals and the counts, which saves a line for the board.
+  function placeGoals(){if(!goalList)return;const rest=[...counters.children].filter(n=>n!==goalList);side.replaceChildren(...(short?[]:[goalList]),...(mates.parentNode===side?[mates]:[]));counters.replaceChildren(...(short?[goalList]:[]),...rest);}
   function placeMates(){const home=wide?side:panel;if(mates.parentNode!==home)home.append(mates);}
   function fade(){if(!strip.scrollWidth)return;strip.classList.toggle('gh-more-left',strip.scrollLeft>4);strip.classList.toggle('gh-more-right',strip.scrollLeft+strip.clientWidth<strip.scrollWidth-4);}
   strip.addEventListener('scroll',fade,{passive:true});
@@ -81,7 +83,7 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
   function drawSide(goals,others,watch,roundLabel){
     const list=el('div','','gh-goals');list.append(el('strong',roundLabel,'gh-goals-round'),el('strong','Mục tiêu','gh-goals-title'));
     for(const g of goals){const line=button('','goal-'+g.id,()=>api.openRule(g.conceptId));line.classList.add('gh-goal-line');line.dataset.state=g.state;line.append(el('span',g.label+(g.max?' '+g.value+'/'+g.max:'')));if(g.max){const bar=el('span','','gh-goal-bar'),fill=el('span');fill.style.setProperty('width',Math.round(g.value/g.max*100)+'%');bar.append(fill);line.append(bar);}list.append(line);}
-    side.replaceChildren(list);mates.replaceChildren(...others.map(p=>mate(p,watch)));mates.dataset.count=String(others.length);
+    goalList=list;placeGoals();mates.replaceChildren(...others.map(p=>mate(p,watch)));mates.dataset.count=String(others.length);
     drawDrawer(others);placeMates();
   }
   // One faction card. Each part opens its own thing: the face finds that leader on the board,
@@ -116,28 +118,40 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
     const tab=array(p.library?.tabs).find(t=>t.pileAssetId==='pile-hand')??p.library?.tabs?.[0],b=button('','stage-cards',()=>api.openCards(p.id),!p.library);b.classList.add('gh-cards-button');addImage(b,'pile-hand','gh-metric-art');b.append(el('span','Bài'));
     if(Number.isSafeInteger(tab?.count))b.append(el('b',String(tab.count)));b.setAttribute('aria-label','Xem bài của bạn');return b;
   }
-  // The actions in one fixed order: what can be done is a light button with its name, the rest
-  // stays small. Pressing one of those says what is missing instead of doing nothing.
+  // The actions in one fixed order and always two rows of pictures: light is what can be done, dim
+  // the rest. Only the pressed one opens its name, in the same height, so the board keeps its size
+  // and no button changes its place. Pressing a dim one says what is missing.
   function drawTray(tray,choices){
-    const key=tray?[tray.openItem,tray.selected,...tray.actions.map(a=>a.enabled)].join():'';if(key!==noteKey){note=null;noteKey=key;}
+    const key=tray?[tray.openItem,...tray.actions.map(a=>a.enabled)].join():'';if(key!==noteKey||tray?.selected){note=null;noteKey=key;}
     const out=[];
     if(tray){
       const item=tray.items.find(i=>i.id===tray.openItem),box=el('div','','gh-tray');
       if(item)box.dataset.mode='item';else if(tray.selected)box.dataset.mode='action';
-      const tool=(a,{small=false}={})=>{
-        const on=tray.selected===a.kind,shut=!item&&!!tray.selected&&!on,b=button('','act-'+a.kind,()=>a.enabled?on&&!tray.armed?api.cancel():shut&&a.instant?api.arm(a.kind):api.choose(a.kind):(note={label:a.label,conceptId:a.concept,reason:a.reason},api.redraw()),!tray.can);b.classList.add('gh-tool');b.dataset.ready=String(a.enabled);b.setAttribute('aria-pressed',String(on));b.title=a.label;
-        b.setAttribute('aria-label',a.label+(on?tray.armed?', bấm lần nữa để làm ngay':', đang chọn, bấm để thôi':a.enabled?'':', chưa làm được, bấm để xem lý do'));const art=el('span','','gh-tool-art');if(a.badge)art.dataset.badge=a.badge;addImage(art,a.assetId,'');b.append(art);if(!small)b.append(el('span',a.label,'gh-tool-name'));if(on&&!tray.armed)b.append(el('span','×','gh-tool-off'));return b;
+      const tool=a=>{
+        const on=tray.selected===a.kind,told=!a.enabled&&note?.kind===a.kind,why=()=>{const again=note?.kind===a.kind;if(!item&&tray.selected)api.cancel();note=again?null:{kind:a.kind,label:a.label,conceptId:a.concept,reason:a.reason};api.redraw();};
+        // A picture alone never acts: the first press on an action that happens at once opens its name.
+        const b=button('','act-'+a.kind,()=>{hold(b,a.kind);return !a.enabled?why():on&&!tray.armed?api.cancel():!item&&!on&&a.instant?api.arm(a.kind):api.choose(a.kind);},!tray.can);b.classList.add('gh-tool');if(!item&&(on||told))b.dataset.open='true';b.dataset.ready=String(a.enabled);b.setAttribute('aria-pressed',String(on));b.title=a.label;
+        b.setAttribute('aria-label',a.label+(on?tray.armed?', bấm lần nữa để làm ngay':', đang chọn, bấm để thôi':a.enabled?'':', chưa làm được, bấm để xem lý do'));const art=el('span','','gh-tool-art');if(a.badge)art.dataset.badge=a.badge;addImage(art,a.assetId,'');b.append(art);if(item||on||told)b.append(el('span',a.label,'gh-tool-name'));if(on&&!tray.armed)b.append(el('span','×','gh-tool-off'));return b;
       };
       if(item){
         // The line above names the item. Each use keeps its name, and under it what comes next:
         // what changes, where to choose, or what is missing.
         const plain=x=>typeof x==='string'?x:array(x).map(r=>r.text??'').join('');
         box.append(...item.uses.map(u=>{const b=tool(u),name=[...b.children].find(n=>n.className==='gh-tool-name'),words=el('span','','gh-use-words'),line=u.enabled?u.note??(u.instant?'Làm ngay':'Chọn trên bàn'):plain(u.reason);b.replaceChildren(...[...b.children].map(n=>n===name?words:n));words.append(name);if(line)words.append(el('small',line));return b;}),button('Thôi dùng','item-close',()=>api.openItem(null)));
-      }else{const ready=tray.actions.filter(a=>a.enabled),rest=tray.actions.filter(a=>!a.enabled);box.append(...ready.map(a=>tool(a)),el('i','','gh-tray-break'),...rest.map(a=>tool(a)));box.dataset.ready=String(ready.length);if(rest.length>8)box.dataset.rest='many';}
+      }else{const half=Math.ceil(tray.actions.length/2);for(const part of [tray.actions.slice(0,half),tray.actions.slice(half)]){const row=el('div','','gh-tray-row');row.append(...part.map(tool));box.append(row);}}
       out.push(box);
       if(note)out.push(appendRuns(el('p','','gh-tray-note'),withTerms([{text:note.label,conceptId:note.conceptId},{text:': '},...(typeof note.reason==='string'?[{text:note.reason}]:array(note.reason))])));
     }
     if(choices)out.push(choices);return out;
+  }
+  // Opening one name folds another, which would slide the pressed button away from the finger that
+  // is about to press it again. Its row moves the other way, as far as there is room.
+  const centre=n=>{const r=n.getBoundingClientRect(),m=mid.getBoundingClientRect();return r.left+r.width/2-m.left-m.width/2;};
+  function hold(b,kind){if(b.getBoundingClientRect&&pin?.kind!==kind)pin={kind,at:centre(b)};}
+  function keepPlace(){
+    const b=[...(mid.children[0]?.children??[])].flatMap(r=>[...(r.children??[])]).find(n=>n.dataset.open);if(!pin||!b?.getBoundingClientRect||b.dataset.action!=='act-'+pin.kind){pin=null;return;}
+    const row=b.parentNode,tools=[...row.children],wide=tools.at(-1).getBoundingClientRect().right-tools[0].getBoundingClientRect().left,room=Math.max(0,(mid.clientWidth-wide)/2),by=Math.max(-room,Math.min(room,pin.at-centre(b)));
+    if(Math.abs(by)>1)row.style.setProperty('transform','translateX('+Math.round(by)+'px)');
   }
   function drawCards(hand){
     const box=el('div','','gh-hand-row');const many=hand.cards.length>5;box.dataset.count=String(hand.cards.length);
@@ -206,7 +220,7 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
     size();drawMenu(s.away);drawRibbon(s.track,s.round,s.watch,new Set(array(s.rows).filter(p=>p.offline).map(p=>p.id)));drawCounters(s.counters,s.machineLabel);drawSide(s.goals,s.others,s.watch,s.round);
     const special=s.hand?drawCards(s.hand):s.vote?drawVote(s.vote):null;dock.dataset.mode=s.hand?'hand':s.vote?'vote':s.tray?'act':'plain';dock.classList.toggle('gh-dock-busy',!!s.busy);dock.classList.toggle('gh-dock-confirming',!!s.confirming);
     say.replaceChildren(s.live,...(s.zones.text?[s.zones.text]:[]));drawMe(special?null:s.me,s.tray,s.watchable);
-    const scroll=mid.children[0]?.scrollLeft??0;mid.replaceChildren(...(special??drawTray(s.tray,null)),...(s.zones.choices?[s.zones.choices]:[]));if(scroll&&mid.children[0])mid.children[0].scrollLeft=scroll;
+    const scroll=mid.children[0]?.scrollLeft??0;mid.replaceChildren(...(special??drawTray(s.tray,null)),...(s.zones.choices?[s.zones.choices]:[]));if(scroll&&mid.children[0])mid.children[0].scrollLeft=scroll;if(!special)keepPlace();
     commit.replaceChildren(...(s.zones.commit?[s.zones.commit]:[]));drawWatch(s.watch,s.rows,s.machine,s.viewer,s.mine,s.preview);drawFlip(s.flip);
   }
   return {node,board,size,allowed,render,busyWithFlip:()=>flipOpen,onChange:fn=>{query?.addEventListener?.('change',fn);return ()=>query?.removeEventListener?.('change',fn);}};

@@ -135,6 +135,19 @@ test('an action that happens at once is never done by a button that is only an i
   await m.press('act-'+now);assert.equal(m.sent.length,0);await m.press('act-'+now);assert.deepEqual(m.sent.map(c=>c.kind),[now]);assert.deepEqual(m.errors,[]);
 });
 
+test('the actions always stand in two rows of pictures, and only the pressed one opens its name',async t=>{
+  const m=show(t,play(false,acting));await m.view.refresh();
+  const tools=()=>all(m.root,n=>hasClass(n,'gh-tool')),order=()=>tools().map(n=>n.dataset.action),named=()=>tools().filter(n=>all(n,x=>hasClass(x,'gh-tool-name')).length).map(n=>n.dataset.action),rows=()=>m.cls('gh-tray-row').map(r=>r.children.length);
+  const first=order(),ready=tools().filter(n=>n.dataset.ready==='true').map(n=>n.dataset.action),shut=tools().filter(n=>n.dataset.ready==='false').map(n=>n.dataset.action);
+  assert.ok(ready.length>1&&shut.length>1);assert.deepEqual(named(),[]);assert.deepEqual(rows(),[Math.ceil(first.length/2),Math.floor(first.length/2)]);
+  // Any of them, also one that cannot be done now: its name opens, the others close, nothing moves and nothing is sent.
+  for(const a of [...ready,...shut,...ready]){await m.press(a);assert.deepEqual(named(),[a]);assert.deepEqual(order(),first);assert.equal(rows().length,2);assert.equal(m.sent.length,0);assert.equal(m.cls('gh-tray-note').length,shut.includes(a)?1:0);assert.equal(m.find(a).dataset.ready,String(ready.includes(a)));}
+  // A dim one says why, puts the chosen action away, and closes when it is pressed again.
+  await m.press(shut[0]);assert.equal(m.cls('gh-hex-target').length,0);await m.press(shut[0]);assert.deepEqual(named(),[]);assert.equal(m.cls('gh-tray-note').length,0);assert.deepEqual(m.errors,[]);
+  const css=await readFile(new URL('style.css',base),'utf8'),tool=/\.gh-stage \.gh-tray-row \.gh-tool\{([^}]*)\}/.exec(css)[1];assert.match(tool,/height:var\(--tool\);min-height:0/);
+  for(const [,rule] of css.matchAll(/\.gh-tray-row \.gh-tool\[data-open\]\{([^}]*)\}/g))assert.ok(!/height/.test(rule),'the open one is as high as the rest');
+  assert.match(css,/\.gh-tray:not\(\[data-mode=item\]\)\+\.gh-tray-note,[^{]*\{position:absolute/);
+});
 test('the picture in the bottom bar points at the tile its owner stands on, every time it is pressed',async t=>{
   // Just enough of a real page for the rings to be drawn: one still ring, as with reduced motion.
   const P=TestElement.prototype,box={left:0,top:0,right:100,bottom:100,width:100,height:100},add={animate:()=>({currentTime:0}),getBoundingClientRect:()=>box,remove(){if(this.parent)this.parent.children=this.parent.children.filter(n=>n!==this);},
@@ -296,10 +309,10 @@ test('a solo game counts turns from the first screen on, never rounds',async t=>
   // While the setup plays back there is no round in the state yet.
   const e=play(true,s=>!!s.world.extra.dotwSetupPlacement),m=show(t,{dispatch:(a,c)=>e.dispatch(a,c),view:a=>{const v=structuredClone(e.view(a));v.state.world.phase.round=0;return v;}});await m.view.refresh();assert.match(m.root.textContent,/Lượt 1/);assert.doesNotMatch(m.root.textContent,/Vòng 1/);
 });
-test('the side columns never grow a scroll bar for a long name, and ten small actions make two even rows',async()=>{
+test('the side columns never grow a scroll bar for a long name',async()=>{
   const css=await readFile(new URL('style.css',base),'utf8');
   assert.match(/\.gh-stage-counters\{([^}]*)\}/.exec(css)[1],/grid-template-columns:minmax\(0,1fr\)/);assert.match(/\.gh-counter-name\{([^}]*)\}/.exec(css)[1],/white-space:normal/);
-  assert.match(/\.gh-stage-side\{([^}]*)\}/.exec(css)[1],/scrollbar-width:none/);assert.match(css,/\.gh-mate \.gh-fighter>span:first-child\{min-width:0;overflow:hidden;text-overflow:ellipsis\}/);assert.match(css,/\[data-rest=many\] \.gh-tool\[data-ready=false\]\{flex:0 0 calc\(20% - 4px\)/);
+  assert.match(/\.gh-stage-side\{([^}]*)\}/.exec(css)[1],/scrollbar-width:none/);assert.match(css,/\.gh-mate \.gh-fighter>span:first-child\{min-width:0;overflow:hidden;text-overflow:ellipsis\}/);
 });
 test('a solo hand of six cards or more stands in rows, so that no card gets too narrow for its name',async t=>{
   const e=play(true,s=>s.world.phase?.phaseId==='collect'&&!s.world.extra.dotwSetupPlacement);let count=5,turn=100;
