@@ -1,5 +1,7 @@
 ## 0.27.0 - 2026-12-25 - DOTW local Multiplayer Alpha candidate
 
+- **Unreleased clearer leader tokens:** A leader on the board has a thicker rim in the colour of its faction and a white ring outside it, so that it stands out on a tile of the same colour at phone size. The guide, the rule pictures and the gallery pictures follow.
+- **Unreleased round leaders in the rules:** The rule pictures, the example board of the guide and its legend show a leader as the round token of the board, with a rim in the colour of its faction.
 - **Unreleased leader portraits:** All sixteen leaders have a new portrait in one style, closer to the Defenders, younger and easier to tell apart when small. Seven of them are another animal now: Celaz, Erb, Loavio, Vrodyn, Kixx, Darxa and Mozkya. The 23 rule pictures that show a leader and the seven pictures of the game list use the new faces.
 - **Unreleased lost connections during a game:** The order of turns and the folded faction cards show a faded face with a red dot for a player who lost the connection, the waiting line says so, and a short line tells when somebody leaves or returns. The notice at the top of the page no longer pushes the game screen down.
 - **Unreleased menu pictures and connection dots:** Every row of the game menu has a picture. A red dot on the menu button says that somebody lost the connection; the menu, the list of players and the lobby show one dot for each player and name who is away.

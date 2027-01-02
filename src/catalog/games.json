@@ -25,15 +25,15 @@
       "media": {
         "cover": {
           "file": "media/dotw/cover.webp",
-          "sha256": "92bb5477fa6cd079599e12a41d0656662f6c36481f81e6160ddedc6174117cdb"
+          "sha256": "346bbe0a7207c429b0d8342843f3d3f4771aa85eb1c794bea3a06a10465dad5c"
         },
         "shots": [
           {
             "file": "media/dotw/board.webp",
-            "sha256": "3c32a7a1c7c3f92e88b25dcd0da6fe93d2f921fe03ef81e88f72ed71fcf724b2",
+            "sha256": "33f57ee6487c2d68d522868cec5c55317d3d6aa4fa39899e24c488f4d21129bb",
             "thumb": {
               "file": "media/dotw/board-s.webp",
-              "sha256": "5ae049713b5d9bc56446a511db096c3a9116420b9eb3c61e2840d0093568fba8"
+              "sha256": "b297c6608b290a6998516bbf4d6c06f35ee7d833b8911b7aa9bfb31491c10498"
             },
             "caption": "Bốn phe thú rừng cùng giữ một bản đồ 37 ô, cùng thắng hoặc cùng thua."
           },
@@ -48,28 +48,28 @@
           },
           {
             "file": "media/dotw/hand.webp",
-            "sha256": "8d183e2ea8afca6bb125159d84650e21683f89883334565f0fe3997d5845c19d",
+            "sha256": "c466bc656ad9a455b4ab1b5a58b1d25668477443ceb330f59a75d2c8a45a0fba",
             "thumb": {
               "file": "media/dotw/hand-s.webp",
-              "sha256": "85b35f91d09a2b474470388654e175c35d23a93d99aa569e1fa2b4c6752d4701"
+              "sha256": "4e4cc1a612bbec69a4886dfdb97cf9972b509244b8bb551da698a9da08296a77"
             },
             "caption": "Mỗi vòng, bạn chọn kín một Thủ vệ từ Tay bài. Lá đó cho điểm hành động và một kỹ năng."
           },
           {
             "file": "media/dotw/dice.webp",
-            "sha256": "d8dd8a2f8909776f46e631e50d173fb17e23101b59dbc027451ac966a01dc3e3",
+            "sha256": "97db1d39ba3c03f59ea10e7e5440aaf2ff3e2b005ed73246beb464c8ea8742f0",
             "thumb": {
               "file": "media/dotw/dice-s.webp",
-              "sha256": "4f8ac7ad8c093123fd79bfdc3cf798e30bcd1e30c665323a29c438301f73a7e5"
+              "sha256": "59a325d497383e6b31246fcb6ec500b17d1430f856b5abea6e5ac72996b1dbd0"
             },
             "caption": "Hành động khi có cơ giáp ở cùng ô hoặc ô kề thì phải tung xúc xắc sát thương."
           },
           {
             "file": "media/dotw/machine.webp",
-            "sha256": "bb9763e532ff3c5e6c2b474e0b068c47665ad92043fa9fc240fb2c28d6ac3b88",
+            "sha256": "74b7e01d3b447102aa8d848b2d749c53f7d8d82b62da4c3ac4790cbc48562f9b",
             "thumb": {
               "file": "media/dotw/machine-s.webp",
-              "sha256": "3b18b0a0fb1f5064907ae3b0d24bc02139b6e21c89e42a9e55555408b9ef7014"
+              "sha256": "2b5485694681387b2efe0f1c3301b3403ff97f7c7b6b623648d135d83e6380c9"
             },
             "caption": "Sau mỗi lượt, phe người máy lật một lá để phản công."
           },

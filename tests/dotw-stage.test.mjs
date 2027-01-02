@@ -274,3 +274,12 @@ test('a solo game shows both factions while a card is chosen, and the card names
   const e=play(true,choosing),m=show(t,e);await m.view.refresh();assert.equal(m.cls('gh-mate').length,2);
   const card=all(m.root,n=>/^pick-(?!deck)/.test(n.dataset.action??'')&&!n.disabled)[0];await m.press(card.dataset.action);assert.ok(m.cls('gh-mark-tile').length>0);assert.equal(m.cls('gh-seen').length,1);assert.deepEqual(m.errors,[]);
 });
+test('a leader drawn on a tile is a round token with a white ring around a rim in the colour of its faction, on the board and in the guide',async()=>{
+  const css=await readFile(new URL('style.css',base),'utf8'),board=/\.gh-cell-organizers \.gh-piece\.gh-art-only\{([^}]*)\}/.exec(css)[1],guide=/:is\(\.gh-screen-part,\.gh-screen-legend-art\)\[data-asset\^=portrait-\]\{([^}]*)\}/.exec(css)[1];
+  for(const rule of [board,guide])for(const part of [/border-radius:50%/,/var\(--piece-rim/,/background:#faf4e4/])assert.match(rule,part);
+  assert.match(board,/box-shadow:0 0 0 var\(--ring\) #fff/);assert.match(css,/\.gh-screen-part\[data-asset\^=portrait-\]\{[^}]*box-shadow:0 0 0 1px #fff/);assert.match(css,/@keyframes dotw-leader-ready\{0%,100%\{box-shadow:0 0 0 var\(--ring,0px\) #fff/);
+  for(const [color,ids] of Object.entries({orange:['boar','squirrel'],purple:['bear','lizard'],gold:['fox','owl'],blue:['egret','turtle']})){
+    const rim=new RegExp(`\\.gh-cell-organizers \\[data-faction-color=${color}\\]\\{--piece-rim:(#\\w+)`).exec(css)[1];
+    assert.ok(css.includes(`:is(${ids.map(id=>`[data-asset=portrait-${id}]`).join()}){--piece-rim:${rim}}`),color);
+  }
+});

@@ -101,12 +101,12 @@
    pollution as mud rising from the bottom. --x/--y is the centre, --w the width of the square box. */
 .dotw-release .gh-compact-slots .gh-hex-cell :is(.gh-piece.gh-art-only,.gh-cell-counter-left .gh-cell-token){position:absolute;left:calc(var(--x,50)*1%);top:calc(var(--y,50)*1%);width:calc(var(--w,24)*1%);height:auto;aspect-ratio:1;max-width:none;min-height:0;margin:0;padding:0;transform:translate(-50%,-50%);background:transparent;box-shadow:none;border:0}
 .dotw-release .gh-cell-top .gh-piece{--y:18.7;--w:31}
-.dotw-release .gh-compact-slots .gh-cell-organizers .gh-piece.gh-art-only{--y:53.3;--w:43;z-index:3;border-radius:50%;border:max(1.5px,1.6cqw) solid var(--piece-rim,#748278);overflow:hidden;background:#faf4e4}
+.dotw-release .gh-compact-slots .gh-cell-organizers .gh-piece.gh-art-only{--y:53.3;--w:43;z-index:3;--ring:max(1px,1cqw);border-radius:50%;border:var(--rim,max(2px,2.4cqw)) solid var(--piece-rim,#748278);overflow:hidden;background:#faf4e4;box-shadow:0 0 0 var(--ring) #fff,0 1px 3px 1px #0008}
 .dotw-release .gh-cell-organizers [data-faction-color=orange]{--piece-rim:#bf742d}.dotw-release .gh-cell-organizers [data-faction-color=purple]{--piece-rim:#8766a2}.dotw-release .gh-cell-organizers [data-faction-color=gold]{--piece-rim:#ba9a33}.dotw-release .gh-cell-organizers [data-faction-color=blue]{--piece-rim:#4192a5}
-.dotw-release .gh-cell-organizers .gh-piece-art{scale:1.1;translate:0 -3%}
+.dotw-release .gh-cell-organizers .gh-piece-art{scale:.94;translate:0 4%}.dotw-release .gh-compact-slots .gh-cell-organizers .gh-piece-active{outline-offset:var(--ring)}
 .dotw-release [data-leaders="1"][data-mechs]:not([data-mechs="0"]) .gh-cell-organizers .gh-piece{--x:58.4}
-.dotw-release .gh-compact-slots [data-leaders="2"] .gh-cell-organizers .gh-piece.gh-art-only{--w:27.3;--y:52.8;--x:calc(36.3 + var(--push,0))}.dotw-release .gh-compact-slots [data-leaders="2"] .gh-cell-organizers .gh-piece.gh-art-only:nth-child(2){--x:calc(65 + var(--push,0))}
-.dotw-release .gh-compact-slots :is([data-leaders="3"],[data-leaders="4"]) .gh-cell-organizers .gh-piece.gh-art-only{--w:24.5;--y:41;--x:calc(37 + var(--push,0))}
+.dotw-release .gh-compact-slots [data-leaders="2"] .gh-cell-organizers .gh-piece.gh-art-only{--rim:max(1.5px,1.6cqw);--w:27.3;--y:52.8;--x:calc(36.3 + var(--push,0))}.dotw-release .gh-compact-slots [data-leaders="2"] .gh-cell-organizers .gh-piece.gh-art-only:nth-child(2){--x:calc(65 + var(--push,0))}
+.dotw-release .gh-compact-slots :is([data-leaders="3"],[data-leaders="4"]) .gh-cell-organizers .gh-piece.gh-art-only{--rim:max(1.5px,1.6cqw);--w:24.5;--y:41;--x:calc(37 + var(--push,0))}
 .dotw-release .gh-compact-slots :is([data-leaders="3"],[data-leaders="4"]) .gh-cell-organizers .gh-piece.gh-art-only:nth-child(2){--x:calc(63 + var(--push,0))}
 .dotw-release .gh-compact-slots [data-leaders="3"] .gh-cell-organizers .gh-piece.gh-art-only:nth-child(3){--x:calc(50 + var(--push,0));--y:62.4}
 .dotw-release .gh-compact-slots [data-leaders="4"] .gh-cell-organizers .gh-piece.gh-art-only:nth-child(n+3){--y:62.4}.dotw-release .gh-compact-slots [data-leaders="4"] .gh-cell-organizers .gh-piece.gh-art-only:nth-child(4){--x:calc(63 + var(--push,0))}
@@ -453,7 +453,7 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
 .dotw-release .gh-opens-menu{cursor:pointer;pointer-events:auto}
 .dotw-release .gh-piece.gh-opens-menu{animation:dotw-leader-ready 1.8s ease-in-out infinite}
 .dotw-release .gh-opens-menu[aria-expanded=true]{animation:none}
-@keyframes dotw-leader-ready{0%,100%{box-shadow:0 0 0 0 #e7f3a0}50%{box-shadow:0 0 0 .28rem #e7f3a0b8}}
+@keyframes dotw-leader-ready{0%,100%{box-shadow:0 0 0 var(--ring,0px) #fff,0 0 0 0 #e7f3a0}50%{box-shadow:0 0 0 var(--ring,0px) #fff,0 0 0 .28rem #e7f3a0b8}}
 .dotw-release .gh-piece-menu{position:fixed;left:0;top:0;z-index:20;width:min(18.5rem,calc(100vw - 12px));max-height:calc(100dvh - 12px);display:flex;flex-direction:column;box-sizing:border-box;padding:.3rem;background:#fffdf5;border:1px solid #9aa793;border-radius:.6rem;box-shadow:0 .5rem 1.4rem #1d2f2759}
 .dotw-release .gh-piece-menu[hidden]{display:none}
 .dotw-release .gh-menu-head{display:flex;align-items:center;gap:.4rem;padding:0 .1rem .25rem .35rem}
@@ -476,7 +476,7 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
 .dotw-release .gh-menu-list .gh-icon{width:1.35rem;height:1.35rem}
 .dotw-release .gh-menu-label{flex:1;font-weight:650}
 .dotw-release .gh-menu-list small{flex-basis:100%;font-size:.78rem;font-weight:400;color:#5d685f}
-@media(prefers-reduced-motion:reduce){.dotw-release .gh-piece.gh-opens-menu{animation:none;box-shadow:0 0 0 .2rem #e7f3a0b8}}
+@media(prefers-reduced-motion:reduce){.dotw-release .gh-piece.gh-opens-menu{animation:none;box-shadow:0 0 0 var(--ring,0px) #fff,0 0 0 .2rem #e7f3a0b8}}
 
 /* A wall that can be picked must stand out from the other walls. */
 .dotw-release .gh-compact-slots .gh-edge-marker.gh-target:not(:disabled){cursor:pointer;background:transparent;outline:0;border:0;box-shadow:none;z-index:4}
@@ -864,6 +864,9 @@ body:has(.layout>.dotw-release)>.site-header a{min-height:30px}
 .dotw-release .gh-screen-field{grid-area:1/2/3/3;align-self:center;display:grid;min-width:0}.dotw-release .gh-screen-hexes{display:flex;justify-content:center;gap:1.5%}.dotw-release .gh-screen-hexes+.gh-screen-hexes{margin-top:-7%}
 .dotw-release .gh-screen-hex{position:relative;width:31%;aspect-ratio:.866;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#ddd2ba}.dotw-release .gh-screen-ground{position:absolute;left:-8%;top:-8%;width:116%;height:116%;max-width:none;object-fit:cover}
 .dotw-release .gh-screen-parts{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:4%}.dotw-release .gh-screen-part{width:36%;height:auto;aspect-ratio:1;object-fit:contain}
+/* Away from the board too, a leader is its round token: cream ground, rim in the colour of its faction. */
+.dotw-release :is(.gh-screen-part,.gh-screen-legend-art)[data-asset^=portrait-]{box-sizing:border-box;padding:0;border:1.5px solid var(--piece-rim,#748278);border-radius:50%;background:#faf4e4}.dotw-release :is(.gh-screen-hexes,.gh-flow-trail) .gh-screen-part[data-asset^=portrait-]{width:46%;padding:0 0 1px;border-width:2.5px;background:#faf4e4;box-shadow:0 0 0 1px #fff,0 1px 3px 1px #0008}
+.dotw-release :is(.gh-screen-part,.gh-screen-legend-art):is([data-asset=portrait-boar],[data-asset=portrait-squirrel]){--piece-rim:#bf742d}.dotw-release :is(.gh-screen-part,.gh-screen-legend-art):is([data-asset=portrait-bear],[data-asset=portrait-lizard]){--piece-rim:#8766a2}.dotw-release :is(.gh-screen-part,.gh-screen-legend-art):is([data-asset=portrait-fox],[data-asset=portrait-owl]){--piece-rim:#ba9a33}.dotw-release :is(.gh-screen-part,.gh-screen-legend-art):is([data-asset=portrait-egret],[data-asset=portrait-turtle]){--piece-rim:#4192a5}
 .dotw-release .gh-screen-faction{--gh-screen-line:#c5baa2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.3rem;align-items:center;padding:.35rem;border:2px solid var(--gh-screen-line);border-radius:.6rem;background:#fffcf4}.dotw-release .gh-screen-faction[data-faction-color=orange]{--gh-screen-line:#d9660f}
 .dotw-release .gh-screen-leader{display:grid;justify-items:center;gap:.15rem;grid-row:1/3}.dotw-release .gh-screen-portrait{width:3.3rem;height:3.3rem;object-fit:contain}
 .dotw-release .gh-screen-group{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .4rem;min-width:0}.dotw-release .gh-screen-facts{grid-column:2/4}
