@@ -114,7 +114,7 @@ export function mountGameView(root,context,{describe,setupActions,resourceLabel=
   const stage=compactGuide?createStage({el,button,addImage,metric,appendRuns,withTerms:runs=>withTerms(runs),api:{
     ...(sounds?{soundButton}:{}),openHelp:()=>openHelp(),openMenu:()=>openStageMenu(),openMachine:()=>openMachineSide(),openRule:id=>{if(concepts?.get(id))openConcept(id);},
     openInfo:zone=>{if(renderHudInfo(zone,stageHud)&&!modal.open)modal.showModal();},openCards:id=>{const p=rosterNow.find(r=>r.id===id);if(p?.library)openLibrary(p.library,0,id);},
-    watch:id=>{preview=null;watching=watching===id&&id!==null?null:id;rerender();showBoard();},ping:id=>pingHome(id),preview:id=>{preview=preview?.card!==id?{card:id,flipped:preview?.flipped===true}:null;rerender();showBoard();},flipPreview:()=>{if(preview)preview={...preview,flipped:!preview.flipped};rerender();},openItem:id=>{openItem=id;rerender();},redraw:()=>rerender(),
+    watch:id=>{preview=null;watching=watching===id&&id!==null?null:id;rerender();showBoard();},ping:id=>pingHome(id),preview:id=>{preview=preview?.card!==id?{card:id,flipped:preview?.flipped===true}:null;rerender();showBoard();},readCard:type=>openKind(type),flipPreview:()=>{if(preview)preview={...preview,flipped:!preview.flipped};rerender();},openItem:id=>{openItem=id;rerender();},redraw:()=>rerender(),
     choose:kind=>{armed=null;void session.chooseAction(kind);rerender();},cancel:()=>{openItem=null;armed=null;session.cancelSelection();},
     // A button that is only an icon first says what it does; the next press does it.
     arm:kind=>{session.cancelSelection();armed={kind,revision:session.snapshot().authoritative?.revision};rerender();}}}):null;

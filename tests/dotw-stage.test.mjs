@@ -222,6 +222,13 @@ test('the Machine in the turn bar shows the next card on the board, both ways ro
   assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
 });
 const choosing=s=>s.legalActions.some(x=>x.kind==='SELECT_CARD'&&x.enabled);
+test('between turns a Machine card that is left is not closed: it opens the text of its kind',async t=>{
+  const e=play(false,s=>s.world.phase?.phaseId==='reveal'),m=show(t,e);await m.view.refresh();assert.equal(e.view('a').state.world.extra.machineForecast,null);
+  await m.press(all(m.root,n=>/^track-/.test(n.dataset.action??'')&&n.dataset.kind==='machine')[0].dataset.action);assert.match(m.cls('gh-preview-text')[0].textContent,/Bấm một lá còn lại để đọc\./);
+  const deck=()=>m.cls('gh-deck-card'),left=deck().filter(b=>b.dataset.left==='true');assert.ok(left.length>0);for(const b of deck())assert.equal(b.disabled,b.dataset.left!=='true');
+  for(const b of left){const box=m.cls('gh-dialog')[0];box.open=false;await m.press(b.dataset.action);assert.equal(box.open,true);assert.equal(box.dataset.kind,'machine-kind');assert.ok(box.attributes['aria-label'].startsWith(b.attributes['aria-label'].split(',')[0]+' · còn '));assert.ok(all(box,n=>hasClass(n,'gh-hand-card')).length>0);}
+  assert.equal(m.cls('gh-watch')[0].hidden,false);assert.equal(m.cls('gh-mark-tile').length,0);assert.equal(m.sent.length,0);assert.deepEqual(m.errors,[]);
+});
 test('a Defender in hand shows how far one point takes it, exactly as the move itself allows',async t=>{
   const e=play(false,choosing),m=show(t,e);await m.view.refresh();assert.equal(m.cls('gh-mark-tile').length,0);
   const card=e.view('a').state.world.extra.dotwCardReach,pick=all(m.root,n=>/^pick-/.test(n.dataset.action??''))[0],id=pick.dataset.action.slice(5);await m.press('pick-'+id);

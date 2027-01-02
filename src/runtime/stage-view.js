@@ -173,13 +173,14 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
     return [box];
   }
   // The Machine's own bar: its deck card by card, what is left and what has been drawn. A card
-  // that is pressed shows on the board what it would do now.
+  // that is pressed shows on the board what it would do now. Between turns there is nothing to
+  // show yet: a card that is left then opens its text.
   function drawPreview(p,mine){
     const card=p.cards.find(c=>c.id===p.card&&c.now),shown=card&&(p.flipped&&card.flip?card.flip:card.now),words=el('div','','gh-watch-words'),deck=el('div','','gh-deck'),row=el('div','','gh-watch-buttons');
-    const line=appendRuns(el('span','','gh-preview-text'),withTerms(!card?'Bài Máy còn '+p.left+'/'+p.total+' lá, hết thì xáo lại. '+(p.reader?p.reader+' công khai lá sắp rút (viền vàng). ':'')+'Bấm một lá để xem trước trên bàn.':(card.left?'':'Lá này đã rút. ')+(card.flip?(p.flipped?'Nếu đảo sang '+p.other:'Hướng '+p.direction)+': ':'')+shown.text));
+    const line=appendRuns(el('span','','gh-preview-text'),withTerms(!card?'Bài Máy còn '+p.left+'/'+p.total+' lá, hết thì xáo lại. '+(p.reader?p.reader+' công khai lá sắp rút (viền vàng). ':'')+(p.cards.some(c=>c.now)?'Bấm một lá để xem trước trên bàn.':'Bấm một lá còn lại để đọc.'):(card.left?'':'Lá này đã rút. ')+(card.flip?(p.flipped?'Nếu đảo sang '+p.other:'Hướng '+p.direction)+': ':'')+shown.text));
     if(shown?.alert)line.dataset.alert='danger';line.setAttribute('role','status');words.append(line);deck.setAttribute('role','group');deck.setAttribute('aria-label','Bài Máy');
     for(const c of p.cards){
-      const state=c.next?'Sắp rút':c.left?'Còn':'Đã rút',b=button('','preview-'+c.id,()=>api.preview(c.id),!c.now);b.classList.add('gh-deck-card');b.dataset.left=String(c.left);if(c.next)b.dataset.next='true';b.setAttribute('aria-pressed',String(c===card));b.setAttribute('aria-label',c.label+(c.hard?', lá khó':'')+', '+state);
+      const state=c.next?'Sắp rút':c.left?'Còn':'Đã rút',b=button('','preview-'+c.id,()=>c.now?api.preview(c.id):api.readCard(c.type),!c.now&&!c.left);b.classList.add('gh-deck-card');b.dataset.left=String(c.left);if(c.next)b.dataset.next='true';b.setAttribute('aria-pressed',String(c===card));b.setAttribute('aria-label',c.label+(c.hard?', lá khó':'')+', '+state);
       addImage(b,c.assetId,'gh-metric-art');if(c.hard)b.append(el('b','Khó','gh-deck-hard'));const name=el('span','','gh-deck-name');name.append(el('strong',c.label),el('small',state));b.append(name);deck.append(b);
     }
     const flipIt=button(p.flipped?'Về hướng nay':'Nếu đảo hướng','preview-flip',()=>api.flipPreview(),!card?.flip),cards=button('Bài Máy','watch-machine',()=>api.openMachine()),close=backButton(mine);flipIt.setAttribute('aria-pressed',String(!!p.flipped&&!!card?.flip));for(const b of mine?[flipIt,cards]:[flipIt,cards,close])b.classList.add('gh-quiet');

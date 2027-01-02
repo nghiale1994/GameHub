@@ -56,7 +56,7 @@ export function machinePreview(view,state,solo){
   const ready=!!f&&!!furnace;
   return {direction:sides[m.machineDirection],other:sides[turned],left:deck.filter(c=>c.left).length,total:deck.length,reader:deck.some(c=>c.next)?readerOf(view.roster):null,cards:deck.map(c=>{
     const [label,assetId]=faces[c.type],turns=c.type==='mechs'||c.type==='construction';
-    return {id:c.id,label,assetId,hard:c.hard,left:c.left,next:c.next,now:ready&&(c.type!=='pollution'||f.pollution)?make[c.type](c.hard,m.machineDirection):null,flip:ready&&turns?make[c.type](c.hard,turned):null};
+    return {id:c.id,type:c.type,label,assetId,hard:c.hard,left:c.left,next:c.next,now:ready&&(c.type!=='pollution'||f.pollution)?make[c.type](c.hard,m.machineDirection):null,flip:ready&&turns?make[c.type](c.hard,turned):null};
   })};
 }
 const habitatIds={'habitat-forest-maple-r6':'R','habitat-plains-rice-r6':'DB','habitat-wetland':'DL','habitat-mountain':'N'};
