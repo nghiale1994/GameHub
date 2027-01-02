@@ -80,7 +80,7 @@ export function stageModel(view,state,viewer,{solo=false,concepts={}}={}){
   const acting=!!menu&&phase?.active===viewer;
   return {track:turnTrack({...view,setupStage:state.world?.extra?.dotwSetupPlacement?view.parallelPlacement?.stage??view.setupPlacementView?.stage??null:null},state,viewer,solo),counters,goals,preview,reach:handReach(view,state,viewer,solo),tray:act,acting,
     endLabel:acting?{title:'Kết thúc lượt',note:menu.spent?'Đã hết điểm':'Còn '+(balance.ap??0)+' điểm'}:null,
-    points:Object.fromEntries(view.roster.map(r=>{const card=r.revealedCard,total=card?.cardFace?.ap,left=view.balances?.[r.id]?.ap;return [r.id,card&&Number.isSafeInteger(total)?{total,left:phase?.active===r.id&&Number.isSafeInteger(left)?left:total}:null];})),
+    points:Object.fromEntries(view.roster.map(r=>{const card=r.revealedCard,total=card?.cardFace?.ap,left=view.balances?.[r.id]?.ap;return [r.id,card&&Number.isSafeInteger(total)?{total,left:phase?.phaseId!=='reveal'&&Number.isSafeInteger(left)?left:total}:null];})),
     machine:{direction:hud.direction?.value,furnace:board.pieces.some(p=>p.definitionId==='furnace'),label:view.machineSide?.next?'Bài Máy còn '+view.machineSide.next.left+' lá':'Bài Máy'},
     factions:Object.fromEntries(view.roster.map(r=>[r.id,r.library?.label?.split(' · ')[0]??'']))};
 }

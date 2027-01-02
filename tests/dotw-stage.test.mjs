@@ -274,6 +274,43 @@ test('a solo game shows both factions while a card is chosen, and the card names
   const e=play(true,choosing),m=show(t,e);await m.view.refresh();assert.equal(m.cls('gh-mate').length,2);
   const card=all(m.root,n=>/^pick-(?!deck)/.test(n.dataset.action??'')&&!n.disabled)[0];await m.press(card.dataset.action);assert.ok(m.cls('gh-mark-tile').length>0);assert.equal(m.cls('gh-seen').length,1);assert.deepEqual(m.errors,[]);
 });
+test('the bottom bar shows the action points that are really left, after the turn as well as during it',()=>{
+  for(const solo of [false,true]){
+    const e=play(solo,acting),s=e.view('a').state,who=s.world.phase.active,ap=s.world.extra.publicResources[who].ap;
+    assert.equal(describe(s,solo?who:'a').points[who].left,ap);
+    // Everything spent, and the turn has passed on: the points are not full again.
+    for(const phase of [{active:null,phaseId:'auto',completed:[who]},{active:null,phaseId:'collect',completed:[]}]){
+      const later=structuredClone(s);later.world.extra.publicResources[who].ap=0;if(later.world.resources)later.world.resources.ap=0;Object.assign(later.world.phase,phase);
+      assert.equal(describe(later,solo?who:'a').points[who].left,0,phase.phaseId);
+    }
+  }
+});
+test('the cards that turn over show the points printed on them, not the ones of a turn that has not begun',async t=>{
+  const collecting=s=>s.world.phase?.phaseId==='collect'&&!s.world.extra.dotwSetupPlacement,e=play(false,collecting);let empty=false;
+  const table={dispatch:(a,c)=>e.dispatch(a,c),view:a=>{const v=e.view(a);if(!empty)return v;const w=structuredClone(v);for(const r of Object.values(w.state.world.extra.publicResources))r.ap=0;return w;}},m=show(t,table);await m.view.refresh();
+  for(const a of ['a','b']){const o=e.view(a).state.legalActions.find(x=>x.kind==='SELECT_CARD');assert.equal(e.dispatch(a,{actorId:a,commandId:'flip-'+a,expectedRevision:e.view(a).revision,kind:'SELECT_CARD',payload:{targetId:o.targets[0].id}}).status,'committed');}
+  empty=true;await m.view.refresh();
+  const printed=describeDotw(e.view('a').state,'a').roster.map(r=>r.revealedCard.cardFace.ap+' điểm'),cards=m.cls('gh-flip-card');assert.equal(cards.length,2);cards.forEach((c,i)=>assert.match(c.textContent,new RegExp(printed[i])));assert.ok(printed.every(x=>!x.startsWith('0 ')));assert.deepEqual(m.errors,[]);
+});
+test('a solo game counts turns from the first screen on, never rounds',async t=>{
+  // While the setup plays back there is no round in the state yet.
+  const e=play(true,s=>!!s.world.extra.dotwSetupPlacement),m=show(t,{dispatch:(a,c)=>e.dispatch(a,c),view:a=>{const v=structuredClone(e.view(a));v.state.world.phase.round=0;return v;}});await m.view.refresh();assert.match(m.root.textContent,/Lượt 1/);assert.doesNotMatch(m.root.textContent,/Vòng 1/);
+});
+test('the side columns never grow a scroll bar for a long name, and ten small actions make two even rows',async()=>{
+  const css=await readFile(new URL('style.css',base),'utf8');
+  assert.match(/\.gh-stage-counters\{([^}]*)\}/.exec(css)[1],/grid-template-columns:minmax\(0,1fr\)/);assert.match(/\.gh-counter-name\{([^}]*)\}/.exec(css)[1],/white-space:normal/);
+  assert.match(/\.gh-stage-side\{([^}]*)\}/.exec(css)[1],/scrollbar-width:none/);assert.match(css,/\.gh-mate \.gh-fighter>span:first-child\{min-width:0;overflow:hidden;text-overflow:ellipsis\}/);assert.match(css,/\[data-rest=many\] \.gh-tool\[data-ready=false\]\{flex:0 0 calc\(20% - 4px\)/);
+});
+test('a solo hand of six cards or more stands in rows, so that no card gets too narrow for its name',async t=>{
+  const e=play(true,s=>s.world.phase?.phaseId==='collect'&&!s.world.extra.dotwSetupPlacement);let count=5,turn=100;
+  const m=show(t,{dispatch:(a,c)=>e.dispatch(a,c),view:a=>{const v=structuredClone(e.view(a)),of=i=>v.state.world.cards['p'+i+'-hand'].cards,first=[1,2].map(of).find(z=>z?.length);v.revision=turn;
+    for(let n=0;of(1).length+of(2).length<count;n++)first.push({...structuredClone(first[0]),id:first[0].id+'-more-'+n});return v;}});
+  for(const [size,columns] of [[5,undefined],[6,'3'],[8,'4'],[12,'5']]){
+    count=size;turn++;await m.view.refresh();const row=m.cls('gh-hand-row')[0],shown=m.cls('gh-pick').length;assert.ok(shown>=size&&shown<=size+1,size+' cards, '+shown+' shown');if(shown===size)assert.equal(row.style.values['--gh-hand-columns'],columns,String(size));assert.equal('many' in row.dataset,shown>5);
+  }
+  assert.deepEqual(m.errors,[]);
+  const css=await readFile(new URL('style.css',base),'utf8');assert.match(css,/\.gh-hand-row\[data-many\]\{grid-auto-flow:row;grid-template-columns:repeat\(var\(--gh-hand-columns\)/);assert.match(css,/\.gh-stage-short \.gh-hand-row\[data-many\]\{grid-auto-flow:column[^}]*overflow-x:auto/);
+});
 test('pollution stops at the inner side of the white line between tiles, so the line is as wide as on a clean tile',async()=>{
   const css=await readFile(new URL('style.css',base),'utf8'),points=text=>[...text.matchAll(/([\d.]+)% ([\d.]+)%/g)].map(m=>[+m[1],+m[2]]);
   const mud=points(/\.gh-cell-fill \.gh-cell-token\{[^}]*clip-path:polygon\(([^)]*)\)/.exec(css)[1]);
@@ -289,4 +326,15 @@ test('a leader drawn on a tile is a round token with a white ring around a rim i
     const rim=new RegExp(`\\.gh-cell-organizers \\[data-faction-color=${color}\\]\\{--piece-rim:(#\\w+)`).exec(css)[1];
     assert.ok(css.includes(`:is(${ids.map(id=>`[data-asset=portrait-${id}]`).join()}){--piece-rim:${rim}}`),color);
   }
+});
+test('on a low upright phone the back button ends above the portrait, also beside a prompt of one line',async()=>{
+  const css=await readFile(new URL('style.css',base),'utf8'),n=(re)=>Number(re.exec(css)[1]);
+  const pad=n(/\.gh-stage-short \.gh-dock\{gap:\d+px \d+px;padding:(\d+)px/),gap=n(/\.gh-stage-short \.gh-dock\{gap:(\d+)px/),say=n(/\.gh-stage-tall\.gh-stage-short \.gh-dock:has\(\[data-action=undo\]:not\(\.gh-undo-named\)\) \.gh-dock-say\{min-height:(\d+)px\}/);
+  const [,top,height]=/\.gh-stage-tall\.gh-stage-short \.gh-guide-commit \.gh-button\[data-action=undo\]:not\(\.gh-undo-named\)\{top:(\d+)px;height:(\d+)px!important\}/.exec(css).map(Number),ring=3;
+  assert.ok(top+height<=pad+say+gap-ring,`${top+height} ${pad+say+gap-ring}`);
+});
+test('on a low upright phone a long prompt or a full hand keeps the button on the screen',async()=>{
+  const css=await readFile(new URL('style.css',base),'utf8'),low='.gh-stage-tall.gh-stage-short ';
+  assert.ok(css.includes(low+'.gh-dock:has(.gh-dock-mid :is(.gh-open-choice,[data-action=open-ending])){grid-template-areas:"s s" "m a" "m e" "i i"}'));
+  assert.ok(css.includes(low+'.gh-pick .gh-fighter{flex-wrap:nowrap;gap:2px}'));
 });

@@ -133,14 +133,16 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
         // what changes, where to choose, or what is missing.
         const plain=x=>typeof x==='string'?x:array(x).map(r=>r.text??'').join('');
         box.append(...item.uses.map(u=>{const b=tool(u),name=[...b.children].find(n=>n.className==='gh-tool-name'),words=el('span','','gh-use-words'),line=u.enabled?u.note??(u.instant?'Làm ngay':'Chọn trên bàn'):plain(u.reason);b.replaceChildren(...[...b.children].map(n=>n===name?words:n));words.append(name);if(line)words.append(el('small',line));return b;}),button('Thôi dùng','item-close',()=>api.openItem(null)));
-      }else{const ready=tray.actions.filter(a=>a.enabled),rest=tray.actions.filter(a=>!a.enabled);box.append(...ready.map(a=>tool(a)),el('i','','gh-tray-break'),...rest.map(a=>tool(a)));box.dataset.ready=String(ready.length);}
+      }else{const ready=tray.actions.filter(a=>a.enabled),rest=tray.actions.filter(a=>!a.enabled);box.append(...ready.map(a=>tool(a)),el('i','','gh-tray-break'),...rest.map(a=>tool(a)));box.dataset.ready=String(ready.length);if(rest.length>8)box.dataset.rest='many';}
       out.push(box);
       if(note)out.push(appendRuns(el('p','','gh-tray-note'),withTerms([{text:note.label,conceptId:note.conceptId},{text:': '},...(typeof note.reason==='string'?[{text:note.reason}]:array(note.reason))])));
     }
     if(choices)out.push(choices);return out;
   }
   function drawCards(hand){
-    const box=el('div','','gh-hand-row');box.dataset.count=String(hand.cards.length);
+    const box=el('div','','gh-hand-row');const many=hand.cards.length>5;box.dataset.count=String(hand.cards.length);
+    // A solo hand holds up to both factions' cards: from six on they stand in rows, because a narrower card breaks its name.
+    if(many){box.dataset.many='';box.style.setProperty('--gh-hand-columns',String(Math.min(5,Math.ceil(hand.cards.length/2))));}
     for(const c of hand.cards){
       const f=c.cardFace??{},on=hand.draft===c.id,b=button('','pick-'+c.id,()=>hand.pick(c.id),!hand.can||!c.allowed);b.classList.add('gh-pick');b.setAttribute('aria-pressed',String(on));addImage(b,c.assetId,'gh-pick-art');addImage(b,c.flagAssetId,'gh-card-flag');const text=el('span','','gh-pick-text');
       const facts=el('span','','gh-fighter');addImage(facts,c.habitatAssetId,'gh-icon');facts.append(el('span',c.habitatLabel??'','gh-pick-habitat'));if(f.ap!==undefined){addImage(facts,'hud-ap','gh-icon');facts.append(el('span',String(f.ap)));}if(f.abilityAssetId)addImage(facts,f.abilityAssetId,'gh-icon');
@@ -196,7 +198,7 @@ export function createStage({el,button,addImage,metric,appendRuns,withTerms,api}
     if(key&&key!==flipKey){
       flipKey=key;flipOpen=true;const row=el('div','','gh-flip-row');row.dataset.count=String(scene.cards.length);
       for(const {name,card:c} of scene.cards){const item=el('div','','gh-flip-card');item.append(el('span',name,'gh-flip-who'));addImage(item,c.assetId,'gh-flip-art');addImage(item,c.flagAssetId,'gh-card-flag');item.append(el('strong',c.shortLabel??c.label));
-        for(const [asset,text] of [[c.habitatAssetId,c.habitatLabel],['hud-ap',(c.apLeft??c.cardFace?.ap)+' điểm'],[c.cardFace?.abilityAssetId,c.cardFace?.abilityType==='reveal'?'Khi lật':'Duy trì']])if(text){const l=el('span','','gh-flip-line');addImage(l,asset,'gh-icon');l.append(el('span',text));item.append(l);}row.append(item);}
+        for(const [asset,text] of [[c.habitatAssetId,c.habitatLabel],['hud-ap',(c.cardFace?.ap??c.apLeft)+' điểm'],[c.cardFace?.abilityAssetId,c.cardFace?.abilityType==='reveal'?'Khi lật':'Duy trì']])if(text){const l=el('span','','gh-flip-line');addImage(l,asset,'gh-icon');l.append(el('span',text));item.append(l);}row.append(item);}
       const next=button('Xem tiếp','flip-close',()=>{flipOpen=false;flip.hidden=true;flip.replaceChildren();api.redraw();});next.classList.add('gh-open-choice');flip.replaceChildren(el('h2','Lật Thủ vệ'),row,next);flip.hidden=false;
     }else if(!key&&flipOpen){flipOpen=false;flip.hidden=true;flip.replaceChildren();}
   }

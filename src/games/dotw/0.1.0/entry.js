@@ -298,7 +298,7 @@ export function describeDotw(state,viewer){
     setupPlacementView:soloPlacement(extra.dotwSetupPlacement,roster,rich),
     handPrompt:'Chọn Thủ vệ cho lượt này từ Tay bài chung. Phe của lá đó sẽ hành động.',
     handNote:rich('Phe của lá bạn chọn hành động lượt này. Thủ vệ quyết định [điểm hành động|HANH_DONG_AP] và kỹ năng; không thể đổi lá sau khi chốt.'),
-    waiting:null,firstPlayerNote:null,round:phase?.round?'Lượt '+phase.round:'',result:view.result?soloWords(view.result):undefined};
+    waiting:null,firstPlayerNote:null,round:phase?.round?'Lượt '+phase.round:'',firstRound:'Lượt 1',result:view.result?soloWords(view.result):undefined};
 }
 // Rules told with steps and small pictures instead of one drawn page.
 export const ruleTopics={DIA_HINH:terrainTopic(rich)};
