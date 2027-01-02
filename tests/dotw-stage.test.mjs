@@ -274,6 +274,13 @@ test('a solo game shows both factions while a card is chosen, and the card names
   const e=play(true,choosing),m=show(t,e);await m.view.refresh();assert.equal(m.cls('gh-mate').length,2);
   const card=all(m.root,n=>/^pick-(?!deck)/.test(n.dataset.action??'')&&!n.disabled)[0];await m.press(card.dataset.action);assert.ok(m.cls('gh-mark-tile').length>0);assert.equal(m.cls('gh-seen').length,1);assert.deepEqual(m.errors,[]);
 });
+test('pollution stops at the inner side of the white line between tiles, so the line is as wide as on a clean tile',async()=>{
+  const css=await readFile(new URL('style.css',base),'utf8'),points=text=>[...text.matchAll(/([\d.]+)% ([\d.]+)%/g)].map(m=>[+m[1],+m[2]]);
+  const mud=points(/\.gh-cell-fill \.gh-cell-token\{[^}]*clip-path:polygon\(([^)]*)\)/.exec(css)[1]);
+  // The groove is drawn on a box 5% larger on every side; its inner hexagon follows the outer square.
+  const groove=points(/\.gh-hex-cell::after\{[^}]*inset:-5%[^}]*clip-path:polygon\(evenodd,([^)]*)\)/.exec(css)[1]).slice(-7,-1).map(p=>p.map(v=>v*1.1-5));
+  assert.equal(mud.length,6);for(const [x,y] of groove)assert.ok(mud.some(([a,b])=>Math.abs(a-x)<.02&&Math.abs(b-y)<.02),`${x} ${y}`);
+});
 test('a leader drawn on a tile is a round token with a white ring around a rim in the colour of its faction, on the board and in the guide',async()=>{
   const css=await readFile(new URL('style.css',base),'utf8'),board=/\.gh-cell-organizers \.gh-piece\.gh-art-only\{([^}]*)\}/.exec(css)[1],guide=/:is\(\.gh-screen-part,\.gh-screen-legend-art\)\[data-asset\^=portrait-\]\{([^}]*)\}/.exec(css)[1];
   for(const rule of [board,guide])for(const part of [/border-radius:50%/,/var\(--piece-rim/,/background:#faf4e4/])assert.match(rule,part);
