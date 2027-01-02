@@ -25,60 +25,60 @@
       "media": {
         "cover": {
           "file": "media/dotw/cover.webp",
-          "sha256": "a78518114488fb282e3534768c9a643729e7ab99976f8cd2223e139d25190b4d"
+          "sha256": "92bb5477fa6cd079599e12a41d0656662f6c36481f81e6160ddedc6174117cdb"
         },
         "shots": [
           {
             "file": "media/dotw/board.webp",
-            "sha256": "5caeaaa9dede4e737e3e42f7b382d7c93077127330b22192e6fbaa29d391edcc",
+            "sha256": "3c32a7a1c7c3f92e88b25dcd0da6fe93d2f921fe03ef81e88f72ed71fcf724b2",
             "thumb": {
               "file": "media/dotw/board-s.webp",
-              "sha256": "1030d5dddd4692926180df3a8445f1a8eee887722e759433d6b845db5e6e2d79"
+              "sha256": "5ae049713b5d9bc56446a511db096c3a9116420b9eb3c61e2840d0093568fba8"
             },
             "caption": "Bốn phe thú rừng cùng giữ một bản đồ 37 ô, cùng thắng hoặc cùng thua."
           },
           {
             "file": "media/dotw/factions.webp",
-            "sha256": "c05d7ea9474d659fb741c8bfbde684f2396a4ba211a7dcbf2feccc8ac70d36a3",
+            "sha256": "3da3eec419d148c4dd19ecfad96a2353faa64460cd74ce520a39e50e855c42e3",
             "thumb": {
               "file": "media/dotw/factions-s.webp",
-              "sha256": "acfeff9205d47bc33adee0687260662a5eb507fbc6a7b03c82409f3a11f19497"
+              "sha256": "9be3ac6733c37059cba971a8d97a3827826d7ab84aa794c2561d4d1cccb98ae9"
             },
             "caption": "Mỗi người chọn một phe và Thủ lĩnh có điểm mạnh riêng."
           },
           {
             "file": "media/dotw/hand.webp",
-            "sha256": "54634f2eb8cc81679dd37df52e148dfa3a1d26f71e0192ed5dc77c91ad370fc6",
+            "sha256": "8d183e2ea8afca6bb125159d84650e21683f89883334565f0fe3997d5845c19d",
             "thumb": {
               "file": "media/dotw/hand-s.webp",
-              "sha256": "e18a90069dc8ff316d65c3e3dbe1fca860b9960d8c7291c85b37a03ceda4baeb"
+              "sha256": "85b35f91d09a2b474470388654e175c35d23a93d99aa569e1fa2b4c6752d4701"
             },
             "caption": "Mỗi vòng, bạn chọn kín một Thủ vệ từ Tay bài. Lá đó cho điểm hành động và một kỹ năng."
           },
           {
             "file": "media/dotw/dice.webp",
-            "sha256": "266676ac4767a4d93f46b39ac4f06181bb1a9e108b7052c2331e8d6bf49024a4",
+            "sha256": "d8dd8a2f8909776f46e631e50d173fb17e23101b59dbc027451ac966a01dc3e3",
             "thumb": {
               "file": "media/dotw/dice-s.webp",
-              "sha256": "45b1e61c6e3061a52b38c1bde62d92eb0ce1470fa17ab5194925e53eebe843e3"
+              "sha256": "4f8ac7ad8c093123fd79bfdc3cf798e30bcd1e30c665323a29c438301f73a7e5"
             },
             "caption": "Hành động khi có cơ giáp ở cùng ô hoặc ô kề thì phải tung xúc xắc sát thương."
           },
           {
             "file": "media/dotw/machine.webp",
-            "sha256": "32c8b305f85f26521c179f533733220408ce479fb984089b009c975a9c85a647",
+            "sha256": "bb9763e532ff3c5e6c2b474e0b068c47665ad92043fa9fc240fb2c28d6ac3b88",
             "thumb": {
               "file": "media/dotw/machine-s.webp",
-              "sha256": "6b12a5d3abb5be826175d24a14b9678685bedf53b02779a6fe89e44930de57a1"
+              "sha256": "3b18b0a0fb1f5064907ae3b0d24bc02139b6e21c89e42a9e55555408b9ef7014"
             },
             "caption": "Sau mỗi lượt, phe người máy lật một lá để phản công."
           },
           {
             "file": "media/dotw/factories.webp",
-            "sha256": "442814a27f5fa5db27cda37c5c5443db0b60aa9887ef3313bad70dc5223c00a7",
+            "sha256": "7cbee8c652a4b896ad5a1486de9cf06779e8a2aff3fb03eb2b2e15bc7df6a74a",
             "thumb": {
               "file": "media/dotw/factories-s.webp",
-              "sha256": "a500208ab4b866826a97fc85f56a12957270260c4e81d17dffbd09f166be7cea"
+              "sha256": "5470ab8801ce9415bbe8fc31ff2feb5b6fbc63ca311e821f4d9a45fee235550b"
             },
             "caption": "Nhà máy mới làm phe người máy mạnh lên, mỗi lá một kiểu."
           }

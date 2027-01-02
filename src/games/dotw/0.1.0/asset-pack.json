@@ -247,42 +247,42 @@
     {
       "id": "portrait-boar",
       "file": "assets/portrait-boar.png",
-      "sha256": "7e5dd4760ae557889d50a4c858103868802ceca9d0dec85ed3fd6587873e4f6a"
+      "sha256": "7c807f36a1b881445be6e2c646147152de34946f5be91ebdf1f5e27992c50288"
     },
     {
       "id": "portrait-squirrel",
       "file": "assets/portrait-squirrel.png",
-      "sha256": "5b27002406005baf24148424b8e3a654a7130ea0e27e6d0bcabcaa83da4ff966"
+      "sha256": "4bd34a87ba7aa67b92280cce1d2ab60340ac01aed5c1c97cb2b5025bbb568076"
     },
     {
       "id": "portrait-owl",
       "file": "assets/portrait-owl.png",
-      "sha256": "e0fa40c46bad9aa66ce8413cfe210ef7ab726b3d664bef6bf7c4b9ee2c67c1a3"
+      "sha256": "4b3f74598422f1abb66c56d60b5e8a3fdee039deef35b638457720f50dadd7ed"
     },
     {
       "id": "portrait-fox",
       "file": "assets/portrait-fox.png",
-      "sha256": "f2e811a57926e50a8c69a99391e221d0681dce94f841a0c886f60a97c73d6aab"
+      "sha256": "f13a3dff23796c523156a23a4d89c0d4e8c558b18701aa2824fa6fae7466934e"
     },
     {
       "id": "portrait-bear",
       "file": "assets/portrait-bear.png",
-      "sha256": "11a6ef9c47a5faca79c8575b355810f03c8cfd5181342860aa2f0b75ae87b7f5"
+      "sha256": "61b876af79ee04d0f1791212fa543d19804ed633e0d354b9bee3b228840094b6"
     },
     {
       "id": "portrait-lizard",
       "file": "assets/portrait-lizard.png",
-      "sha256": "a25a5e523059ef18d095166fe49cd9d06eda0279ecc2c94f10e4bebe1cda4617"
+      "sha256": "16aea38b67bfa225eae67933f349e140639e62d6593eaee73ff8dcd749143a62"
     },
     {
       "id": "portrait-turtle",
       "file": "assets/portrait-turtle.png",
-      "sha256": "6d2503c23d3dedcba0d006cf16ac9e771cc5c645ee351394210e486e55b54567"
+      "sha256": "0bc185e320093685a458b1f17fdab87a69d8144f5253bcc06932ae0a70f8f784"
     },
     {
       "id": "portrait-egret",
       "file": "assets/portrait-egret.png",
-      "sha256": "b7b606a9b9d78b8ecd58b371b26598d0c7a2b6fe6840907ee152c97277cc99bd"
+      "sha256": "d0a9374fe0bdcb49a40bd8cd4375e05de6fc64c4c862ef710df992442429938f"
     },
     {
       "id": "faction-flag-order",

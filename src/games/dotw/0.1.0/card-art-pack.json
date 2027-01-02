@@ -412,42 +412,42 @@
     {
       "id": "portrait-toad",
       "file": "assets/portrait-toad.png",
-      "sha256": "2c09b5b479679215a9a9da90f38b8ea44f5f065d3ec25482da58b18d679a8fb9"
+      "sha256": "65d9054d7bda9f1c54a6ece3351859fe6a30e6b13c8dfeb32ebd2f7ff1550e4f"
     },
     {
       "id": "portrait-hare",
       "file": "assets/portrait-hare.png",
-      "sha256": "934bec64ed2ad7d9e77d50f0f60fd4732a6ef7d8f3f343f27acec2dbf9de8a21"
+      "sha256": "c48ff1a173d1700cda783511d8adb4fa948fed2680ee7bef44496021b907b12c"
     },
     {
       "id": "portrait-woodpecker",
       "file": "assets/portrait-woodpecker.png",
-      "sha256": "076c90445d217b39805d5586770f8abf75f5a01c245b31b93d712df9cea5d942"
+      "sha256": "efa63ab2b01aa119000aa365bbfe1c93984a626bb116d9c6057f7e72e5aeca8e"
     },
     {
       "id": "portrait-lynx",
       "file": "assets/portrait-lynx.png",
-      "sha256": "5ffbdaffbe7dd8585058ee1576fafee674ca2fe42dd7894056e272cc7ef12a35"
+      "sha256": "e4d829421838263082d717926300ec9eeb34fc817f3bfb5b16a0571c128185e2"
     },
     {
       "id": "portrait-hedgehog",
       "file": "assets/portrait-hedgehog.png",
-      "sha256": "3491b3983db59b01f2ef436b6e8a634a8266eb4f4a5f67957f2dde50367b9add"
+      "sha256": "92085558769c63e3992e6348b525199abd7391a1e76d4193d0ffe0f8842d1047"
     },
     {
       "id": "portrait-llama",
       "file": "assets/portrait-llama.png",
-      "sha256": "b17831c5da78a1e3e7f26150eaf93f4a6b7e2b462d2c5160974bd3b19fceb991"
+      "sha256": "50bfc4c64cb86527fb21f8e4d69a5816544f6eea3b915085acafb8166641dc5a"
     },
     {
       "id": "portrait-raven",
       "file": "assets/portrait-raven.png",
-      "sha256": "5168106d77ea68877e3c8a3e16d32eb76c57e6ef4c890a7293b464fe6a0dd015"
+      "sha256": "7a874563b72a09e5cb168066ca261b959d7783d1c809557e6fbae301091c4021"
     },
     {
       "id": "portrait-marten",
       "file": "assets/portrait-marten.png",
-      "sha256": "7f721c53c85fe66122a8c94e5533651a459bd035be2615180addeeb42e245a44"
+      "sha256": "ce5f407eb8f5047cc534021edadba40c930f93dbe493de5b8407918891cf00a3"
     },
     {
       "id": "critter-dragonfly",

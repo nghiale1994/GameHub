@@ -192,3 +192,26 @@ Larger uniform perimeter HUD typography, one compact red token per 1–3 Mech/Po
 - `stage-me` và `watch-face` gọi `api.ping(id)`: vòng sáng ở ô có Thủ lĩnh của `id`, chỉ hiện trên máy người bấm, không gửi lên phòng.
 - `stage.render` nhận `away`: câu nêu ai mất kết nối (rỗng khi đủ người), lấy từ `context.players`. Mục của `roomMenu.items()` có thêm `icon` (`people`, `solo`, `screen`, `games`); `menuIcon(id)` ở `stage-view.js` vẽ hình.
 - `waitingFor`: id của những người mà câu `waiting` đang chờ. Runtime dùng nó để đổi câu thành "Chờ … kết nối lại." khi họ mất kết nối. Kết nối là thông tin của phòng; không luật nào đọc nó.
+
+## 02/01/2027 — 16 chân dung Thủ lĩnh mới
+
+Chỉ thay nội dung ảnh; mã ảnh và tên tệp giữ nguyên để người đang mở bản cũ trong cùng phòng không gặp mã lạ. Vì vậy **tên tệp không còn nói đúng loài** ở các Thủ lĩnh Critter Moon: `portrait-hare` là Mozkya (nai sừng tấm), còn Loavio (thỏ rừng) dùng `portrait-llama`.
+
+| Thủ lĩnh | Mã ảnh |
+|---|---|
+| Burren | `portrait-boar` |
+| Skarwen | `portrait-squirrel` |
+| Fazyl | `portrait-woodpecker` |
+| Celaz | `portrait-lynx` |
+| Neztor | `portrait-fox` |
+| Thexulia | `portrait-owl` |
+| Erb | `portrait-hedgehog` |
+| Loavio | `portrait-llama` |
+| Guszper | `portrait-bear` |
+| Urzai | `portrait-lizard` |
+| Vrodyn | `portrait-raven` |
+| Kixx | `portrait-marten` |
+| Aylitza | `portrait-turtle` |
+| Zyrinn | `portrait-egret` |
+| Darxa | `portrait-toad` |
+| Mozkya | `portrait-hare` |
